@@ -11,7 +11,8 @@
         "Meteroid/Meteroid.csproj"
       ],
       "component": "csharp",
-      "include-component-in-tag": false
+      "include-component-in-tag": false,
+      "release-as": "1.0.0"
     }
   }
 }
