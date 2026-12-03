@@ -33,7 +33,9 @@ public interface ICreditUnitsApi
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<CreditUnitListResponse> ListAsync(
         CreditUnitsListOptions? options = null,
         RequestOptions? requestOptions = null,
@@ -55,7 +57,9 @@ public interface ICreditUnitsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<CreditUnit> CreateAsync(
         CreditUnitCreateRequest creditUnitCreateRequest,
         RequestOptions? requestOptions = null,
@@ -74,7 +78,9 @@ public interface ICreditUnitsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<CreditUnit> RetrieveAsync(
         string id,
         RequestOptions? requestOptions = null,
@@ -98,7 +104,9 @@ public interface ICreditUnitsApi
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<CreditUnit> UpdateAsync(
         string id,
         CreditUnitUpdateRequest creditUnitUpdateRequest,
@@ -256,6 +264,8 @@ public sealed class CreditUnitsApiWithRawResponse : ICreditUnitsApiWithRawRespon
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("include_archived", options?.IncludeArchived);
         return _transport.SendJsonAsync(
@@ -283,6 +293,8 @@ public sealed class CreditUnitsApiWithRawResponse : ICreditUnitsApiWithRawRespon
             new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(creditUnitCreateRequest, MeteroidJsonContext.Default.CreditUnitCreateRequest);
         return _transport.SendJsonAsync(
@@ -313,6 +325,8 @@ public sealed class CreditUnitsApiWithRawResponse : ICreditUnitsApiWithRawRespon
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,
@@ -346,6 +360,8 @@ public sealed class CreditUnitsApiWithRawResponse : ICreditUnitsApiWithRawRespon
             new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(creditUnitUpdateRequest, MeteroidJsonContext.Default.CreditUnitUpdateRequest);
         return _transport.SendJsonAsync(

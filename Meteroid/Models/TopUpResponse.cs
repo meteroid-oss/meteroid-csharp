@@ -49,13 +49,15 @@ public sealed partial record TopUpResponse
     /// The invoice documenting the purchase.
     /// </summary>
     [JsonPropertyName("invoice_id")]
-    public string? InvoiceId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? InvoiceId { get; init; }
 
     /// <summary>
     /// The charge made on the payment method; absent until a charge is made.
     /// </summary>
     [JsonPropertyName("payment_transaction_id")]
-    public string? PaymentTransactionId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? PaymentTransactionId { get; init; }
 
     /// <summary>
     /// SUCCEEDED once paid; otherwise what the payment is waiting for.

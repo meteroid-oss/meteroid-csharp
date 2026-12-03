@@ -25,11 +25,16 @@ public sealed partial record CreditFee
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public required decimal CreditAmount { get; init; }
 
-    /// <summary>The <c>credit_unit</c> property.</summary>
+    /// <summary>
+    /// The credit unit the pack grants; absent grants the subscription currency.
+    /// </summary>
     [JsonPropertyName("credit_unit")]
     public CreditPackUnit? CreditUnit { get; init; }
 
-    /// <summary>The <c>expiry</c> property.</summary>
+    /// <summary>
+    /// How long the granted credit stays spendable; absent never expires. DAY and MONTH run from
+    /// payment; BILLING_PERIOD ends with the invoiced period.
+    /// </summary>
     [JsonPropertyName("expiry")]
     public CreditPackExpiry? Expiry { get; init; }
 
@@ -46,7 +51,9 @@ public sealed partial record CreditFee
     [JsonPropertyName("quantity")]
     public required int Quantity { get; init; }
 
-    /// <summary>The <c>rollover</c> property.</summary>
+    /// <summary>
+    /// Included packs only: unspent credit carried once into a new grant when it expires.
+    /// </summary>
     [JsonPropertyName("rollover")]
     public CreditPackRollover? Rollover { get; init; }
 

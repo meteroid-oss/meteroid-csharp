@@ -25,6 +25,7 @@ public interface IWebhookEndpointsEndpointsApi
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<WebhookEndpointListResponse> ListAsync(
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -43,6 +44,7 @@ public interface IWebhookEndpointsEndpointsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<CreatedWebhookEndpoint> CreateAsync(
         CreateWebhookEndpointRequest createWebhookEndpointRequest,
         RequestOptions? requestOptions = null,
@@ -58,6 +60,7 @@ public interface IWebhookEndpointsEndpointsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<WebhookEndpoint> RetrieveAsync(
         string endpointId,
         RequestOptions? requestOptions = null,
@@ -76,6 +79,7 @@ public interface IWebhookEndpointsEndpointsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task DeleteAsync(
         string endpointId,
         RequestOptions? requestOptions = null,
@@ -97,6 +101,7 @@ public interface IWebhookEndpointsEndpointsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<WebhookEndpoint> UpdateAsync(
         string endpointId,
         UpdateWebhookEndpointRequest updateWebhookEndpointRequest,
@@ -116,6 +121,7 @@ public interface IWebhookEndpointsEndpointsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     AsyncPager<WebhookEndpointsEndpointsListDeliveriesPage, WebhookDelivery> ListDeliveriesAsync(
         string endpointId,
         WebhookEndpointsEndpointsListDeliveriesOptions? options = null,
@@ -136,6 +142,7 @@ public interface IWebhookEndpointsEndpointsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<WebhookEndpointSecret> RotateSecretAsync(
         string endpointId,
         RequestOptions? requestOptions = null,
@@ -151,6 +158,7 @@ public interface IWebhookEndpointsEndpointsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<WebhookEndpointSecret> RetrieveSecretAsync(
         string endpointId,
         RequestOptions? requestOptions = null,
@@ -397,6 +405,7 @@ public sealed class WebhookEndpointsEndpointsApiWithRawResponse : IWebhookEndpoi
         {
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,
@@ -426,6 +435,7 @@ public sealed class WebhookEndpointsEndpointsApiWithRawResponse : IWebhookEndpoi
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(createWebhookEndpointRequest, MeteroidJsonContext.Default.CreateWebhookEndpointRequest);
         return _transport.SendJsonAsync(
@@ -455,6 +465,7 @@ public sealed class WebhookEndpointsEndpointsApiWithRawResponse : IWebhookEndpoi
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,
@@ -483,6 +494,7 @@ public sealed class WebhookEndpointsEndpointsApiWithRawResponse : IWebhookEndpoi
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }
@@ -509,6 +521,7 @@ public sealed class WebhookEndpointsEndpointsApiWithRawResponse : IWebhookEndpoi
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(updateWebhookEndpointRequest, MeteroidJsonContext.Default.UpdateWebhookEndpointRequest);
         return _transport.SendJsonAsync(
@@ -539,6 +552,7 @@ public sealed class WebhookEndpointsEndpointsApiWithRawResponse : IWebhookEndpoi
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("status", options?.Status);
         request.AddQuery("page", options?.Page);
@@ -570,6 +584,7 @@ public sealed class WebhookEndpointsEndpointsApiWithRawResponse : IWebhookEndpoi
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,
@@ -598,6 +613,7 @@ public sealed class WebhookEndpointsEndpointsApiWithRawResponse : IWebhookEndpoi
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,

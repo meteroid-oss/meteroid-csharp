@@ -72,6 +72,14 @@ public sealed partial record SubscriptionCreateRequest
     public int? NetTerms { get; init; }
 
     /// <summary>
+    /// The plan option bought, by its alias (e.g. <c>annual</c>, as the plan names it) or id; one sold
+    /// in the customer's currency. Omitted: the plan's default option sold in that currency, or
+    /// the option whose prices bill on the <c>billing_period</c>s given in <c>price_components</c>.
+    /// </summary>
+    [JsonPropertyName("option")]
+    public string? Option { get; init; }
+
+    /// <summary>
     /// Payment methods configuration. If not specified, inherits from the invoicing entity.
     /// </summary>
     [JsonPropertyName("payment_methods_config")]
@@ -90,6 +98,12 @@ public sealed partial record SubscriptionCreateRequest
     public string? PurchaseOrder { get; init; }
 
     /// <summary>
+    /// A stored resource of the customer to subscribe for. Omit for the whole customer.
+    /// </summary>
+    [JsonPropertyName("resource_id")]
+    public string? ResourceId { get; init; }
+
+    /// <summary>
     /// Migration mode: when true with a past start_date, skip creating invoices for past cycles.
     /// The subscription will be set to the current billing period with correct cycle_index.
     /// </summary>
@@ -105,8 +119,9 @@ public sealed partial record SubscriptionCreateRequest
     public int? TrialDays { get; init; }
 
     /// <summary>
-    /// Bill only the customer's events whose property has this value. Omit to bill the events
-    /// no usage filter of the customer's other subscriptions matches.
+    /// Deprecated, use <c>resource_id</c>: the customer's resource of the type keyed by <c>property</c>
+    /// alone, with <c>value</c> as its key value, created when missing. Refused (400) when a usage
+    /// metric the plan prices is not attributed to that type.
     /// </summary>
     [JsonPropertyName("usage_filter")]
     public UsageFilter? UsageFilter { get; init; }
@@ -136,10 +151,12 @@ public sealed partial record SubscriptionCreateRequest
         && global::Meteroid.Equality.Equal(EndDate, other.EndDate)
         && global::Meteroid.Equality.Equal(InvoiceMemo, other.InvoiceMemo)
         && global::Meteroid.Equality.Equal(NetTerms, other.NetTerms)
+        && global::Meteroid.Equality.Equal(Option, other.Option)
         && global::Meteroid.Equality.Equal(PaymentMethodsConfig, other.PaymentMethodsConfig)
         && global::Meteroid.Equality.Equal(PlanId, other.PlanId)
         && global::Meteroid.Equality.Equal(PriceComponents, other.PriceComponents)
         && global::Meteroid.Equality.Equal(PurchaseOrder, other.PurchaseOrder)
+        && global::Meteroid.Equality.Equal(ResourceId, other.ResourceId)
         && global::Meteroid.Equality.Equal(SkipPastInvoices, other.SkipPastInvoices)
         && global::Meteroid.Equality.Equal(StartDate, other.StartDate)
         && global::Meteroid.Equality.Equal(TrialDays, other.TrialDays)
@@ -163,10 +180,12 @@ public sealed partial record SubscriptionCreateRequest
         hash.Add(global::Meteroid.Equality.Hash(EndDate));
         hash.Add(global::Meteroid.Equality.Hash(InvoiceMemo));
         hash.Add(global::Meteroid.Equality.Hash(NetTerms));
+        hash.Add(global::Meteroid.Equality.Hash(Option));
         hash.Add(global::Meteroid.Equality.Hash(PaymentMethodsConfig));
         hash.Add(global::Meteroid.Equality.Hash(PlanId));
         hash.Add(global::Meteroid.Equality.Hash(PriceComponents));
         hash.Add(global::Meteroid.Equality.Hash(PurchaseOrder));
+        hash.Add(global::Meteroid.Equality.Hash(ResourceId));
         hash.Add(global::Meteroid.Equality.Hash(SkipPastInvoices));
         hash.Add(global::Meteroid.Equality.Hash(StartDate));
         hash.Add(global::Meteroid.Equality.Hash(TrialDays));

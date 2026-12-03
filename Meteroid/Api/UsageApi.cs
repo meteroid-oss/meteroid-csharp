@@ -38,7 +38,9 @@ public interface IUsageApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<UsageResponse> RetrieveSubscriptionAsync(
         string subscriptionId,
         UsageRetrieveSubscriptionOptions? options = null,
@@ -57,7 +59,9 @@ public interface IUsageApi
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<UsageResponse> RetrieveSummaryAsync(
         UsageRetrieveSummaryOptions options,
         RequestOptions? requestOptions = null,
@@ -178,6 +182,8 @@ public sealed class UsageApiWithRawResponse : IUsageApiWithRawResponse
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("start_date", options?.StartDate);
         request.AddQuery("end_date", options?.EndDate);
@@ -205,6 +211,8 @@ public sealed class UsageApiWithRawResponse : IUsageApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("start_date", options.StartDate);
         request.AddQuery("end_date", options.EndDate);

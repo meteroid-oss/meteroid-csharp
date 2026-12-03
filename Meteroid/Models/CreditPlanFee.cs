@@ -34,7 +34,9 @@ public sealed partial record CreditPlanFee
     [JsonPropertyName("credit_unit_id")]
     public string? CreditUnitId { get; init; }
 
-    /// <summary>The <c>expiry</c> property.</summary>
+    /// <summary>
+    /// DAY and MONTH run from payment; BILLING_PERIOD ends with the invoiced period.
+    /// </summary>
     [JsonPropertyName("expiry")]
     public CreditPackExpiry? Expiry { get; init; }
 
@@ -51,7 +53,10 @@ public sealed partial record CreditPlanFee
     [JsonPropertyName("quantity")]
     public required int Quantity { get; init; }
 
-    /// <summary>The <c>rollover</c> property.</summary>
+    /// <summary>
+    /// Included packs only (unit_price 0) that expire: unspent credit is carried once into a new
+    /// grant, spent before the next period's credit.
+    /// </summary>
     [JsonPropertyName("rollover")]
     public CreditPackRollover? Rollover { get; init; }
 

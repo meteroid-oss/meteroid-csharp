@@ -21,7 +21,9 @@ public sealed partial record WalletCreditRecoveredEventData
     [JsonPropertyName("cause")]
     public required string Cause { get; init; }
 
-    /// <summary>The <c>credit_note_id</c> property.</summary>
+    /// <summary>
+    /// The refund credit note behind the loss; absent for a reversed payment.
+    /// </summary>
     [JsonPropertyName("credit_note_id")]
     public string? CreditNoteId { get; init; }
 
@@ -61,11 +63,16 @@ public sealed partial record WalletCreditRecoveredEventData
     [JsonPropertyName("customer_id")]
     public required string CustomerId { get; init; }
 
-    /// <summary>The <c>invoice_id</c> property.</summary>
+    /// <summary>
+    /// The invoice whose money bought the credit; absent for a payment no invoice took.
+    /// </summary>
     [JsonPropertyName("invoice_id")]
     public string? InvoiceId { get; init; }
 
-    /// <summary>The <c>payment_id</c> property.</summary>
+    /// <summary>
+    /// The payment whose reinstatement recovered it, if one did; always set when <c>invoice_id</c>
+    /// is absent.
+    /// </summary>
     [JsonPropertyName("payment_id")]
     public string? PaymentId { get; init; }
 

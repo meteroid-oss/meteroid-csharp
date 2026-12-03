@@ -12,7 +12,9 @@ namespace Meteroid.Models;
 /// <summary>The <c>InvoiceEventData</c> object.</summary>
 public sealed partial record InvoiceEventData
 {
-    /// <summary>The <c>consolidated_into_invoice_id</c> property.</summary>
+    /// <summary>
+    /// Set on <c>invoice.consolidated</c>: the parent invoice this one was merged into.
+    /// </summary>
     [JsonPropertyName("consolidated_into_invoice_id")]
     public string? ConsolidatedIntoInvoiceId { get; init; }
 
@@ -44,7 +46,10 @@ public sealed partial record InvoiceEventData
     [JsonPropertyName("invoice_number")]
     public string? InvoiceNumber { get; init; }
 
-    /// <summary>The <c>parent_invoice_id</c> property.</summary>
+    /// <summary>
+    /// Set on a corrective invoice: the cancelled invoice this one replaces
+    /// ("cancels and replaces"). The original is credited in full by a credit note.
+    /// </summary>
     [JsonPropertyName("parent_invoice_id")]
     public string? ParentInvoiceId { get; init; }
 

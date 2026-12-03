@@ -12,6 +12,16 @@ namespace Meteroid.Models;
 /// <summary>The <c>UpdateMetricRequest</c> object.</summary>
 public sealed partial record UpdateMetricRequest
 {
+    /// <summary>
+    /// Absent = unchanged. Refused with 400 once a subscription for a resource prices the metric
+    /// and is not terminated, or has an invoice that is not void, a draft included: create a new
+    /// metric instead. Otherwise the customers' drafts are recomputed; finalized invoices stay.
+    /// </summary>
+    [JsonPropertyName("attributed_to")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonConverter(typeof(MaybeUnsetConverter<AttributedTo?>))]
+    public MaybeUnset<AttributedTo?> AttributedTo { get; init; }
+
     /// <summary>The <c>description</c> property.</summary>
     [JsonPropertyName("description")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -79,6 +89,7 @@ public sealed partial record UpdateMetricRequest
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(UpdateMetricRequest? other) =>
         other is not null
+        && global::Meteroid.Equality.Equal(AttributedTo, other.AttributedTo)
         && global::Meteroid.Equality.Equal(Description, other.Description)
         && global::Meteroid.Equality.Equal(Filters, other.Filters)
         && global::Meteroid.Equality.Equal(Name, other.Name)
@@ -93,6 +104,7 @@ public sealed partial record UpdateMetricRequest
     public override int GetHashCode()
     {
         var hash = new HashCode();
+        hash.Add(global::Meteroid.Equality.Hash(AttributedTo));
         hash.Add(global::Meteroid.Equality.Hash(Description));
         hash.Add(global::Meteroid.Equality.Hash(Filters));
         hash.Add(global::Meteroid.Equality.Hash(Name));

@@ -28,6 +28,7 @@ public interface IMetricsApi
     /// every item of every page, each page fetched as the enumeration reaches it.</returns>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     AsyncPager<MetricsListPage, MetricSummary> ListAsync(
         MetricsListOptions? options = null,
         RequestOptions? requestOptions = null,
@@ -44,6 +45,7 @@ public interface IMetricsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Metric> CreateAsync(
         CreateMetricRequest createMetricRequest,
         RequestOptions? requestOptions = null,
@@ -59,6 +61,7 @@ public interface IMetricsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Metric> RetrieveAsync(
         string metricId,
         RequestOptions? requestOptions = null,
@@ -79,7 +82,9 @@ public interface IMetricsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Metric> UpdateAsync(
         string metricId,
         UpdateMetricRequest updateMetricRequest,
@@ -96,6 +101,7 @@ public interface IMetricsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task ArchiveAsync(
         string metricId,
         RequestOptions? requestOptions = null,
@@ -111,6 +117,7 @@ public interface IMetricsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task UnarchiveAsync(
         string metricId,
         RequestOptions? requestOptions = null,
@@ -294,6 +301,7 @@ public sealed class MetricsApiWithRawResponse : IMetricsApiWithRawResponse
         {
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("product_family_id", options?.ProductFamilyId);
         request.AddQuery("search", options?.Search);
@@ -324,6 +332,7 @@ public sealed class MetricsApiWithRawResponse : IMetricsApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("403", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(createMetricRequest, MeteroidJsonContext.Default.CreateMetricRequest);
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Metric, requestOptions, cancellationToken);
@@ -348,6 +357,7 @@ public sealed class MetricsApiWithRawResponse : IMetricsApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Metric, requestOptions, cancellationToken);
     }
@@ -374,7 +384,9 @@ public sealed class MetricsApiWithRawResponse : IMetricsApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("403", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
+            new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(updateMetricRequest, MeteroidJsonContext.Default.UpdateMetricRequest);
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Metric, requestOptions, cancellationToken);
@@ -399,6 +411,7 @@ public sealed class MetricsApiWithRawResponse : IMetricsApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }
@@ -422,6 +435,7 @@ public sealed class MetricsApiWithRawResponse : IMetricsApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }

@@ -28,7 +28,9 @@ public interface ICustomersApi
     /// every item of every page, each page fetched as the enumeration reaches it.</returns>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     AsyncPager<CustomersListPage, Customer> ListAsync(
         CustomersListOptions? options = null,
         RequestOptions? requestOptions = null,
@@ -45,7 +47,9 @@ public interface ICustomersApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Customer> CreateAsync(
         CustomerCreateRequest customerCreateRequest,
         RequestOptions? requestOptions = null,
@@ -64,7 +68,9 @@ public interface ICustomersApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Customer> RetrieveAsync(
         string idOrAlias,
         RequestOptions? requestOptions = null,
@@ -82,7 +88,9 @@ public interface ICustomersApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Customer> ReplaceAsync(
         string idOrAlias,
         CustomerUpdateRequest customerUpdateRequest,
@@ -102,7 +110,9 @@ public interface ICustomersApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task ArchiveAsync(
         string idOrAlias,
         RequestOptions? requestOptions = null,
@@ -123,7 +133,9 @@ public interface ICustomersApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Customer> UpdateAsync(
         string idOrAlias,
         CustomerPatchRequest customerPatchRequest,
@@ -134,14 +146,24 @@ public interface ICustomersApi
     /// <summary>
     /// List customer entitlements
     /// </summary>
+    /// <remarks>
+    /// Every feature with a row in force, with its levels: the customer, and the resource named by
+    /// <c>resources</c>, each with its value, usage and policy. The <c>ETag</c> header changes with the values, not the usage: send it
+    /// back as <c>If-None-Match</c> to get a 304 while nothing changed. A level whose usage cannot be read
+    /// has no <c>used</c>, and the warning <c>usage_unavailable</c>.
+    /// </remarks>
     /// <param name="idOrAlias">The <c>id_or_alias</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<EffectiveEntitlementListResponse> ListEntitlementsAsync(
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    Task<EntitlementSnapshot> ListEntitlementsAsync(
         string idOrAlias,
+        CustomersListEntitlementsOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -162,7 +184,9 @@ public interface ICustomersApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<CustomerPortalTokenResponse> CreatePortalTokenAsync(
         string idOrAlias,
         CustomerPortalTokenRequest customerPortalTokenRequest,
@@ -179,7 +203,9 @@ public interface ICustomersApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task UnarchiveAsync(
         string idOrAlias,
         RequestOptions? requestOptions = null,
@@ -256,10 +282,12 @@ public interface ICustomersApiWithRawResponse
 
     /// <summary><see cref="ICustomersApi.ListEntitlementsAsync"/>, with the status and headers of the response.</summary>
     /// <param name="idOrAlias">The <c>id_or_alias</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<EffectiveEntitlementListResponse>> ListEntitlementsAsync(
+    Task<ApiResponse<EntitlementSnapshot>> ListEntitlementsAsync(
         string idOrAlias,
+        CustomersListEntitlementsOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -382,14 +410,15 @@ public sealed partial class CustomersApi : ICustomersApi
     }
 
     /// <inheritdoc/>
-    public async Task<EffectiveEntitlementListResponse> ListEntitlementsAsync(
+    public async Task<EntitlementSnapshot> ListEntitlementsAsync(
         string idOrAlias,
+        CustomersListEntitlementsOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .ListEntitlementsAsync(idOrAlias, requestOptions, cancellationToken)
+            .ListEntitlementsAsync(idOrAlias, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
@@ -439,6 +468,8 @@ public sealed class CustomersApiWithRawResponse : ICustomersApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("order_by", options?.OrderBy);
         request.AddQuery("page", options?.Page);
@@ -470,6 +501,8 @@ public sealed class CustomersApiWithRawResponse : ICustomersApiWithRawResponse
             new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(customerCreateRequest, MeteroidJsonContext.Default.CustomerCreateRequest);
         return _transport.SendJsonAsync(
@@ -500,6 +533,8 @@ public sealed class CustomersApiWithRawResponse : ICustomersApiWithRawResponse
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,
@@ -532,6 +567,8 @@ public sealed class CustomersApiWithRawResponse : ICustomersApiWithRawResponse
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(customerUpdateRequest, MeteroidJsonContext.Default.CustomerUpdateRequest);
         return _transport.SendJsonAsync(
@@ -562,6 +599,8 @@ public sealed class CustomersApiWithRawResponse : ICustomersApiWithRawResponse
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }
@@ -589,6 +628,8 @@ public sealed class CustomersApiWithRawResponse : ICustomersApiWithRawResponse
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(customerPatchRequest, MeteroidJsonContext.Default.CustomerPatchRequest);
         return _transport.SendJsonAsync(
@@ -600,8 +641,9 @@ public sealed class CustomersApiWithRawResponse : ICustomersApiWithRawResponse
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<EffectiveEntitlementListResponse>> ListEntitlementsAsync(
+    public Task<ApiResponse<EntitlementSnapshot>> ListEntitlementsAsync(
         string idOrAlias,
+        CustomersListEntitlementsOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
@@ -615,13 +657,23 @@ public sealed class CustomersApiWithRawResponse : ICustomersApiWithRawResponse
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
+            new("400", MeteroidJsonContext.Default.RestErrorResponse),
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
+        request.AddStructuredQuery(
+            "resources",
+            options?.Resources,
+            MeteroidJsonContext.Default.JsonDictionaryStringString,
+            true,
+            true
+        );
+        request.SetHeader("If-None-Match", options?.IfNoneMatch);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.EffectiveEntitlementListResponse,
+            MeteroidJsonContext.Default.EntitlementSnapshot,
             requestOptions,
             cancellationToken
         );
@@ -650,6 +702,8 @@ public sealed class CustomersApiWithRawResponse : ICustomersApiWithRawResponse
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(customerPortalTokenRequest, MeteroidJsonContext.Default.CustomerPortalTokenRequest);
         return _transport.SendJsonAsync(
@@ -680,6 +734,8 @@ public sealed class CustomersApiWithRawResponse : ICustomersApiWithRawResponse
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }

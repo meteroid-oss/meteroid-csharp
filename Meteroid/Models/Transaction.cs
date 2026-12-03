@@ -44,7 +44,9 @@ public sealed partial record Transaction
     [JsonPropertyName("amount_reversed_excess")]
     public long? AmountReversedExcess { get; init; }
 
-    /// <summary>The <c>credit_note_id</c> property.</summary>
+    /// <summary>
+    /// Set on a REFUND drawn against a finalized Refund credit note.
+    /// </summary>
     [JsonPropertyName("credit_note_id")]
     public string? CreditNoteId { get; init; }
 
@@ -60,7 +62,9 @@ public sealed partial record Transaction
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
-    /// <summary>The <c>parent_transaction_id</c> property.</summary>
+    /// <summary>
+    /// Set on a REFUND: the settled payment the money is given back from.
+    /// </summary>
     [JsonPropertyName("parent_transaction_id")]
     public string? ParentTransactionId { get; init; }
 

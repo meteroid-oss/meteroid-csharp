@@ -18,7 +18,9 @@ public sealed partial record UpdateProductRequest
     [JsonConverter(typeof(MaybeUnsetConverter<string?>))]
     public MaybeUnset<string?> Description { get; init; }
 
-    /// <summary>The <c>fee_structure</c> property.</summary>
+    /// <summary>
+    /// Ignored: the charges using the product own how it is billed.
+    /// </summary>
     [JsonPropertyName("fee_structure")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [JsonConverter(typeof(MaybeUnsetConverter<ProductFeeStructure?>))]

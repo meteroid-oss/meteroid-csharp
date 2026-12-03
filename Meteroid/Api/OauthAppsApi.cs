@@ -22,11 +22,19 @@ public interface IOauthAppsApi
     /// List OAuth apps
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// List all OAuth applications registered for this platform.
+    /// </para>
     /// </remarks>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<OAuthAppsResponse> ListAsync(
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -36,13 +44,22 @@ public interface IOauthAppsApi
     /// Create OAuth app
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// Register a new OAuth application. Returns the app with its client secret
     /// (only shown once).
+    /// </para>
     /// </remarks>
     /// <param name="createOAuthAppRequest">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<OAuthAppWithSecret> CreateAsync(
         CreateOAuthAppRequest createOAuthAppRequest,
         RequestOptions? requestOptions = null,
@@ -53,12 +70,21 @@ public interface IOauthAppsApi
     /// Get OAuth app
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// Retrieve an OAuth application by ID.
+    /// </para>
     /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<OAuthApp> RetrieveAsync(
         string id,
         RequestOptions? requestOptions = null,
@@ -69,25 +95,43 @@ public interface IOauthAppsApi
     /// Delete OAuth app
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// Delete an OAuth application and revoke all associated tokens.
+    /// </para>
     /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task DeleteAsync(string id, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Rotate client secret
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// Generate a new client secret for an OAuth app. The old secret is
     /// immediately invalidated.
+    /// </para>
     /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<RotatedSecret> RotateAsync(
         string id,
         RequestOptions? requestOptions = null,
@@ -232,7 +276,10 @@ public sealed class OauthAppsApiWithRawResponse : IOauthAppsApiWithRawResponse
         var request = new ApiRequest(HttpMethod.Get, "/api/v1/oauth-apps", "oauth_apps.list");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
+            new("401", MeteroidJsonContext.Default.RestErrorResponse),
+            new("403", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,
@@ -254,7 +301,11 @@ public sealed class OauthAppsApiWithRawResponse : IOauthAppsApiWithRawResponse
         var request = new ApiRequest(HttpMethod.Post, "/api/v1/oauth-apps", "oauth_apps.create");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
+            new("401", MeteroidJsonContext.Default.RestErrorResponse),
+            new("403", MeteroidJsonContext.Default.RestErrorResponse),
+            new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(createOAuthAppRequest, MeteroidJsonContext.Default.CreateOAuthAppRequest);
         return _transport.SendJsonAsync(
@@ -281,7 +332,11 @@ public sealed class OauthAppsApiWithRawResponse : IOauthAppsApiWithRawResponse
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
+            new("401", MeteroidJsonContext.Default.RestErrorResponse),
+            new("403", MeteroidJsonContext.Default.RestErrorResponse),
+            new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,
@@ -307,7 +362,11 @@ public sealed class OauthAppsApiWithRawResponse : IOauthAppsApiWithRawResponse
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
+            new("401", MeteroidJsonContext.Default.RestErrorResponse),
+            new("403", MeteroidJsonContext.Default.RestErrorResponse),
+            new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }
@@ -328,7 +387,11 @@ public sealed class OauthAppsApiWithRawResponse : IOauthAppsApiWithRawResponse
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
+            new("401", MeteroidJsonContext.Default.RestErrorResponse),
+            new("403", MeteroidJsonContext.Default.RestErrorResponse),
+            new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,

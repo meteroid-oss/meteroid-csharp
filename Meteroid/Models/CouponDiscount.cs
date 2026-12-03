@@ -29,6 +29,10 @@ public abstract partial record CouponDiscount
         public override string Type => "PERCENTAGE";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Percentage"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator CouponDiscount(PercentageDiscount value) => new Percentage(value);
+
     /// <summary>The <c>FIXED</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Fixed(FixedDiscount Value) : CouponDiscount
@@ -37,6 +41,10 @@ public abstract partial record CouponDiscount
         public override string Type => "FIXED";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Fixed"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator CouponDiscount(FixedDiscount value) => new Fixed(value);
+
     /// <summary>The <c>CREDIT</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Credit(CreditDiscount Value) : CouponDiscount
@@ -44,6 +52,10 @@ public abstract partial record CouponDiscount
         /// <inheritdoc/>
         public override string Type => "CREDIT";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Credit"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator CouponDiscount(CreditDiscount value) => new Credit(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
     /// <param name="Tag">The <c>type</c> of the variant.</param>

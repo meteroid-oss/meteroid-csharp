@@ -9,14 +9,21 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>TrialConfig</c> object.</summary>
+/// <summary>
+/// The plan's trial, the same on every version: a create or replace sets it at once (a replace
+/// sent without one removes it), a read shows the plan's trial whatever version it reads.
+/// </summary>
 public sealed partial record TrialConfig
 {
     /// <summary>The <c>duration_days</c> property.</summary>
     [JsonPropertyName("duration_days")]
     public required int DurationDays { get; init; }
 
-    /// <summary>The <c>is_free</c> property.</summary>
+    /// <summary>
+    /// Nothing is billed during it: <c>true</c> for every trial written now. A trial recorded billed
+    /// before reads <c>false</c>, accepted back unchanged on a replace; any other <c>false</c> is refused
+    /// (<c>422</c>).
+    /// </summary>
     [JsonPropertyName("is_free")]
     public required bool IsFree { get; init; }
 

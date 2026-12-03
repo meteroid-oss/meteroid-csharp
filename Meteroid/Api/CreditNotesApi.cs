@@ -31,7 +31,9 @@ public interface ICreditNotesApi
     /// every item of every page, each page fetched as the enumeration reaches it.</returns>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     AsyncPager<CreditNotesListPage, CreditNote> ListAsync(
         CreditNotesListOptions? options = null,
         RequestOptions? requestOptions = null,
@@ -50,7 +52,9 @@ public interface ICreditNotesApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<CreditNote> RetrieveAsync(
         string creditNoteId,
         RequestOptions? requestOptions = null,
@@ -74,7 +78,9 @@ public interface ICreditNotesApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<CreditNote> UpdateCustomPropertiesAsync(
         string creditNoteId,
         CreditNoteCustomPropertiesRequest creditNoteCustomPropertiesRequest,
@@ -86,11 +92,14 @@ public interface ICreditNotesApi
     /// <param name="creditNoteId">The <c>credit_note_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The response once its headers arrive, its body streaming in: dispose of it.</returns>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<byte[]> DownloadAsync(
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    Task<BinaryResponse> DownloadAsync(
         string creditNoteId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -106,11 +115,14 @@ public interface ICreditNotesApi
     /// <param name="creditNoteId">The <c>credit_note_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The response once its headers arrive, its body streaming in: dispose of it.</returns>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<byte[]> DownloadXmlAsync(
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    Task<BinaryResponse> DownloadXmlAsync(
         string creditNoteId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -156,7 +168,7 @@ public interface ICreditNotesApiWithRawResponse
     /// <param name="creditNoteId">The <c>credit_note_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<byte[]>> DownloadAsync(
+    Task<ApiResponse<BinaryResponse>> DownloadAsync(
         string creditNoteId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -166,7 +178,7 @@ public interface ICreditNotesApiWithRawResponse
     /// <param name="creditNoteId">The <c>credit_note_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<byte[]>> DownloadXmlAsync(
+    Task<ApiResponse<BinaryResponse>> DownloadXmlAsync(
         string creditNoteId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -239,7 +251,7 @@ public sealed partial class CreditNotesApi : ICreditNotesApi
     }
 
     /// <inheritdoc/>
-    public async Task<byte[]> DownloadAsync(
+    public async Task<BinaryResponse> DownloadAsync(
         string creditNoteId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -252,7 +264,7 @@ public sealed partial class CreditNotesApi : ICreditNotesApi
     }
 
     /// <inheritdoc/>
-    public async Task<byte[]> DownloadXmlAsync(
+    public async Task<BinaryResponse> DownloadXmlAsync(
         string creditNoteId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -288,6 +300,8 @@ public sealed class CreditNotesApiWithRawResponse : ICreditNotesApiWithRawRespon
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("customer_id", options?.CustomerId);
         request.AddQuery("invoice_id", options?.InvoiceId);
@@ -324,6 +338,8 @@ public sealed class CreditNotesApiWithRawResponse : ICreditNotesApiWithRawRespon
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,
@@ -356,6 +372,8 @@ public sealed class CreditNotesApiWithRawResponse : ICreditNotesApiWithRawRespon
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(
             creditNoteCustomPropertiesRequest,
@@ -370,7 +388,7 @@ public sealed class CreditNotesApiWithRawResponse : ICreditNotesApiWithRawRespon
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<byte[]>> DownloadAsync(
+    public Task<ApiResponse<BinaryResponse>> DownloadAsync(
         string creditNoteId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -389,12 +407,14 @@ public sealed class CreditNotesApiWithRawResponse : ICreditNotesApiWithRawRespon
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
-        return _transport.SendBytesAsync(request, requestOptions, cancellationToken);
+        return _transport.SendBinaryAsync(request, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<byte[]>> DownloadXmlAsync(
+    public Task<ApiResponse<BinaryResponse>> DownloadXmlAsync(
         string creditNoteId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -413,8 +433,10 @@ public sealed class CreditNotesApiWithRawResponse : ICreditNotesApiWithRawRespon
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
-        return _transport.SendBytesAsync(request, requestOptions, cancellationToken);
+        return _transport.SendBinaryAsync(request, requestOptions, cancellationToken);
     }
 }
 

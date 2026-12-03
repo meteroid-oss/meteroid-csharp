@@ -35,9 +35,12 @@ public sealed partial record CustomerCreateRequest
     [JsonPropertyName("connected_account_id")]
     public string? ConnectedAccountId { get; init; }
 
-    /// <summary>The <c>currency</c> property.</summary>
+    /// <summary>
+    /// One of the tenant's currencies. Omitted: the first subscription, invoice or wallet
+    /// credit sets it.
+    /// </summary>
     [JsonPropertyName("currency")]
-    public required Currency Currency { get; init; }
+    public Currency? Currency { get; init; }
 
     /// <summary>
     /// User-defined custom property values, keyed by definition <c>key</c>. Validated against the
@@ -55,6 +58,12 @@ public sealed partial record CustomerCreateRequest
     /// </summary>
     [JsonPropertyName("customer_type")]
     public CustomerType? CustomerType { get; init; }
+
+    /// <summary>
+    /// BT-49 — where the buyer receives e-invoices.
+    /// </summary>
+    [JsonPropertyName("electronic_address")]
+    public ElectronicAddress? ElectronicAddress { get; init; }
 
     /// <summary>
     /// Free-text legal exemption mention surfaced on exempt invoices.
@@ -118,6 +127,17 @@ public sealed partial record CustomerCreateRequest
     [JsonPropertyName("shipping_address")]
     public ShippingAddress? ShippingAddress { get; init; }
 
+    /// <summary>The <c>signup_product_family_id</c> property.</summary>
+    [JsonPropertyName("signup_product_family_id")]
+    public string? SignupProductFamilyId { get; init; }
+
+    /// <summary>
+    /// Subscribes the customer to the sign-up plan of <c>signup_product_family_id</c>, or of the only
+    /// product line that has one. Needs the customer portal's self-service.
+    /// </summary>
+    [JsonPropertyName("subscribe_to_signup_plan")]
+    public bool? SubscribeToSignupPlan { get; init; }
+
     /// <summary>The <c>vat_number</c> property.</summary>
     [JsonPropertyName("vat_number")]
     public string? VatNumber { get; init; }
@@ -140,6 +160,7 @@ public sealed partial record CustomerCreateRequest
         && global::Meteroid.Equality.Equal(CustomProperties, other.CustomProperties)
         && global::Meteroid.Equality.Equal(CustomTaxes, other.CustomTaxes)
         && global::Meteroid.Equality.Equal(CustomerType, other.CustomerType)
+        && global::Meteroid.Equality.Equal(ElectronicAddress, other.ElectronicAddress)
         && global::Meteroid.Equality.Equal(ExemptionReason, other.ExemptionReason)
         && global::Meteroid.Equality.Equal(FirstName, other.FirstName)
         && global::Meteroid.Equality.Equal(InvoicingEmails, other.InvoicingEmails)
@@ -152,6 +173,8 @@ public sealed partial record CustomerCreateRequest
         && global::Meteroid.Equality.Equal(Phone, other.Phone)
         && global::Meteroid.Equality.Equal(PreferredLocales, other.PreferredLocales)
         && global::Meteroid.Equality.Equal(ShippingAddress, other.ShippingAddress)
+        && global::Meteroid.Equality.Equal(SignupProductFamilyId, other.SignupProductFamilyId)
+        && global::Meteroid.Equality.Equal(SubscribeToSignupPlan, other.SubscribeToSignupPlan)
         && global::Meteroid.Equality.Equal(VatNumber, other.VatNumber)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
@@ -168,6 +191,7 @@ public sealed partial record CustomerCreateRequest
         hash.Add(global::Meteroid.Equality.Hash(CustomProperties));
         hash.Add(global::Meteroid.Equality.Hash(CustomTaxes));
         hash.Add(global::Meteroid.Equality.Hash(CustomerType));
+        hash.Add(global::Meteroid.Equality.Hash(ElectronicAddress));
         hash.Add(global::Meteroid.Equality.Hash(ExemptionReason));
         hash.Add(global::Meteroid.Equality.Hash(FirstName));
         hash.Add(global::Meteroid.Equality.Hash(InvoicingEmails));
@@ -180,6 +204,8 @@ public sealed partial record CustomerCreateRequest
         hash.Add(global::Meteroid.Equality.Hash(Phone));
         hash.Add(global::Meteroid.Equality.Hash(PreferredLocales));
         hash.Add(global::Meteroid.Equality.Hash(ShippingAddress));
+        hash.Add(global::Meteroid.Equality.Hash(SignupProductFamilyId));
+        hash.Add(global::Meteroid.Equality.Hash(SubscribeToSignupPlan));
         hash.Add(global::Meteroid.Equality.Hash(VatNumber));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();

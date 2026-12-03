@@ -14,13 +14,19 @@ namespace Meteroid.Models;
 /// </summary>
 public sealed partial record ConnectedAccount
 {
-    /// <summary>The <c>connected_organization_id</c> property.</summary>
+    /// <summary>
+    /// For express accounts in pending status, this may be None until onboarding completes
+    /// </summary>
     [JsonPropertyName("connected_organization_id")]
-    public string? ConnectedOrganizationId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? ConnectedOrganizationId { get; init; }
 
-    /// <summary>The <c>connected_tenant_id</c> property.</summary>
+    /// <summary>
+    /// Tenant ID for express accounts (single-tenant). None for standard accounts (use tenant header).
+    /// </summary>
     [JsonPropertyName("connected_tenant_id")]
-    public string? ConnectedTenantId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? ConnectedTenantId { get; init; }
 
     /// <summary>The <c>connection_type</c> property.</summary>
     [JsonPropertyName("connection_type")]
@@ -46,7 +52,9 @@ public sealed partial record ConnectedAccount
     [JsonPropertyName("onboarding_mode")]
     public required OnboardingMode OnboardingMode { get; init; }
 
-    /// <summary>The <c>pending_country</c> property.</summary>
+    /// <summary>
+    /// Country code for the organization to be created (express flow only)
+    /// </summary>
     [JsonPropertyName("pending_country")]
     public string? PendingCountry { get; init; }
 
@@ -64,7 +72,8 @@ public sealed partial record ConnectedAccount
 
     /// <summary>The <c>platform_customer_id</c> property.</summary>
     [JsonPropertyName("platform_customer_id")]
-    public string? PlatformCustomerId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? PlatformCustomerId { get; init; }
 
     /// <summary>The <c>platform_organization_id</c> property.</summary>
     [JsonPropertyName("platform_organization_id")]

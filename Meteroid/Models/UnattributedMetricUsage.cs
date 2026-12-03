@@ -10,8 +10,8 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A metric's usage over <c>[from, until)</c> that no subscription bills: it matches none of the
-/// usage filters of the subscriptions pricing the metric, and none of them bills without one.
+/// A metric's usage over <c>[from, until)</c> that no subscription bills: only subscriptions for
+/// resources price the metric, and the usage is attributed to none of their resources.
 /// </summary>
 public sealed partial record UnattributedMetricUsage
 {

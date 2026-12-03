@@ -36,11 +36,20 @@ public sealed partial record CouponEventData
     [JsonPropertyName("discount")]
     public required CouponDiscount Discount { get; init; }
 
+    /// <summary>
+    /// Applies to billing periods starting within this many months of the first paid period;
+    /// neither this nor <c>recurring_value</c>: forever.
+    /// </summary>
+    [JsonPropertyName("duration_months")]
+    public int? DurationMonths { get; init; }
+
     /// <summary>The <c>expires_at</c> property.</summary>
     [JsonPropertyName("expires_at")]
     public DateTimeOffset? ExpiresAt { get; init; }
 
-    /// <summary>The <c>recurring_value</c> property.</summary>
+    /// <summary>
+    /// Invoices it discounts on a subscription, for coupons made before <c>duration_months</c>.
+    /// </summary>
     [JsonPropertyName("recurring_value")]
     public int? RecurringValue { get; init; }
 
@@ -67,6 +76,7 @@ public sealed partial record CouponEventData
         && global::Meteroid.Equality.Equal(Description, other.Description)
         && global::Meteroid.Equality.Equal(Disabled, other.Disabled)
         && global::Meteroid.Equality.Equal(Discount, other.Discount)
+        && global::Meteroid.Equality.Equal(DurationMonths, other.DurationMonths)
         && global::Meteroid.Equality.Equal(ExpiresAt, other.ExpiresAt)
         && global::Meteroid.Equality.Equal(RecurringValue, other.RecurringValue)
         && global::Meteroid.Equality.Equal(RedemptionLimit, other.RedemptionLimit)
@@ -83,6 +93,7 @@ public sealed partial record CouponEventData
         hash.Add(global::Meteroid.Equality.Hash(Description));
         hash.Add(global::Meteroid.Equality.Hash(Disabled));
         hash.Add(global::Meteroid.Equality.Hash(Discount));
+        hash.Add(global::Meteroid.Equality.Hash(DurationMonths));
         hash.Add(global::Meteroid.Equality.Hash(ExpiresAt));
         hash.Add(global::Meteroid.Equality.Hash(RecurringValue));
         hash.Add(global::Meteroid.Equality.Hash(RedemptionLimit));

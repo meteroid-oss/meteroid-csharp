@@ -23,21 +23,19 @@ public interface IChecksApi
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Whether the customer may consume <c>requested</c> more of a feature right now, given their
-    /// entitlement, the hard budgets that count the feature's usage, and their prepaid credit.
-    /// Boolean features answer from their enabled state; config features grant access and return
-    /// their <c>value</c>. An <c>ALLOW</c> limit never refuses: <c>in_overage</c> tells when the requested units go
-    /// beyond it. Sliding windows send no threshold webhooks. Pass the group as
-    /// <c>group[&lt;property&gt;]=&lt;value&gt;</c>: it is required when the entitlement is grouped. Pass
-    /// <c>subscription_id</c> when the usage belongs to one subscription, so that a hard budget on another
-    /// subscription does not refuse it.
+    /// Beta: this operation may change in a minor release.
     /// </para>
     /// <para>
-    /// The answer reflects usage up to <c>as_of</c>: typically less than a minute old, and less than 10
-    /// seconds old once <c>near_limit</c> is true. A hard limit can therefore be exceeded by the usage of
-    /// those few seconds. While <c>near_limit</c> is true, check before every request with its actual
-    /// <c>requested</c> and do not cache the answer; <c>retry_after_ms</c> says when to check again. Use the
-    /// check to gate access, not to bill.
+    /// Plan feature.
+    /// </para>
+    /// <para>
+    /// Whether the customer may consume <c>requested</c> more of a feature right now, at every level of
+    /// the path: the customer, and the resource named by <c>resources[&lt;key&gt;]=&lt;value&gt;</c>, with asserted
+    /// attributes as <c>attributes[&lt;type&gt;.&lt;attribute&gt;]=&lt;value&gt;</c>. Each level answers from its own value
+    /// and usage, and all must allow. A limit that allows overage never refuses: <c>in_overage</c> tells
+    /// when the request goes beyond it. Usage that cannot be read refuses a limit that denies with
+    /// <c>USAGE_UNAVAILABLE</c> (<c>reason_type: unavailable</c>), and warns <c>usage_unavailable</c>. <c>explain</c> and
+    /// <c>current_count</c> take a server key.
     /// </para>
     /// <para>
     /// Beta: the request and response shapes of this endpoint may change before general availability.
@@ -54,6 +52,7 @@ public interface IChecksApi
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<EntitlementCheck> CheckEntitlementAsync(
         string idOrAlias,
         string featureIdOrCode,
@@ -145,9 +144,26 @@ public sealed class ChecksApiWithRawResponse : IChecksApiWithRawResponse
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
             new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("requested", options?.Requested);
+        request.AddQuery("current_count", options?.CurrentCount);
+        request.AddQuery("explain", options?.Explain);
         request.AddQuery("subscription_id", options?.SubscriptionId);
+        request.AddStructuredQuery(
+            "resources",
+            options?.Resources,
+            MeteroidJsonContext.Default.JsonDictionaryStringString,
+            true,
+            true
+        );
+        request.AddStructuredQuery(
+            "attributes",
+            options?.Attributes,
+            MeteroidJsonContext.Default.JsonDictionaryStringString,
+            true,
+            true
+        );
         request.AddStructuredQuery(
             "group",
             options?.Group,

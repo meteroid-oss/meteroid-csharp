@@ -39,7 +39,10 @@ public sealed partial record AutoTopUpConsentChangedEventData
     [JsonPropertyName("consent_attested_at")]
     public DateTimeOffset? ConsentAttestedAt { get; init; }
 
-    /// <summary>The <c>consent_attested_by</c> property.</summary>
+    /// <summary>
+    /// Terms set by you rather than confirmed by the customer: who attested that the customer
+    /// agreed to automatic charges on them.
+    /// </summary>
     [JsonPropertyName("consent_attested_by")]
     public Actor? ConsentAttestedBy { get; init; }
 

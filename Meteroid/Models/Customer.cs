@@ -35,7 +35,10 @@ public sealed partial record Customer
     [JsonPropertyName("connected_account_id")]
     public string? ConnectedAccountId { get; init; }
 
-    /// <summary>The <c>currency</c> property.</summary>
+    /// <summary>
+    /// The customer's currency; the tenant's reporting currency until its first subscription,
+    /// invoice or wallet credit sets one.
+    /// </summary>
     [JsonPropertyName("currency")]
     public required Currency Currency { get; init; }
 
@@ -52,6 +55,12 @@ public sealed partial record Customer
     /// <summary>The <c>customer_type</c> property.</summary>
     [JsonPropertyName("customer_type")]
     public CustomerType? CustomerType { get; init; }
+
+    /// <summary>
+    /// BT-49 — where the buyer receives e-invoices.
+    /// </summary>
+    [JsonPropertyName("electronic_address")]
+    public ElectronicAddress? ElectronicAddress { get; init; }
 
     /// <summary>The <c>first_name</c> property.</summary>
     [JsonPropertyName("first_name")]
@@ -127,6 +136,7 @@ public sealed partial record Customer
         && global::Meteroid.Equality.Equal(CustomProperties, other.CustomProperties)
         && global::Meteroid.Equality.Equal(CustomTaxes, other.CustomTaxes)
         && global::Meteroid.Equality.Equal(CustomerType, other.CustomerType)
+        && global::Meteroid.Equality.Equal(ElectronicAddress, other.ElectronicAddress)
         && global::Meteroid.Equality.Equal(FirstName, other.FirstName)
         && global::Meteroid.Equality.Equal(Id, other.Id)
         && global::Meteroid.Equality.Equal(InvoicingEmails, other.InvoicingEmails)
@@ -154,6 +164,7 @@ public sealed partial record Customer
         hash.Add(global::Meteroid.Equality.Hash(CustomProperties));
         hash.Add(global::Meteroid.Equality.Hash(CustomTaxes));
         hash.Add(global::Meteroid.Equality.Hash(CustomerType));
+        hash.Add(global::Meteroid.Equality.Hash(ElectronicAddress));
         hash.Add(global::Meteroid.Equality.Hash(FirstName));
         hash.Add(global::Meteroid.Equality.Hash(Id));
         hash.Add(global::Meteroid.Equality.Hash(InvoicingEmails));

@@ -34,7 +34,13 @@ public sealed partial record CreateCreditGrantRequest
     [JsonPropertyName("applies_to")]
     public CreditAppliesTo? AppliesTo { get; init; }
 
-    /// <summary>The <c>cost</c> property.</summary>
+    /// <summary>
+    /// What the customer paid for the credit, net of tax. Required for PAID credit in a credit
+    /// unit; defaults to zero for PROMOTIONAL credit and to <c>amount</c> for PAID currency credit.
+    /// PAID currency credit cannot cost more than <c>amount</c>. When it costs less, the cost is
+    /// granted as PAID credit and the rest as a separate PROMOTIONAL bonus grant with the same
+    /// expiry, which applies before tax; PAID credit that cost nothing is granted as PROMOTIONAL.
+    /// </summary>
     [JsonPropertyName("cost")]
     public CreditCostRequest? Cost { get; init; }
 
@@ -45,7 +51,9 @@ public sealed partial record CreateCreditGrantRequest
     [JsonPropertyName("credit_unit")]
     public string? CreditUnit { get; init; }
 
-    /// <summary>The <c>currency</c> property.</summary>
+    /// <summary>
+    /// Defaults to the customer's currency.
+    /// </summary>
     [JsonPropertyName("currency")]
     public Currency? Currency { get; init; }
 

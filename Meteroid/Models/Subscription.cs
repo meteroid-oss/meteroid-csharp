@@ -108,7 +108,9 @@ public sealed partial record Subscription
     [JsonPropertyName("net_terms")]
     public required int NetTerms { get; init; }
 
-    /// <summary>The <c>payment_methods_config</c> property.</summary>
+    /// <summary>
+    /// Payment methods configuration (Online, BankTransfer, or External)
+    /// </summary>
     [JsonPropertyName("payment_methods_config")]
     public PaymentMethodsConfig? PaymentMethodsConfig { get; init; }
 
@@ -130,6 +132,12 @@ public sealed partial record Subscription
     [JsonPropertyName("plan_name")]
     public required string PlanName { get; init; }
 
+    /// <summary>
+    /// The plan option it bought; absent for a subscription made before plan options.
+    /// </summary>
+    [JsonPropertyName("plan_option_id")]
+    public string? PlanOptionId { get; init; }
+
     /// <summary>The <c>plan_version</c> property.</summary>
     [JsonPropertyName("plan_version")]
     public required int PlanVersion { get; init; }
@@ -141,6 +149,12 @@ public sealed partial record Subscription
     /// <summary>The <c>purchase_order</c> property.</summary>
     [JsonPropertyName("purchase_order")]
     public string? PurchaseOrder { get; init; }
+
+    /// <summary>
+    /// The stored resource it is for, fixed once active; absent for the whole customer.
+    /// </summary>
+    [JsonPropertyName("resource_id")]
+    public string? ResourceId { get; init; }
 
     /// <summary>
     /// When the subscription contract starts (benefits apply from this date)
@@ -164,15 +178,18 @@ public sealed partial record Subscription
     [JsonPropertyName("trial_duration")]
     public int? TrialDuration { get; init; }
 
-    /// <summary>The <c>usage_filter</c> property.</summary>
+    /// <summary>
+    /// Deprecated, use <c>resource_id</c>: the resource as a filter, when its type has a single key
+    /// (the key as <c>property</c>, its key value as <c>value</c>).
+    /// </summary>
     [JsonPropertyName("usage_filter")]
     public UsageFilter? UsageFilter { get; init; }
 
     /// <summary>
-    /// When the current usage filter, or its removal, started to apply: the start of the usage
-    /// neither this subscription nor the customer's others had invoiced when it was set.
+    /// Deprecated: with <c>usage_filter</c>, the start date.
     /// </summary>
     [JsonPropertyName("usage_filter_effective_from")]
+    [Obsolete("Deprecated by the API.")]
     public DateTimeOffset? UsageFilterEffectiveFrom { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
@@ -207,9 +224,11 @@ public sealed partial record Subscription
         && global::Meteroid.Equality.Equal(PlanDescription, other.PlanDescription)
         && global::Meteroid.Equality.Equal(PlanId, other.PlanId)
         && global::Meteroid.Equality.Equal(PlanName, other.PlanName)
+        && global::Meteroid.Equality.Equal(PlanOptionId, other.PlanOptionId)
         && global::Meteroid.Equality.Equal(PlanVersion, other.PlanVersion)
         && global::Meteroid.Equality.Equal(PlanVersionId, other.PlanVersionId)
         && global::Meteroid.Equality.Equal(PurchaseOrder, other.PurchaseOrder)
+        && global::Meteroid.Equality.Equal(ResourceId, other.ResourceId)
         && global::Meteroid.Equality.Equal(StartDate, other.StartDate)
         && global::Meteroid.Equality.Equal(Status, other.Status)
         && global::Meteroid.Equality.Equal(TaxInclusive, other.TaxInclusive)
@@ -245,9 +264,11 @@ public sealed partial record Subscription
         hash.Add(global::Meteroid.Equality.Hash(PlanDescription));
         hash.Add(global::Meteroid.Equality.Hash(PlanId));
         hash.Add(global::Meteroid.Equality.Hash(PlanName));
+        hash.Add(global::Meteroid.Equality.Hash(PlanOptionId));
         hash.Add(global::Meteroid.Equality.Hash(PlanVersion));
         hash.Add(global::Meteroid.Equality.Hash(PlanVersionId));
         hash.Add(global::Meteroid.Equality.Hash(PurchaseOrder));
+        hash.Add(global::Meteroid.Equality.Hash(ResourceId));
         hash.Add(global::Meteroid.Equality.Hash(StartDate));
         hash.Add(global::Meteroid.Equality.Hash(Status));
         hash.Add(global::Meteroid.Equality.Hash(TaxInclusive));

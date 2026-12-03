@@ -31,6 +31,7 @@ public interface IAddOnsApi
     /// every item of every page, each page fetched as the enumeration reaches it.</returns>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     AsyncPager<AddOnsListPage, AddOn> ListAsync(
         AddOnsListOptions? options = null,
         RequestOptions? requestOptions = null,
@@ -46,6 +47,7 @@ public interface IAddOnsApi
     /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<AddOn> CreateAsync(
         CreateAddOnRequest createAddOnRequest,
         RequestOptions? requestOptions = null,
@@ -61,6 +63,7 @@ public interface IAddOnsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<AddOn> RetrieveAsync(
         string addonId,
         RequestOptions? requestOptions = null,
@@ -78,6 +81,7 @@ public interface IAddOnsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<AddOn> UpdateAsync(
         string addonId,
         UpdateAddOnRequest updateAddOnRequest,
@@ -94,6 +98,7 @@ public interface IAddOnsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task ArchiveAsync(
         string addonId,
         RequestOptions? requestOptions = null,
@@ -109,6 +114,7 @@ public interface IAddOnsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task UnarchiveAsync(
         string addonId,
         RequestOptions? requestOptions = null,
@@ -307,6 +313,7 @@ public sealed class AddOnsApiWithRawResponse : IAddOnsApiWithRawResponse
         {
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("search", options?.Search);
         request.AddQuery("currency", options?.Currency);
@@ -337,6 +344,7 @@ public sealed class AddOnsApiWithRawResponse : IAddOnsApiWithRawResponse
             new("400", MeteroidJsonContext.Default.RestErrorResponse),
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(createAddOnRequest, MeteroidJsonContext.Default.CreateAddOnRequest);
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.AddOn, requestOptions, cancellationToken);
@@ -361,6 +369,7 @@ public sealed class AddOnsApiWithRawResponse : IAddOnsApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.AddOn, requestOptions, cancellationToken);
     }
@@ -387,6 +396,7 @@ public sealed class AddOnsApiWithRawResponse : IAddOnsApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(updateAddOnRequest, MeteroidJsonContext.Default.UpdateAddOnRequest);
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.AddOn, requestOptions, cancellationToken);
@@ -411,6 +421,7 @@ public sealed class AddOnsApiWithRawResponse : IAddOnsApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }
@@ -434,6 +445,7 @@ public sealed class AddOnsApiWithRawResponse : IAddOnsApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }

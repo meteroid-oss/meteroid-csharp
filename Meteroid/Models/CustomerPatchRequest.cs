@@ -65,6 +65,15 @@ public sealed partial record CustomerPatchRequest
     public MaybeUnset<CustomerType?> CustomerType { get; init; }
 
     /// <summary>
+    /// BT-49 — where the buyer receives e-invoices. Omit to leave it unchanged; an empty
+    /// <c>scheme</c> and <c>value</c> clear it.
+    /// </summary>
+    [JsonPropertyName("electronic_address")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonConverter(typeof(MaybeUnsetConverter<ElectronicAddress?>))]
+    public MaybeUnset<ElectronicAddress?> ElectronicAddress { get; init; }
+
+    /// <summary>
     /// Free-text legal exemption mention surfaced on exempt invoices.
     /// </summary>
     [JsonPropertyName("exemption_reason")]
@@ -170,6 +179,7 @@ public sealed partial record CustomerPatchRequest
         && global::Meteroid.Equality.Equal(CustomProperties, other.CustomProperties)
         && global::Meteroid.Equality.Equal(CustomTaxes, other.CustomTaxes)
         && global::Meteroid.Equality.Equal(CustomerType, other.CustomerType)
+        && global::Meteroid.Equality.Equal(ElectronicAddress, other.ElectronicAddress)
         && global::Meteroid.Equality.Equal(ExemptionReason, other.ExemptionReason)
         && global::Meteroid.Equality.Equal(FirstName, other.FirstName)
         && global::Meteroid.Equality.Equal(InvoicingEmails, other.InvoicingEmails)
@@ -197,6 +207,7 @@ public sealed partial record CustomerPatchRequest
         hash.Add(global::Meteroid.Equality.Hash(CustomProperties));
         hash.Add(global::Meteroid.Equality.Hash(CustomTaxes));
         hash.Add(global::Meteroid.Equality.Hash(CustomerType));
+        hash.Add(global::Meteroid.Equality.Hash(ElectronicAddress));
         hash.Add(global::Meteroid.Equality.Hash(ExemptionReason));
         hash.Add(global::Meteroid.Equality.Hash(FirstName));
         hash.Add(global::Meteroid.Equality.Hash(InvoicingEmails));

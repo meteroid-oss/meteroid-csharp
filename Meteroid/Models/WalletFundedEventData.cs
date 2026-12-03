@@ -38,7 +38,9 @@ public sealed partial record WalletFundedEventData
     [JsonPropertyName("credit_grant_id")]
     public required string CreditGrantId { get; init; }
 
-    /// <summary>The <c>credit_note_id</c> property.</summary>
+    /// <summary>
+    /// The credit note that gave the credit back.
+    /// </summary>
     [JsonPropertyName("credit_note_id")]
     public string? CreditNoteId { get; init; }
 
@@ -70,7 +72,9 @@ public sealed partial record WalletFundedEventData
     [JsonPropertyName("grant_type")]
     public required CreditGrantType GrantType { get; init; }
 
-    /// <summary>The <c>invoice_id</c> property.</summary>
+    /// <summary>
+    /// The invoice that bought the credit, or whose void gave it back.
+    /// </summary>
     [JsonPropertyName("invoice_id")]
     public string? InvoiceId { get; init; }
 

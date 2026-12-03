@@ -29,6 +29,10 @@ public abstract partial record MetricSegmentationMatrix
         public override string Type => "SINGLE";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Single"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator MetricSegmentationMatrix(MetricDimension value) => new Single(value);
+
     /// <summary>The <c>DOUBLE</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Double(DoubleSegmentationMatrix Value) : MetricSegmentationMatrix
@@ -37,6 +41,10 @@ public abstract partial record MetricSegmentationMatrix
         public override string Type => "DOUBLE";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Double"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator MetricSegmentationMatrix(DoubleSegmentationMatrix value) => new Double(value);
+
     /// <summary>The <c>LINKED</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Linked(LinkedSegmentationMatrix Value) : MetricSegmentationMatrix
@@ -44,6 +52,10 @@ public abstract partial record MetricSegmentationMatrix
         /// <inheritdoc/>
         public override string Type => "LINKED";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Linked"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator MetricSegmentationMatrix(LinkedSegmentationMatrix value) => new Linked(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
     /// <param name="Tag">The <c>type</c> of the variant.</param>

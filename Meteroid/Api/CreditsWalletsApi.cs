@@ -35,7 +35,9 @@ public interface ICreditsWalletsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<WalletListResponse> ListAsync(
         string idOrAlias,
         CreditsWalletsListOptions? options = null,
@@ -47,6 +49,10 @@ public interface ICreditsWalletsApi
     /// Check wallet access
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// Whether the customer's prepaid credit in a currency or credit unit still covers them, net of
     /// usage not invoiced yet. Denies only when the wallet blocks usage once its credit is used up;
     /// otherwise access stays allowed and <c>exhausted</c> signals the empty balance on its own. With
@@ -55,6 +61,7 @@ public interface ICreditsWalletsApi
     /// usage. The balance follows usage within a few seconds near zero or a threshold, within a
     /// minute otherwise, and the answer is cached for one second: use it to gate consumption, not
     /// to bill.
+    /// </para>
     /// </remarks>
     /// <param name="idOrAlias">The <c>id_or_alias</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>
@@ -65,6 +72,7 @@ public interface ICreditsWalletsApi
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<WalletCheck> CheckAsync(
         string idOrAlias,
         CreditsWalletsCheckOptions? options = null,
@@ -93,7 +101,9 @@ public interface ICreditsWalletsApi
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Wallet> UpdateAsync(
         string idOrAlias,
         string currency,
@@ -238,6 +248,8 @@ public sealed class CreditsWalletsApiWithRawResponse : ICreditsWalletsApiWithRaw
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("subscription_id", options?.SubscriptionId);
         return _transport.SendJsonAsync(
@@ -270,6 +282,7 @@ public sealed class CreditsWalletsApiWithRawResponse : ICreditsWalletsApiWithRaw
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("currency", options?.Currency);
         request.AddQuery("credit_unit", options?.CreditUnit);
@@ -312,6 +325,8 @@ public sealed class CreditsWalletsApiWithRawResponse : ICreditsWalletsApiWithRaw
             new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetHeader("Idempotency-Key", options.IdempotencyKey);
         request.SetJsonBody(patchWalletRequest, MeteroidJsonContext.Default.PatchWalletRequest);

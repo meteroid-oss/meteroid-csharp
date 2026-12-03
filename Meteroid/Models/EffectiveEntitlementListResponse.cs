@@ -16,6 +16,13 @@ public sealed partial record EffectiveEntitlementListResponse
     [JsonPropertyName("data")]
     public required IReadOnlyList<EffectiveEntitlement> Data { get; init; }
 
+    /// <summary>
+    /// New: <c>usage_unavailable</c> when metering could not answer for an entitlement's usage, whose
+    /// <c>consumed</c> is then absent.
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    public required IReadOnlyList<string> Warnings { get; init; }
+
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
     public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }
@@ -26,6 +33,7 @@ public sealed partial record EffectiveEntitlementListResponse
     public bool Equals(EffectiveEntitlementListResponse? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(Data, other.Data)
+        && global::Meteroid.Equality.Equal(Warnings, other.Warnings)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -33,6 +41,7 @@ public sealed partial record EffectiveEntitlementListResponse
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(Data));
+        hash.Add(global::Meteroid.Equality.Hash(Warnings));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

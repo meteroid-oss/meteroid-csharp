@@ -32,6 +32,18 @@ public readonly partial record struct EntitlementCheckReason(string Value) : ISt
     /// <summary><c>TOO_MANY_GROUPS</c></summary>
     public static EntitlementCheckReason TooManyGroups { get; } = new("TOO_MANY_GROUPS");
 
+    /// <summary><c>RESOURCE_REQUIRED</c></summary>
+    public static EntitlementCheckReason ResourceRequired { get; } = new("RESOURCE_REQUIRED");
+
+    /// <summary><c>NOT_SUBSCRIBED</c></summary>
+    public static EntitlementCheckReason NotSubscribed { get; } = new("NOT_SUBSCRIBED");
+
+    /// <summary><c>METRIC_NOT_FOUND</c></summary>
+    public static EntitlementCheckReason MetricNotFound { get; } = new("METRIC_NOT_FOUND");
+
+    /// <summary><c>USAGE_UNAVAILABLE</c></summary>
+    public static EntitlementCheckReason UsageUnavailable { get; } = new("USAGE_UNAVAILABLE");
+
     /// <summary>Whether this SDK version knows the value.</summary>
     public bool IsKnown =>
         Value
@@ -41,7 +53,11 @@ public readonly partial record struct EntitlementCheckReason(string Value) : ISt
                 or "DISABLED"
                 or "BUDGET_EXCEEDED"
                 or "INSUFFICIENT_BALANCE"
-                or "TOO_MANY_GROUPS";
+                or "TOO_MANY_GROUPS"
+                or "RESOURCE_REQUIRED"
+                or "NOT_SUBSCRIBED"
+                or "METRIC_NOT_FOUND"
+                or "USAGE_UNAVAILABLE";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
@@ -66,6 +82,18 @@ public readonly partial record struct EntitlementCheckReason(string Value) : ISt
 
         /// <summary><c>TOO_MANY_GROUPS</c></summary>
         public const string TooManyGroups = "TOO_MANY_GROUPS";
+
+        /// <summary><c>RESOURCE_REQUIRED</c></summary>
+        public const string ResourceRequired = "RESOURCE_REQUIRED";
+
+        /// <summary><c>NOT_SUBSCRIBED</c></summary>
+        public const string NotSubscribed = "NOT_SUBSCRIBED";
+
+        /// <summary><c>METRIC_NOT_FOUND</c></summary>
+        public const string MetricNotFound = "METRIC_NOT_FOUND";
+
+        /// <summary><c>USAGE_UNAVAILABLE</c></summary>
+        public const string UsageUnavailable = "USAGE_UNAVAILABLE";
     }
 
     static EntitlementCheckReason IStringEnum<EntitlementCheckReason>.FromValue(string value) => new(value);

@@ -29,6 +29,10 @@ public abstract partial record Pricing
         public override string Type => "RATE";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Rate"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator Pricing(RatePricing value) => new Rate(value);
+
     /// <summary>The <c>SLOT</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Slot(SlotPricing Value) : Pricing
@@ -36,6 +40,10 @@ public abstract partial record Pricing
         /// <inheritdoc/>
         public override string Type => "SLOT";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Slot"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator Pricing(SlotPricing value) => new Slot(value);
 
     /// <summary>The <c>CAPACITY</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
@@ -45,6 +53,10 @@ public abstract partial record Pricing
         public override string Type => "CAPACITY";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Capacity"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator Pricing(CapacityPricing value) => new Capacity(value);
+
     /// <summary>The <c>USAGE</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Usage(UsagePricing Value) : Pricing
@@ -52,6 +64,10 @@ public abstract partial record Pricing
         /// <inheritdoc/>
         public override string Type => "USAGE";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Usage"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator Pricing(UsagePricing value) => new Usage(value);
 
     /// <summary>The <c>EXTRA_RECURRING</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
@@ -61,6 +77,10 @@ public abstract partial record Pricing
         public override string Type => "EXTRA_RECURRING";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="ExtraRecurring"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator Pricing(ExtraRecurringPricing value) => new ExtraRecurring(value);
+
     /// <summary>The <c>ONE_TIME</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record OneTime(OneTimePricing Value) : Pricing
@@ -68,6 +88,10 @@ public abstract partial record Pricing
         /// <inheritdoc/>
         public override string Type => "ONE_TIME";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="OneTime"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator Pricing(OneTimePricing value) => new OneTime(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
     /// <param name="Tag">The <c>type</c> of the variant.</param>

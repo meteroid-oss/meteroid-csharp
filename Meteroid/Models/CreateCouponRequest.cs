@@ -27,6 +27,13 @@ public sealed partial record CreateCouponRequest
     [JsonPropertyName("discount")]
     public required CouponDiscount Discount { get; init; }
 
+    /// <summary>
+    /// 1 to 120: applies to billing periods starting within this many months of the first paid
+    /// period (see <c>Coupon.duration_months</c>). Not with <c>recurring_value</c>.
+    /// </summary>
+    [JsonPropertyName("duration_months")]
+    public int? DurationMonths { get; init; }
+
     /// <summary>The <c>expires_at</c> property.</summary>
     [JsonPropertyName("expires_at")]
     public DateTimeOffset? ExpiresAt { get; init; }
@@ -35,7 +42,9 @@ public sealed partial record CreateCouponRequest
     [JsonPropertyName("plan_ids")]
     public IReadOnlyList<string>? PlanIds { get; init; }
 
-    /// <summary>The <c>recurring_value</c> property.</summary>
+    /// <summary>
+    /// Invoices it discounts on a subscription. Not with <c>duration_months</c>.
+    /// </summary>
     [JsonPropertyName("recurring_value")]
     public int? RecurringValue { get; init; }
 
@@ -62,6 +71,7 @@ public sealed partial record CreateCouponRequest
         && global::Meteroid.Equality.Equal(Code, other.Code)
         && global::Meteroid.Equality.Equal(Description, other.Description)
         && global::Meteroid.Equality.Equal(Discount, other.Discount)
+        && global::Meteroid.Equality.Equal(DurationMonths, other.DurationMonths)
         && global::Meteroid.Equality.Equal(ExpiresAt, other.ExpiresAt)
         && global::Meteroid.Equality.Equal(PlanIds, other.PlanIds)
         && global::Meteroid.Equality.Equal(RecurringValue, other.RecurringValue)
@@ -76,6 +86,7 @@ public sealed partial record CreateCouponRequest
         hash.Add(global::Meteroid.Equality.Hash(Code));
         hash.Add(global::Meteroid.Equality.Hash(Description));
         hash.Add(global::Meteroid.Equality.Hash(Discount));
+        hash.Add(global::Meteroid.Equality.Hash(DurationMonths));
         hash.Add(global::Meteroid.Equality.Hash(ExpiresAt));
         hash.Add(global::Meteroid.Equality.Hash(PlanIds));
         hash.Add(global::Meteroid.Equality.Hash(RecurringValue));

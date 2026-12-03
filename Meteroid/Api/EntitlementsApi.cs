@@ -27,6 +27,7 @@ public interface IEntitlementsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Entitlement> RetrieveAsync(
         string entitlementId,
         RequestOptions? requestOptions = null,
@@ -36,12 +37,17 @@ public interface IEntitlementsApi
     /// <summary>
     /// Delete an entitlement
     /// </summary>
+    /// <remarks>
+    /// Revokes the row; its history stays readable.
+    /// </remarks>
     /// <param name="entitlementId">The <c>entitlement_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task DeleteAsync(
         string entitlementId,
         RequestOptions? requestOptions = null,
@@ -52,7 +58,8 @@ public interface IEntitlementsApi
     /// Update an entitlement
     /// </summary>
     /// <remarks>
-    /// The new value must match the feature's declared type.
+    /// Revokes the row and writes a successor under the same id, carrying the changes; the history
+    /// keeps both. The new value must match the feature's kind.
     /// </remarks>
     /// <param name="entitlementId">The <c>entitlement_id</c> path parameter.</param>
     /// <param name="updateEntitlementRequest">The request body.</param>
@@ -61,7 +68,9 @@ public interface IEntitlementsApi
     /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Entitlement> UpdateAsync(
         string entitlementId,
         UpdateEntitlementRequest updateEntitlementRequest,
@@ -183,6 +192,7 @@ public sealed class EntitlementsApiWithRawResponse : IEntitlementsApiWithRawResp
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,
@@ -210,7 +220,9 @@ public sealed class EntitlementsApiWithRawResponse : IEntitlementsApiWithRawResp
         {
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
+            new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }
@@ -236,7 +248,9 @@ public sealed class EntitlementsApiWithRawResponse : IEntitlementsApiWithRawResp
             new("400", MeteroidJsonContext.Default.RestErrorResponse),
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
+            new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(updateEntitlementRequest, MeteroidJsonContext.Default.UpdateEntitlementRequest);
         return _transport.SendJsonAsync(

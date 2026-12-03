@@ -20,6 +20,12 @@ public sealed partial record Product
     [JsonPropertyName("catalog")]
     public required bool Catalog { get; init; }
 
+    /// <summary>
+    /// The color token of its icon.
+    /// </summary>
+    [JsonPropertyName("color")]
+    public string? Color { get; init; }
+
     /// <summary>The <c>created_at</c> property.</summary>
     [JsonPropertyName("created_at")]
     public required DateTimeOffset CreatedAt { get; init; }
@@ -30,11 +36,20 @@ public sealed partial record Product
 
     /// <summary>The <c>fee_structure</c> property.</summary>
     [JsonPropertyName("fee_structure")]
-    public required ProductFeeStructure FeeStructure { get; init; }
+    public ProductFeeStructure? FeeStructure { get; init; }
 
-    /// <summary>The <c>fee_type</c> property.</summary>
+    /// <summary>
+    /// How the product's charges bill it, when they all bill it one way; else the structure it
+    /// was created with (or had before charges owned theirs); absent otherwise.
+    /// </summary>
     [JsonPropertyName("fee_type")]
-    public required ProductFeeTypeEnum FeeType { get; init; }
+    public ProductFeeTypeEnum? FeeType { get; init; }
+
+    /// <summary>
+    /// The icon the dashboard draws the product with, a lucide name.
+    /// </summary>
+    [JsonPropertyName("icon")]
+    public string? Icon { get; init; }
 
     /// <summary>The <c>id</c> property.</summary>
     [JsonPropertyName("id")]
@@ -59,10 +74,12 @@ public sealed partial record Product
         other is not null
         && global::Meteroid.Equality.Equal(ArchivedAt, other.ArchivedAt)
         && global::Meteroid.Equality.Equal(Catalog, other.Catalog)
+        && global::Meteroid.Equality.Equal(Color, other.Color)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
         && global::Meteroid.Equality.Equal(Description, other.Description)
         && global::Meteroid.Equality.Equal(FeeStructure, other.FeeStructure)
         && global::Meteroid.Equality.Equal(FeeType, other.FeeType)
+        && global::Meteroid.Equality.Equal(Icon, other.Icon)
         && global::Meteroid.Equality.Equal(Id, other.Id)
         && global::Meteroid.Equality.Equal(Name, other.Name)
         && global::Meteroid.Equality.Equal(ProductFamilyId, other.ProductFamilyId)
@@ -74,10 +91,12 @@ public sealed partial record Product
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(ArchivedAt));
         hash.Add(global::Meteroid.Equality.Hash(Catalog));
+        hash.Add(global::Meteroid.Equality.Hash(Color));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
         hash.Add(global::Meteroid.Equality.Hash(Description));
         hash.Add(global::Meteroid.Equality.Hash(FeeStructure));
         hash.Add(global::Meteroid.Equality.Hash(FeeType));
+        hash.Add(global::Meteroid.Equality.Hash(Icon));
         hash.Add(global::Meteroid.Equality.Hash(Id));
         hash.Add(global::Meteroid.Equality.Hash(Name));
         hash.Add(global::Meteroid.Equality.Hash(ProductFamilyId));

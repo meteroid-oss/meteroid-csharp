@@ -31,6 +31,7 @@ public interface IProductsApi
     /// every item of every page, each page fetched as the enumeration reaches it.</returns>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     AsyncPager<ProductsListPage, Product> ListAsync(
         ProductsListOptions? options = null,
         RequestOptions? requestOptions = null,
@@ -46,6 +47,7 @@ public interface IProductsApi
     /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Product> CreateAsync(
         CreateProductRequest createProductRequest,
         RequestOptions? requestOptions = null,
@@ -61,6 +63,7 @@ public interface IProductsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Product> RetrieveAsync(
         string productId,
         RequestOptions? requestOptions = null,
@@ -71,7 +74,8 @@ public interface IProductsApi
     /// Update a product
     /// </summary>
     /// <remarks>
-    /// Partially update product fields. The fee_type is immutable and cannot be changed.
+    /// Partially update product fields. A <c>fee_structure</c> is ignored: the charges using the product
+    /// own how it is billed.
     /// </remarks>
     /// <param name="productId">The <c>product_id</c> path parameter.</param>
     /// <param name="updateProductRequest">The request body.</param>
@@ -81,6 +85,7 @@ public interface IProductsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Product> UpdateAsync(
         string productId,
         UpdateProductRequest updateProductRequest,
@@ -97,6 +102,7 @@ public interface IProductsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task ArchiveAsync(
         string productId,
         RequestOptions? requestOptions = null,
@@ -112,6 +118,7 @@ public interface IProductsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task UnarchiveAsync(
         string productId,
         RequestOptions? requestOptions = null,
@@ -310,6 +317,7 @@ public sealed class ProductsApiWithRawResponse : IProductsApiWithRawResponse
         {
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("product_family_id", options?.ProductFamilyId);
         request.AddQuery("search", options?.Search);
@@ -339,6 +347,7 @@ public sealed class ProductsApiWithRawResponse : IProductsApiWithRawResponse
             new("400", MeteroidJsonContext.Default.RestErrorResponse),
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(createProductRequest, MeteroidJsonContext.Default.CreateProductRequest);
         return _transport.SendJsonAsync(
@@ -368,6 +377,7 @@ public sealed class ProductsApiWithRawResponse : IProductsApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,
@@ -399,6 +409,7 @@ public sealed class ProductsApiWithRawResponse : IProductsApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(updateProductRequest, MeteroidJsonContext.Default.UpdateProductRequest);
         return _transport.SendJsonAsync(
@@ -428,6 +439,7 @@ public sealed class ProductsApiWithRawResponse : IProductsApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }
@@ -451,6 +463,7 @@ public sealed class ProductsApiWithRawResponse : IProductsApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }

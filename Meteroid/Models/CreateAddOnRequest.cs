@@ -16,6 +16,15 @@ public sealed partial record CreateAddOnRequest
     [JsonPropertyName("description")]
     public string? Description { get; init; }
 
+    /// <summary>
+    /// How the add-on bills its product. When absent, as the charges its price or product is
+    /// linked to bill it, else as its pricing tells (a rate, a one-time fee, a credit pack, seats
+    /// of the quantity the product names); required when that stays ambiguous. An add-on
+    /// charging per seat has one instance at most.
+    /// </summary>
+    [JsonPropertyName("fee_structure")]
+    public ProductFeeStructure? FeeStructure { get; init; }
+
     /// <summary>The <c>max_instances_per_subscription</c> property.</summary>
     [JsonPropertyName("max_instances_per_subscription")]
     public int? MaxInstancesPerSubscription { get; init; }
@@ -46,6 +55,7 @@ public sealed partial record CreateAddOnRequest
     public bool Equals(CreateAddOnRequest? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(Description, other.Description)
+        && global::Meteroid.Equality.Equal(FeeStructure, other.FeeStructure)
         && global::Meteroid.Equality.Equal(MaxInstancesPerSubscription, other.MaxInstancesPerSubscription)
         && global::Meteroid.Equality.Equal(Name, other.Name)
         && global::Meteroid.Equality.Equal(PriceId, other.PriceId)
@@ -58,6 +68,7 @@ public sealed partial record CreateAddOnRequest
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(Description));
+        hash.Add(global::Meteroid.Equality.Hash(FeeStructure));
         hash.Add(global::Meteroid.Equality.Hash(MaxInstancesPerSubscription));
         hash.Add(global::Meteroid.Equality.Hash(Name));
         hash.Add(global::Meteroid.Equality.Hash(PriceId));

@@ -29,6 +29,10 @@ public abstract partial record ResetPeriod
         public override string Type => "BILLING_CYCLE";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="BillingCycle"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator ResetPeriod(BillingCycleResetPeriod value) => new BillingCycle(value);
+
     /// <summary>The <c>CALENDAR</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Calendar(CalendarResetPeriod Value) : ResetPeriod
@@ -36,6 +40,10 @@ public abstract partial record ResetPeriod
         /// <inheritdoc/>
         public override string Type => "CALENDAR";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Calendar"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator ResetPeriod(CalendarResetPeriod value) => new Calendar(value);
 
     /// <summary>The <c>FIXED_WINDOW</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
@@ -45,6 +53,10 @@ public abstract partial record ResetPeriod
         public override string Type => "FIXED_WINDOW";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="FixedWindow"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator ResetPeriod(FixedWindowResetPeriod value) => new FixedWindow(value);
+
     /// <summary>The <c>SLIDING_WINDOW</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record SlidingWindow(SlidingWindowResetPeriod Value) : ResetPeriod
@@ -53,6 +65,10 @@ public abstract partial record ResetPeriod
         public override string Type => "SLIDING_WINDOW";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="SlidingWindow"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator ResetPeriod(SlidingWindowResetPeriod value) => new SlidingWindow(value);
+
     /// <summary>The <c>NEVER</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Never(NeverResetPeriod Value) : ResetPeriod
@@ -60,6 +76,10 @@ public abstract partial record ResetPeriod
         /// <inheritdoc/>
         public override string Type => "NEVER";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Never"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator ResetPeriod(NeverResetPeriod value) => new Never(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
     /// <param name="Tag">The <c>type</c> of the variant.</param>

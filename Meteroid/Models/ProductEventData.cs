@@ -20,9 +20,12 @@ public sealed partial record ProductEventData
     [JsonPropertyName("description")]
     public string? Description { get; init; }
 
-    /// <summary>The <c>fee_type</c> property.</summary>
+    /// <summary>
+    /// As REST v1 shows the product: its charges' fee type when they bill it one way, else the
+    /// one it kept; unset otherwise.
+    /// </summary>
     [JsonPropertyName("fee_type")]
-    public required ProductFeeTypeEnum FeeType { get; init; }
+    public ProductFeeTypeEnum? FeeType { get; init; }
 
     /// <summary>The <c>name</c> property.</summary>
     [JsonPropertyName("name")]

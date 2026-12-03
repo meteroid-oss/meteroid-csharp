@@ -24,7 +24,11 @@ public sealed partial record ReplacePlanRequest
     [JsonPropertyName("components")]
     public required IReadOnlyList<PriceComponentInput> Components { get; init; }
 
-    /// <summary>The <c>credit_exhausted_rule</c> property.</summary>
+    /// <summary>
+    /// What usage does once the credit it draws on runs out. Omitted, the version takes the
+    /// default when it is published: <c>pause</c> when it grants credit or prices usage in a credit
+    /// unit, <c>invoice</c> otherwise.
+    /// </summary>
     [JsonPropertyName("credit_exhausted_rule")]
     public CreditExhaustedRule? CreditExhaustedRule { get; init; }
 
@@ -44,7 +48,12 @@ public sealed partial record ReplacePlanRequest
     [JsonPropertyName("entitlements")]
     public IReadOnlyList<EntitlementSpecRequest>? Entitlements { get; init; }
 
-    /// <summary>The <c>minimum_commitment</c> property.</summary>
+    /// <summary>
+    /// Optional plan-level period minimum commitment. Component scope must reference names
+    /// that exist in <c>components</c> (matched by name, not by ID, since component IDs are
+    /// assigned by the server). Use <c>MinimumCommitmentInput</c> so the client can express
+    /// scope by component name.
+    /// </summary>
     [JsonPropertyName("minimum_commitment")]
     public MinimumCommitmentInput? MinimumCommitment { get; init; }
 

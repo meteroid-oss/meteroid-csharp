@@ -18,7 +18,11 @@ public sealed partial record UsagePlanFee
     [JsonPropertyName("cadence")]
     public required BillingPeriodEnum Cadence { get; init; }
 
-    /// <summary>The <c>credit_unit</c> property.</summary>
+    /// <summary>
+    /// Prices the usage in a credit unit: <c>pricing</c> amounts are then numbers of credits, drawn
+    /// from the customer's balance in that unit before anything is billed in money. Absent prices
+    /// the usage in the plan currency. A replacement (<c>PUT</c>) must send it again to keep it.
+    /// </summary>
     [JsonPropertyName("credit_unit")]
     public PlanFeeCreditUnit? CreditUnit { get; init; }
 

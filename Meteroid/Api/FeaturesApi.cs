@@ -28,6 +28,7 @@ public interface IFeaturesApi
     /// every item of every page, each page fetched as the enumeration reaches it.</returns>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     AsyncPager<FeaturesListPage, Feature> ListAsync(
         FeaturesListOptions? options = null,
         RequestOptions? requestOptions = null,
@@ -42,8 +43,10 @@ public interface IFeaturesApi
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Feature> CreateAsync(
         CreateFeatureRequest createFeatureRequest,
         RequestOptions? requestOptions = null,
@@ -59,6 +62,7 @@ public interface IFeaturesApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Feature> RetrieveAsync(
         string idOrCode,
         RequestOptions? requestOptions = null,
@@ -69,7 +73,8 @@ public interface IFeaturesApi
     /// Update a feature
     /// </summary>
     /// <remarks>
-    /// Partially update feature fields. Code, feature type and product are immutable.
+    /// Partially update feature fields. Code, kind and product are immutable. Changing the level moves
+    /// the rows on the feature's level with it.
     /// </remarks>
     /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="updateFeatureRequest">The request body.</param>
@@ -79,6 +84,7 @@ public interface IFeaturesApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Feature> UpdateAsync(
         string idOrCode,
         UpdateFeatureRequest updateFeatureRequest,
@@ -99,6 +105,7 @@ public interface IFeaturesApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task ArchiveAsync(
         string idOrCode,
         RequestOptions? requestOptions = null,
@@ -119,6 +126,7 @@ public interface IFeaturesApi
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task UnarchiveAsync(
         string idOrCode,
         RequestOptions? requestOptions = null,
@@ -302,6 +310,7 @@ public sealed class FeaturesApiWithRawResponse : IFeaturesApiWithRawResponse
         {
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("statuses", options?.Statuses);
         request.AddQuery("product_id", options?.ProductId);
@@ -330,8 +339,10 @@ public sealed class FeaturesApiWithRawResponse : IFeaturesApiWithRawResponse
         {
             new("400", MeteroidJsonContext.Default.RestErrorResponse),
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
+            new("403", MeteroidJsonContext.Default.RestErrorResponse),
             new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(createFeatureRequest, MeteroidJsonContext.Default.CreateFeatureRequest);
         return _transport.SendJsonAsync(
@@ -361,6 +372,7 @@ public sealed class FeaturesApiWithRawResponse : IFeaturesApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,
@@ -392,6 +404,7 @@ public sealed class FeaturesApiWithRawResponse : IFeaturesApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(updateFeatureRequest, MeteroidJsonContext.Default.UpdateFeatureRequest);
         return _transport.SendJsonAsync(
@@ -421,6 +434,7 @@ public sealed class FeaturesApiWithRawResponse : IFeaturesApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }
@@ -445,6 +459,7 @@ public sealed class FeaturesApiWithRawResponse : IFeaturesApiWithRawResponse
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }

@@ -34,7 +34,9 @@ public sealed partial record SubscriptionEventData
     [JsonPropertyName("cancellation_reason")]
     public string? CancellationReason { get; init; }
 
-    /// <summary>The <c>change_type</c> property.</summary>
+    /// <summary>
+    /// Present on <c>subscription.updated</c>: which mutation fired the event.
+    /// </summary>
     [JsonPropertyName("change_type")]
     public SubscriptionUpdateType? ChangeType { get; init; }
 
@@ -87,6 +89,12 @@ public sealed partial record SubscriptionEventData
     /// <summary>The <c>net_terms</c> property.</summary>
     [JsonPropertyName("net_terms")]
     public required int NetTerms { get; init; }
+
+    /// <summary>
+    /// Present on <c>subscription.created</c> when no request for this subscription alone created it.
+    /// </summary>
+    [JsonPropertyName("origin")]
+    public SubscriptionOrigin? Origin { get; init; }
 
     /// <summary>The <c>period</c> property.</summary>
     [JsonPropertyName("period")]
@@ -147,6 +155,7 @@ public sealed partial record SubscriptionEventData
         && global::Meteroid.Equality.Equal(InvoiceThreshold, other.InvoiceThreshold)
         && global::Meteroid.Equality.Equal(MrrCents, other.MrrCents)
         && global::Meteroid.Equality.Equal(NetTerms, other.NetTerms)
+        && global::Meteroid.Equality.Equal(Origin, other.Origin)
         && global::Meteroid.Equality.Equal(Period, other.Period)
         && global::Meteroid.Equality.Equal(PlanName, other.PlanName)
         && global::Meteroid.Equality.Equal(PurchaseOrder, other.PurchaseOrder)
@@ -179,6 +188,7 @@ public sealed partial record SubscriptionEventData
         hash.Add(global::Meteroid.Equality.Hash(InvoiceThreshold));
         hash.Add(global::Meteroid.Equality.Hash(MrrCents));
         hash.Add(global::Meteroid.Equality.Hash(NetTerms));
+        hash.Add(global::Meteroid.Equality.Hash(Origin));
         hash.Add(global::Meteroid.Equality.Hash(Period));
         hash.Add(global::Meteroid.Equality.Hash(PlanName));
         hash.Add(global::Meteroid.Equality.Hash(PurchaseOrder));

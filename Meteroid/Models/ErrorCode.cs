@@ -35,6 +35,30 @@ public readonly partial record struct ErrorCode(string Value) : IStringEnum<Erro
     /// <summary><c>INTERNAL_SERVER_ERROR</c></summary>
     public static ErrorCode InternalServerError { get; } = new("INTERNAL_SERVER_ERROR");
 
+    /// <summary><c>RESOURCE_REQUIRED</c></summary>
+    public static ErrorCode ResourceRequired { get; } = new("RESOURCE_REQUIRED");
+
+    /// <summary><c>NOT_SUBSCRIBED</c></summary>
+    public static ErrorCode NotSubscribed { get; } = new("NOT_SUBSCRIBED");
+
+    /// <summary><c>RESOURCE_TYPE_ARCHIVED</c></summary>
+    public static ErrorCode ResourceTypeArchived { get; } = new("RESOURCE_TYPE_ARCHIVED");
+
+    /// <summary><c>RESOURCE_LIMIT_REACHED</c></summary>
+    public static ErrorCode ResourceLimitReached { get; } = new("RESOURCE_LIMIT_REACHED");
+
+    /// <summary><c>RESOURCE_HIERARCHY_UNSUPPORTED</c></summary>
+    public static ErrorCode ResourceHierarchyUnsupported { get; } = new("RESOURCE_HIERARCHY_UNSUPPORTED");
+
+    /// <summary><c>IDEMPOTENCY_KEY_REUSED</c></summary>
+    public static ErrorCode IdempotencyKeyReused { get; } = new("IDEMPOTENCY_KEY_REUSED");
+
+    /// <summary><c>STALE_SET</c></summary>
+    public static ErrorCode StaleSet { get; } = new("STALE_SET");
+
+    /// <summary><c>RESOURCE_KEY_CLASH</c></summary>
+    public static ErrorCode ResourceKeyClash { get; } = new("RESOURCE_KEY_CLASH");
+
     /// <summary>Whether this SDK version knows the value.</summary>
     public bool IsKnown =>
         Value
@@ -45,7 +69,15 @@ public readonly partial record struct ErrorCode(string Value) : IStringEnum<Erro
                 or "UNAUTHORIZED"
                 or "TOKEN_EXPIRED"
                 or "TOO_MANY_REQUESTS"
-                or "INTERNAL_SERVER_ERROR";
+                or "INTERNAL_SERVER_ERROR"
+                or "RESOURCE_REQUIRED"
+                or "NOT_SUBSCRIBED"
+                or "RESOURCE_TYPE_ARCHIVED"
+                or "RESOURCE_LIMIT_REACHED"
+                or "RESOURCE_HIERARCHY_UNSUPPORTED"
+                or "IDEMPOTENCY_KEY_REUSED"
+                or "STALE_SET"
+                or "RESOURCE_KEY_CLASH";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
@@ -73,6 +105,30 @@ public readonly partial record struct ErrorCode(string Value) : IStringEnum<Erro
 
         /// <summary><c>INTERNAL_SERVER_ERROR</c></summary>
         public const string InternalServerError = "INTERNAL_SERVER_ERROR";
+
+        /// <summary><c>RESOURCE_REQUIRED</c></summary>
+        public const string ResourceRequired = "RESOURCE_REQUIRED";
+
+        /// <summary><c>NOT_SUBSCRIBED</c></summary>
+        public const string NotSubscribed = "NOT_SUBSCRIBED";
+
+        /// <summary><c>RESOURCE_TYPE_ARCHIVED</c></summary>
+        public const string ResourceTypeArchived = "RESOURCE_TYPE_ARCHIVED";
+
+        /// <summary><c>RESOURCE_LIMIT_REACHED</c></summary>
+        public const string ResourceLimitReached = "RESOURCE_LIMIT_REACHED";
+
+        /// <summary><c>RESOURCE_HIERARCHY_UNSUPPORTED</c></summary>
+        public const string ResourceHierarchyUnsupported = "RESOURCE_HIERARCHY_UNSUPPORTED";
+
+        /// <summary><c>IDEMPOTENCY_KEY_REUSED</c></summary>
+        public const string IdempotencyKeyReused = "IDEMPOTENCY_KEY_REUSED";
+
+        /// <summary><c>STALE_SET</c></summary>
+        public const string StaleSet = "STALE_SET";
+
+        /// <summary><c>RESOURCE_KEY_CLASH</c></summary>
+        public const string ResourceKeyClash = "RESOURCE_KEY_CLASH";
     }
 
     static ErrorCode IStringEnum<ErrorCode>.FromValue(string value) => new(value);

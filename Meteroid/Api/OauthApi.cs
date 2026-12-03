@@ -22,14 +22,20 @@ public interface IOauthApi
     /// Introspect token
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// Token introspection endpoint (RFC 7662). Requires client credentials
     /// via HTTP Basic auth.
+    /// </para>
     /// </remarks>
     /// <param name="introspectionRequest">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.OAuthErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<TokenIntrospectionResponse> IntrospectAsync(
         IntrospectionRequest introspectionRequest,
         RequestOptions? requestOptions = null,
@@ -40,14 +46,20 @@ public interface IOauthApi
     /// Revoke token
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// Token revocation endpoint (RFC 7009). Always returns 200 per spec.
     /// Requires client credentials via HTTP Basic auth.
+    /// </para>
     /// </remarks>
     /// <param name="revocationRequest">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.OAuthErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task RevokeAsync(
         RevocationRequest revocationRequest,
         RequestOptions? requestOptions = null,
@@ -58,6 +70,9 @@ public interface IOauthApi
     /// Exchange tokens
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
     /// <para>
     /// OAuth 2.0 token endpoint. Supports two grant types:
     /// - <c>authorization_code</c>: Exchange an authorization code for tokens
@@ -73,6 +88,7 @@ public interface IOauthApi
     /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.OAuthErrorResponse"/> body.</exception>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.OAuthErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<TokenResponse> TokenAsync(
         TokenRequest tokenRequest,
         RequestOptions? requestOptions = null,
@@ -186,6 +202,7 @@ public sealed class OauthApiWithRawResponse : IOauthApiWithRawResponse
         {
             new("401", MeteroidJsonContext.Default.OAuthErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetFormBody(introspectionRequest, MeteroidJsonContext.Default.IntrospectionRequest);
         return _transport.SendJsonAsync(
@@ -211,6 +228,7 @@ public sealed class OauthApiWithRawResponse : IOauthApiWithRawResponse
         {
             new("401", MeteroidJsonContext.Default.OAuthErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetFormBody(revocationRequest, MeteroidJsonContext.Default.RevocationRequest);
         return _transport.SendAsync(request, requestOptions, cancellationToken);
@@ -232,6 +250,7 @@ public sealed class OauthApiWithRawResponse : IOauthApiWithRawResponse
             new("400", MeteroidJsonContext.Default.OAuthErrorResponse),
             new("401", MeteroidJsonContext.Default.OAuthErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetFormBody(tokenRequest, MeteroidJsonContext.Default.TokenRequest);
         return _transport.SendJsonAsync(

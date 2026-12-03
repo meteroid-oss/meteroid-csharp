@@ -58,9 +58,22 @@ public sealed partial record CheckoutSession
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
+    /// <summary>
+    /// With <c>metric_not_attributed</c>: the codes of the metrics it prices that are not attributed
+    /// to its resource's type, so its subscription would bill none of their usage.
+    /// </summary>
+    [JsonPropertyName("metrics_not_attributed")]
+    public IReadOnlyList<string>? MetricsNotAttributed { get; init; }
+
     /// <summary>The <c>net_terms</c> property.</summary>
     [JsonPropertyName("net_terms")]
     public int? NetTerms { get; init; }
+
+    /// <summary>
+    /// The alias of the plan option bought.
+    /// </summary>
+    [JsonPropertyName("option")]
+    public string? Option { get; init; }
 
     /// <summary>The <c>payment_methods_config</c> property.</summary>
     [JsonPropertyName("payment_methods_config")]
@@ -69,6 +82,12 @@ public sealed partial record CheckoutSession
     /// <summary>The <c>plan_version_id</c> property.</summary>
     [JsonPropertyName("plan_version_id")]
     public required string PlanVersionId { get; init; }
+
+    /// <summary>
+    /// The stored resource the subscription is for; absent for the customer.
+    /// </summary>
+    [JsonPropertyName("resource_id")]
+    public string? ResourceId { get; init; }
 
     /// <summary>The <c>status</c> property.</summary>
     [JsonPropertyName("status")]
@@ -85,6 +104,14 @@ public sealed partial record CheckoutSession
     /// <summary>The <c>trial_duration_days</c> property.</summary>
     [JsonPropertyName("trial_duration_days")]
     public int? TrialDurationDays { get; init; }
+
+    /// <summary>
+    /// On creation, what its subscription would be accepted with: <c>plan_sold_for_mismatch</c> (the
+    /// plan is sold for another target), <c>metric_not_attributed</c> (its resource would never bill
+    /// some metrics it prices, listed in <c>metrics_not_attributed</c>).
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    public IReadOnlyList<string>? Warnings { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -106,13 +133,17 @@ public sealed partial record CheckoutSession
         && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
         && global::Meteroid.Equality.Equal(ExpiresAt, other.ExpiresAt)
         && global::Meteroid.Equality.Equal(Id, other.Id)
+        && global::Meteroid.Equality.Equal(MetricsNotAttributed, other.MetricsNotAttributed)
         && global::Meteroid.Equality.Equal(NetTerms, other.NetTerms)
+        && global::Meteroid.Equality.Equal(Option, other.Option)
         && global::Meteroid.Equality.Equal(PaymentMethodsConfig, other.PaymentMethodsConfig)
         && global::Meteroid.Equality.Equal(PlanVersionId, other.PlanVersionId)
+        && global::Meteroid.Equality.Equal(ResourceId, other.ResourceId)
         && global::Meteroid.Equality.Equal(Status, other.Status)
         && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
         && global::Meteroid.Equality.Equal(SuccessUrl, other.SuccessUrl)
         && global::Meteroid.Equality.Equal(TrialDurationDays, other.TrialDurationDays)
+        && global::Meteroid.Equality.Equal(Warnings, other.Warnings)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -130,13 +161,17 @@ public sealed partial record CheckoutSession
         hash.Add(global::Meteroid.Equality.Hash(CustomerId));
         hash.Add(global::Meteroid.Equality.Hash(ExpiresAt));
         hash.Add(global::Meteroid.Equality.Hash(Id));
+        hash.Add(global::Meteroid.Equality.Hash(MetricsNotAttributed));
         hash.Add(global::Meteroid.Equality.Hash(NetTerms));
+        hash.Add(global::Meteroid.Equality.Hash(Option));
         hash.Add(global::Meteroid.Equality.Hash(PaymentMethodsConfig));
         hash.Add(global::Meteroid.Equality.Hash(PlanVersionId));
+        hash.Add(global::Meteroid.Equality.Hash(ResourceId));
         hash.Add(global::Meteroid.Equality.Hash(Status));
         hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
         hash.Add(global::Meteroid.Equality.Hash(SuccessUrl));
         hash.Add(global::Meteroid.Equality.Hash(TrialDurationDays));
+        hash.Add(global::Meteroid.Equality.Hash(Warnings));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

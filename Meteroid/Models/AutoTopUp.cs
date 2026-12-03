@@ -77,7 +77,8 @@ public sealed partial record AutoTopUp
     /// Absent charges the customer's default payment method.
     /// </summary>
     [JsonPropertyName("payment_method_id")]
-    public string? PaymentMethodId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? PaymentMethodId { get; init; }
 
     /// <summary>
     /// ACTIVE, DISABLED (terms kept) or SUSPENDED after repeated failed charges.

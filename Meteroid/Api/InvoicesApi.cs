@@ -31,7 +31,9 @@ public interface IInvoicesApi
     /// every item of every page, each page fetched as the enumeration reaches it.</returns>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     AsyncPager<InvoicesListPage, Invoice> ListAsync(
         InvoicesListOptions? options = null,
         RequestOptions? requestOptions = null,
@@ -50,7 +52,9 @@ public interface IInvoicesApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Invoice> RetrieveAsync(
         string invoiceId,
         RequestOptions? requestOptions = null,
@@ -74,7 +78,9 @@ public interface IInvoicesApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Invoice> UpdateCustomPropertiesAsync(
         string invoiceId,
         InvoiceCustomPropertiesRequest invoiceCustomPropertiesRequest,
@@ -91,11 +97,14 @@ public interface IInvoicesApi
     /// <param name="invoiceId">The <c>invoice_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The response once its headers arrive, its body streaming in: dispose of it.</returns>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<byte[]> DownloadAsync(
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    Task<BinaryResponse> DownloadAsync(
         string invoiceId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -119,7 +128,9 @@ public interface IInvoicesApi
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Transaction> MarkPaidAsync(
         string invoiceId,
         RecordInvoicePaymentRequest recordInvoicePaymentRequest,
@@ -144,7 +155,9 @@ public interface IInvoicesApi
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task MarkUncollectibleAsync(
         string invoiceId,
         InvoicesMarkUncollectibleOptions options,
@@ -168,7 +181,9 @@ public interface IInvoicesApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Invoice> RefreshAsync(
         string invoiceId,
         RequestOptions? requestOptions = null,
@@ -185,11 +200,14 @@ public interface IInvoicesApi
     /// <param name="invoiceId">The <c>invoice_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The response once its headers arrive, its body streaming in: dispose of it.</returns>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<byte[]> DownloadXmlAsync(
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    Task<BinaryResponse> DownloadXmlAsync(
         string invoiceId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -238,7 +256,7 @@ public interface IInvoicesApiWithRawResponse
     /// <param name="invoiceId">The <c>invoice_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<byte[]>> DownloadAsync(
+    Task<ApiResponse<BinaryResponse>> DownloadAsync(
         string invoiceId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -284,7 +302,7 @@ public interface IInvoicesApiWithRawResponse
     /// <param name="invoiceId">The <c>invoice_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<byte[]>> DownloadXmlAsync(
+    Task<ApiResponse<BinaryResponse>> DownloadXmlAsync(
         string invoiceId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -358,7 +376,7 @@ public sealed partial class InvoicesApi : IInvoicesApi
     }
 
     /// <inheritdoc/>
-    public async Task<byte[]> DownloadAsync(
+    public async Task<BinaryResponse> DownloadAsync(
         string invoiceId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -407,7 +425,7 @@ public sealed partial class InvoicesApi : IInvoicesApi
     }
 
     /// <inheritdoc/>
-    public async Task<byte[]> DownloadXmlAsync(
+    public async Task<BinaryResponse> DownloadXmlAsync(
         string invoiceId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -449,6 +467,8 @@ public sealed class InvoicesApiWithRawResponse : IInvoicesApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("customer_id", options?.CustomerId);
         request.AddQuery("subscription_id", options?.SubscriptionId);
@@ -485,6 +505,8 @@ public sealed class InvoicesApiWithRawResponse : IInvoicesApiWithRawResponse
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,
@@ -517,6 +539,8 @@ public sealed class InvoicesApiWithRawResponse : IInvoicesApiWithRawResponse
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(invoiceCustomPropertiesRequest, MeteroidJsonContext.Default.InvoiceCustomPropertiesRequest);
         return _transport.SendJsonAsync(
@@ -528,7 +552,7 @@ public sealed class InvoicesApiWithRawResponse : IInvoicesApiWithRawResponse
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<byte[]>> DownloadAsync(
+    public Task<ApiResponse<BinaryResponse>> DownloadAsync(
         string invoiceId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -547,8 +571,10 @@ public sealed class InvoicesApiWithRawResponse : IInvoicesApiWithRawResponse
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
-        return _transport.SendBytesAsync(request, requestOptions, cancellationToken);
+        return _transport.SendBinaryAsync(request, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -578,6 +604,8 @@ public sealed class InvoicesApiWithRawResponse : IInvoicesApiWithRawResponse
             new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetHeader("Idempotency-Key", options.IdempotencyKey);
         request.SetJsonBody(recordInvoicePaymentRequest, MeteroidJsonContext.Default.RecordInvoicePaymentRequest);
@@ -614,6 +642,8 @@ public sealed class InvoicesApiWithRawResponse : IInvoicesApiWithRawResponse
             new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetHeader("Idempotency-Key", options.IdempotencyKey);
         return _transport.SendAsync(request, requestOptions, cancellationToken);
@@ -640,6 +670,8 @@ public sealed class InvoicesApiWithRawResponse : IInvoicesApiWithRawResponse
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,
@@ -650,7 +682,7 @@ public sealed class InvoicesApiWithRawResponse : IInvoicesApiWithRawResponse
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<byte[]>> DownloadXmlAsync(
+    public Task<ApiResponse<BinaryResponse>> DownloadXmlAsync(
         string invoiceId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -669,8 +701,10 @@ public sealed class InvoicesApiWithRawResponse : IInvoicesApiWithRawResponse
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
-        return _transport.SendBytesAsync(request, requestOptions, cancellationToken);
+        return _transport.SendBinaryAsync(request, requestOptions, cancellationToken);
     }
 }
 

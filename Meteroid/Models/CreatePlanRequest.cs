@@ -24,7 +24,11 @@ public sealed partial record CreatePlanRequest
     [JsonPropertyName("components")]
     public required IReadOnlyList<PriceComponentInput> Components { get; init; }
 
-    /// <summary>The <c>credit_exhausted_rule</c> property.</summary>
+    /// <summary>
+    /// What usage does once the credit it draws on runs out. Omitted, the version takes the
+    /// default when it is published: <c>pause</c> when it grants credit or prices usage in a credit
+    /// unit, <c>invoice</c> otherwise.
+    /// </summary>
     [JsonPropertyName("credit_exhausted_rule")]
     public CreditExhaustedRule? CreditExhaustedRule { get; init; }
 
@@ -59,6 +63,12 @@ public sealed partial record CreatePlanRequest
     /// <summary>The <c>self_service_rank</c> property.</summary>
     [JsonPropertyName("self_service_rank")]
     public int? SelfServiceRank { get; init; }
+
+    /// <summary>
+    /// The resource type its subscriptions are for; omit for the customer.
+    /// </summary>
+    [JsonPropertyName("sold_for_resource_type_id")]
+    public string? SoldForResourceTypeId { get; init; }
 
     /// <summary>The <c>status</c> property.</summary>
     [JsonPropertyName("status")]
@@ -97,6 +107,7 @@ public sealed partial record CreatePlanRequest
         && global::Meteroid.Equality.Equal(PlanType, other.PlanType)
         && global::Meteroid.Equality.Equal(ProductFamilyId, other.ProductFamilyId)
         && global::Meteroid.Equality.Equal(SelfServiceRank, other.SelfServiceRank)
+        && global::Meteroid.Equality.Equal(SoldForResourceTypeId, other.SoldForResourceTypeId)
         && global::Meteroid.Equality.Equal(Status, other.Status)
         && global::Meteroid.Equality.Equal(TaxInclusive, other.TaxInclusive)
         && global::Meteroid.Equality.Equal(Trial, other.Trial)
@@ -117,6 +128,7 @@ public sealed partial record CreatePlanRequest
         hash.Add(global::Meteroid.Equality.Hash(PlanType));
         hash.Add(global::Meteroid.Equality.Hash(ProductFamilyId));
         hash.Add(global::Meteroid.Equality.Hash(SelfServiceRank));
+        hash.Add(global::Meteroid.Equality.Hash(SoldForResourceTypeId));
         hash.Add(global::Meteroid.Equality.Hash(Status));
         hash.Add(global::Meteroid.Equality.Hash(TaxInclusive));
         hash.Add(global::Meteroid.Equality.Hash(Trial));

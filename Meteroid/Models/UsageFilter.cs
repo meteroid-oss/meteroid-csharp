@@ -10,13 +10,8 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// Restricts the customer's usage events a subscription bills to those whose <c>property</c> equals
-/// <c>value</c> (for example <c>api_key</c> = <c>key-A</c>). Among the customer's subscriptions pricing the same
-/// metric, one with a usage filter bills the events matching it (an event two filters match goes
-/// to the older subscription); one without bills the events matching no other subscription's
-/// filter. Two subscriptions without a usage filter both bill every such event. Events matching
-/// no filter while every subscription pricing their metric has one are billed by none and
-/// reported as unattributed usage.
+/// Deprecated: usage filters are replaced by resources. A subscription for a resource
+/// (<c>resource_id</c>) bills the events of the metrics attributed to its type that carry its key.
 /// </summary>
 public sealed partial record UsageFilter
 {

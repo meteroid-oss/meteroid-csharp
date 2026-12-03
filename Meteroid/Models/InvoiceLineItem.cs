@@ -16,7 +16,10 @@ public sealed partial record InvoiceLineItem
     [JsonPropertyName("amount_total")]
     public required long AmountTotal { get; init; }
 
-    /// <summary>The <c>credit_unit</c> property.</summary>
+    /// <summary>
+    /// Usage priced in a credit unit. The line's money amounts then only carry the credits the
+    /// customer's balance in that unit did not cover, billed at <c>rate</c>.
+    /// </summary>
     [JsonPropertyName("credit_unit")]
     public InvoiceLineCreditUnit? CreditUnit { get; init; }
 
@@ -32,7 +35,9 @@ public sealed partial record InvoiceLineItem
     [JsonPropertyName("name")]
     public required string Name { get; init; }
 
-    /// <summary>The <c>quantity</c> property.</summary>
+    /// <summary>
+    /// Absent on a line whose sub-lines carry its quantities.
+    /// </summary>
     [JsonPropertyName("quantity")]
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public decimal? Quantity { get; init; }
@@ -58,12 +63,17 @@ public sealed partial record InvoiceLineItem
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public required decimal TaxRate { get; init; }
 
-    /// <summary>The <c>unit_price</c> property.</summary>
+    /// <summary>
+    /// Absent on a line whose sub-lines carry its prices.
+    /// </summary>
     [JsonPropertyName("unit_price")]
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public decimal? UnitPrice { get; init; }
 
-    /// <summary>The <c>usage_breakdown</c> property.</summary>
+    /// <summary>
+    /// The line broken down by its metric's <c>usage_breakdown_key</c>: each value's quantity and its
+    /// part of the line's amount. Together they add up to the line's quantity and amount.
+    /// </summary>
     [JsonPropertyName("usage_breakdown")]
     public InvoiceLineUsageBreakdown? UsageBreakdown { get; init; }
 

@@ -9,7 +9,10 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>EventChangeResponse</c> object.</summary>
+/// <summary>
+/// A change to an event, queued: metering applies it asynchronously, in order with the event's
+/// other copies.
+/// </summary>
 public sealed partial record EventChangeResponse
 {
     /// <summary>

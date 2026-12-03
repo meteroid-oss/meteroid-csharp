@@ -31,7 +31,9 @@ public interface IUsageCustomerApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<UsageResponse> RetrieveAsync(
         string customerId,
         UsageCustomerRetrieveOptions options,
@@ -43,10 +45,10 @@ public interface IUsageCustomerApi
     /// Get unattributed usage
     /// </summary>
     /// <remarks>
-    /// Retrieve a customer's usage that no subscription bills. When subscriptions of the customer
-    /// pricing a metric set a usage filter, events matching none of the filters are billed by a
-    /// subscription without one; when every such subscription has a filter, those events are kept
-    /// and reported here instead of being billed.
+    /// Retrieve a customer's usage that no subscription bills. A subscription for a resource bills
+    /// the events attributed to its resource, and a subscription for the customer the rest; while
+    /// only subscriptions for resources price a metric, the events attributed to none of their
+    /// resources are kept and reported here instead of being billed.
     /// </remarks>
     /// <param name="customerId">The <c>customer_id</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>
@@ -56,7 +58,9 @@ public interface IUsageCustomerApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<UnattributedUsageResponse> RetrieveUnattributedAsync(
         string customerId,
         UsageCustomerRetrieveUnattributedOptions? options = null,
@@ -167,6 +171,8 @@ public sealed class UsageCustomerApiWithRawResponse : IUsageCustomerApiWithRawRe
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("start_date", options.StartDate);
         request.AddQuery("end_date", options.EndDate);
@@ -201,6 +207,8 @@ public sealed class UsageCustomerApiWithRawResponse : IUsageCustomerApiWithRawRe
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("start_date", options?.StartDate);
         request.AddQuery("end_date", options?.EndDate);

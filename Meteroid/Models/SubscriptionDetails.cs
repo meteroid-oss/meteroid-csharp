@@ -112,7 +112,17 @@ public sealed partial record SubscriptionDetails
     [JsonPropertyName("invoice_memo")]
     public string? InvoiceMemo { get; init; }
 
-    /// <summary>The <c>minimum_commitment</c> property.</summary>
+    /// <summary>
+    /// With <c>metric_not_attributed</c>: the codes of the metrics it prices that are not attributed
+    /// to its resource's type, so it bills none of their usage.
+    /// </summary>
+    [JsonPropertyName("metrics_not_attributed")]
+    public IReadOnlyList<string>? MetricsNotAttributed { get; init; }
+
+    /// <summary>
+    /// Materialized minimum-commitment floor on this subscription (plan snapshot or operator
+    /// override). Read-only here — set it at creation, or change it via a subscription amendment.
+    /// </summary>
     [JsonPropertyName("minimum_commitment")]
     public MinimumCommitment? MinimumCommitment { get; init; }
 
@@ -152,6 +162,12 @@ public sealed partial record SubscriptionDetails
     [JsonPropertyName("plan_name")]
     public required string PlanName { get; init; }
 
+    /// <summary>
+    /// The plan option it bought; absent for a subscription made before plan options.
+    /// </summary>
+    [JsonPropertyName("plan_option_id")]
+    public string? PlanOptionId { get; init; }
+
     /// <summary>The <c>plan_version</c> property.</summary>
     [JsonPropertyName("plan_version")]
     public required int PlanVersion { get; init; }
@@ -163,6 +179,13 @@ public sealed partial record SubscriptionDetails
     /// <summary>The <c>purchase_order</c> property.</summary>
     [JsonPropertyName("purchase_order")]
     public string? PurchaseOrder { get; init; }
+
+    /// <summary>
+    /// The stored resource it is for: it bills the metrics attributed to that resource's type,
+    /// for the events carrying its key value. Absent for the whole customer.
+    /// </summary>
+    [JsonPropertyName("resource_id")]
+    public string? ResourceId { get; init; }
 
     /// <summary>
     /// Date the subscription ends at the start of, when a cancellation is scheduled: its first
@@ -193,16 +216,27 @@ public sealed partial record SubscriptionDetails
     [JsonPropertyName("trial_duration")]
     public int? TrialDuration { get; init; }
 
-    /// <summary>The <c>usage_filter</c> property.</summary>
+    /// <summary>
+    /// Deprecated, use <c>resource_id</c>: the resource as a filter, when its type has a single key
+    /// (the key as <c>property</c>, its key value as <c>value</c>).
+    /// </summary>
     [JsonPropertyName("usage_filter")]
     public UsageFilter? UsageFilter { get; init; }
 
     /// <summary>
-    /// When the current usage filter, or its removal, started to apply: the start of the usage
-    /// neither this subscription nor the customer's others had invoiced when it was set.
+    /// Deprecated: with <c>usage_filter</c>, the start date.
     /// </summary>
     [JsonPropertyName("usage_filter_effective_from")]
+    [Obsolete("Deprecated by the API.")]
     public DateTimeOffset? UsageFilterEffectiveFrom { get; init; }
+
+    /// <summary>
+    /// What it is sold with as it stands, worth showing: <c>plan_sold_for_mismatch</c> (the plan is
+    /// sold for another target), <c>metric_not_attributed</c> (its resource never bills some metrics
+    /// it prices, listed in <c>metrics_not_attributed</c>).
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    public IReadOnlyList<string>? Warnings { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -234,6 +268,7 @@ public sealed partial record SubscriptionDetails
         && global::Meteroid.Equality.Equal(Entitlements, other.Entitlements)
         && global::Meteroid.Equality.Equal(Id, other.Id)
         && global::Meteroid.Equality.Equal(InvoiceMemo, other.InvoiceMemo)
+        && global::Meteroid.Equality.Equal(MetricsNotAttributed, other.MetricsNotAttributed)
         && global::Meteroid.Equality.Equal(MinimumCommitment, other.MinimumCommitment)
         && global::Meteroid.Equality.Equal(MrrCents, other.MrrCents)
         && global::Meteroid.Equality.Equal(NetTerms, other.NetTerms)
@@ -242,9 +277,11 @@ public sealed partial record SubscriptionDetails
         && global::Meteroid.Equality.Equal(Period, other.Period)
         && global::Meteroid.Equality.Equal(PlanId, other.PlanId)
         && global::Meteroid.Equality.Equal(PlanName, other.PlanName)
+        && global::Meteroid.Equality.Equal(PlanOptionId, other.PlanOptionId)
         && global::Meteroid.Equality.Equal(PlanVersion, other.PlanVersion)
         && global::Meteroid.Equality.Equal(PlanVersionId, other.PlanVersionId)
         && global::Meteroid.Equality.Equal(PurchaseOrder, other.PurchaseOrder)
+        && global::Meteroid.Equality.Equal(ResourceId, other.ResourceId)
         && global::Meteroid.Equality.Equal(ScheduledCancellationDate, other.ScheduledCancellationDate)
         && global::Meteroid.Equality.Equal(StartDate, other.StartDate)
         && global::Meteroid.Equality.Equal(Status, other.Status)
@@ -252,6 +289,7 @@ public sealed partial record SubscriptionDetails
         && global::Meteroid.Equality.Equal(TrialDuration, other.TrialDuration)
         && global::Meteroid.Equality.Equal(UsageFilter, other.UsageFilter)
         && global::Meteroid.Equality.Equal(UsageFilterEffectiveFrom, other.UsageFilterEffectiveFrom)
+        && global::Meteroid.Equality.Equal(Warnings, other.Warnings)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -279,6 +317,7 @@ public sealed partial record SubscriptionDetails
         hash.Add(global::Meteroid.Equality.Hash(Entitlements));
         hash.Add(global::Meteroid.Equality.Hash(Id));
         hash.Add(global::Meteroid.Equality.Hash(InvoiceMemo));
+        hash.Add(global::Meteroid.Equality.Hash(MetricsNotAttributed));
         hash.Add(global::Meteroid.Equality.Hash(MinimumCommitment));
         hash.Add(global::Meteroid.Equality.Hash(MrrCents));
         hash.Add(global::Meteroid.Equality.Hash(NetTerms));
@@ -287,9 +326,11 @@ public sealed partial record SubscriptionDetails
         hash.Add(global::Meteroid.Equality.Hash(Period));
         hash.Add(global::Meteroid.Equality.Hash(PlanId));
         hash.Add(global::Meteroid.Equality.Hash(PlanName));
+        hash.Add(global::Meteroid.Equality.Hash(PlanOptionId));
         hash.Add(global::Meteroid.Equality.Hash(PlanVersion));
         hash.Add(global::Meteroid.Equality.Hash(PlanVersionId));
         hash.Add(global::Meteroid.Equality.Hash(PurchaseOrder));
+        hash.Add(global::Meteroid.Equality.Hash(ResourceId));
         hash.Add(global::Meteroid.Equality.Hash(ScheduledCancellationDate));
         hash.Add(global::Meteroid.Equality.Hash(StartDate));
         hash.Add(global::Meteroid.Equality.Hash(Status));
@@ -297,6 +338,7 @@ public sealed partial record SubscriptionDetails
         hash.Add(global::Meteroid.Equality.Hash(TrialDuration));
         hash.Add(global::Meteroid.Equality.Hash(UsageFilter));
         hash.Add(global::Meteroid.Equality.Hash(UsageFilterEffectiveFrom));
+        hash.Add(global::Meteroid.Equality.Hash(Warnings));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

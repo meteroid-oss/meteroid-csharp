@@ -12,19 +12,40 @@ namespace Meteroid;
 public sealed record ChecksCheckEntitlementOptions
 {
     /// <summary>
-    /// Units the customer is about to consume. Defaults to 1.
+    /// Units about to be consumed. Defaults to 1. <c>0</c> asks whether the customer is still within
+    /// the limit: refused once usage is already past a limit that refuses, as a credit balance
+    /// below 0 is.
     /// </summary>
     public decimal? Requested { get; init; }
 
     /// <summary>
-    /// The subscription (<c>sub_…</c>) the usage belongs to: only its own budgets and the customer-wide
-    /// ones apply. Without it, a budget on one subscription refuses only once every subscription
-    /// charging the feature's metric is refused by its own budget.
+    /// Limits counted by your app: replaces the stored count for this request. Server key only.
+    /// </summary>
+    public decimal? CurrentCount { get; init; }
+
+    /// <summary>
+    /// Adds how each level's value was built. Server key only.
+    /// </summary>
+    public bool? Explain { get; init; }
+
+    /// <summary>
+    /// Deprecated: also applies that subscription's credit at zero, as before.
+    /// The subscription deciding the feature still answers for its value.
     /// </summary>
     public string? SubscriptionId { get; init; }
 
     /// <summary>
-    /// The group to check, as <c>group[&lt;property&gt;]=&lt;value&gt;</c>: required when the entitlement is grouped
+    /// At most one resource, as <c>resources[&lt;key&gt;]=&lt;value&gt;</c>
+    /// </summary>
+    public Dictionary<string, string>? Resources { get; init; }
+
+    /// <summary>
+    /// Asserted attributes, as <c>attributes[&lt;type&gt;.&lt;attribute&gt;]=&lt;value&gt;</c>
+    /// </summary>
+    public Dictionary<string, string>? Attributes { get; init; }
+
+    /// <summary>
+    /// No longer supported: limits are not grouped, and a check sending <c>group[&lt;property&gt;]</c> is refused with 400
     /// </summary>
     public Dictionary<string, string>? Group { get; init; }
 }

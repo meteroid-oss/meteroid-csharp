@@ -12,7 +12,11 @@ namespace Meteroid.Models;
 /// <summary>The <c>UsageFee</c> object.</summary>
 public sealed partial record UsageFee
 {
-    /// <summary>The <c>credit_unit</c> property.</summary>
+    /// <summary>
+    /// Set when the usage is priced in a credit unit: the model's amounts are then numbers of
+    /// credits, drawn from the customer's balance in that unit before anything is billed in
+    /// money. Taken from the plan; read-only here.
+    /// </summary>
     [JsonPropertyName("credit_unit")]
     public FeeCreditUnit? CreditUnit { get; init; }
 

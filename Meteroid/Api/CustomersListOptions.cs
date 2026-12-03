@@ -29,6 +29,8 @@ public sealed record CustomersListOptions
     /// <summary>The <c>search</c> query parameter.</summary>
     public string? Search { get; init; }
 
-    /// <summary>The <c>archived</c> query parameter.</summary>
+    /// <summary>
+    /// Flattened into the list's query, a value reads as text: parsed from it.
+    /// </summary>
     public bool? Archived { get; init; }
 }

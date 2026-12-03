@@ -9,7 +9,12 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>MatrixPricing</c> object.</summary>
+/// <summary>
+/// Rates by dimension a matrix can hold: per unit, one or two dimensions, each key of exact
+/// values, <c>*</c> only as the second for a cell of one dimension. Returned for such rates, as before
+/// DIMENSION_RATES; other rates are returned as DIMENSION_RATES. Deprecated as input: read as
+/// DIMENSION_RATES of exact values.
+/// </summary>
 public sealed partial record MatrixPricing
 {
     /// <summary>The <c>rates</c> property.</summary>

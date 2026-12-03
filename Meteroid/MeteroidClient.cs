@@ -18,9 +18,6 @@ public interface IMeteroidClient : IDisposable
     /// <summary>The <c>batch_jobs</c> operations.</summary>
     IBatchJobsApi BatchJobs { get; }
 
-    /// <summary>The <c>budgets</c> operations.</summary>
-    IBudgetsApi Budgets { get; }
-
     /// <summary>The <c>checkout_sessions</c> operations.</summary>
     ICheckoutSessionsApi CheckoutSessions { get; }
 
@@ -122,7 +119,6 @@ public sealed partial class MeteroidClient : IMeteroidClient
         _transport = CreateTransport(token, options ?? new(), http: null);
         AddOns = new(_transport);
         BatchJobs = new(_transport);
-        Budgets = new(_transport);
         CheckoutSessions = new(_transport);
         Checks = new(_transport);
         Connect = new(_transport);
@@ -162,7 +158,6 @@ public sealed partial class MeteroidClient : IMeteroidClient
         _transport = CreateTransport(token, options ?? new(), httpClient);
         AddOns = new(_transport);
         BatchJobs = new(_transport);
-        Budgets = new(_transport);
         CheckoutSessions = new(_transport);
         Checks = new(_transport);
         Connect = new(_transport);
@@ -209,11 +204,6 @@ public sealed partial class MeteroidClient : IMeteroidClient
     public BatchJobsApi BatchJobs { get; }
 
     IBatchJobsApi IMeteroidClient.BatchJobs => BatchJobs;
-
-    /// <summary>The <c>budgets</c> operations.</summary>
-    public BudgetsApi Budgets { get; }
-
-    IBudgetsApi IMeteroidClient.Budgets => Budgets;
 
     /// <summary>The <c>checkout_sessions</c> operations.</summary>
     public CheckoutSessionsApi CheckoutSessions { get; }

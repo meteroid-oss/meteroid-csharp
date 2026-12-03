@@ -52,7 +52,8 @@ public class InvoicesTests
     public async Task Download()
     {
         using var mock = new PerseidMock(200, "application/octet-stream", "sample");
-        await mock.Client.Invoices.DownloadAsync("invoice_id");
+        await using var body = await mock.Client.Invoices.DownloadAsync("invoice_id");
+        Assert.Equal("sample", System.Text.Encoding.UTF8.GetString(await body.ReadAsBytesAsync()));
         Assert.Equal(new[] { "GET /api/v1/invoices/invoice_id/download" }, mock.Requests);
     }
 
@@ -72,7 +73,8 @@ public class InvoicesTests
     public async Task DownloadXml()
     {
         using var mock = new PerseidMock(200, "application/octet-stream", "sample");
-        await mock.Client.Invoices.DownloadXmlAsync("invoice_id");
+        await using var body = await mock.Client.Invoices.DownloadXmlAsync("invoice_id");
+        Assert.Equal("sample", System.Text.Encoding.UTF8.GetString(await body.ReadAsBytesAsync()));
         Assert.Equal(new[] { "GET /api/v1/invoices/invoice_id/xml" }, mock.Requests);
     }
 }

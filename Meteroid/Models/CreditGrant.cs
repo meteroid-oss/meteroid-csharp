@@ -45,7 +45,11 @@ public sealed partial record CreditGrant
     [JsonPropertyName("bonus_grant_id")]
     public string? BonusGrantId { get; init; }
 
-    /// <summary>The <c>cost</c> property.</summary>
+    /// <summary>
+    /// What the whole grant was paid, net of tax: zero for promotional or included credit. A
+    /// PAID grant created through the API without an invoice ("Paid outside Meteroid") carries
+    /// the cost it was given. Absent for credit granted before costs were recorded.
+    /// </summary>
     [JsonPropertyName("cost")]
     public CreditCost? Cost { get; init; }
 
@@ -66,7 +70,8 @@ public sealed partial record CreditGrant
     /// The credit note that gave the credit back.
     /// </summary>
     [JsonPropertyName("credit_note_id")]
-    public string? CreditNoteId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? CreditNoteId { get; init; }
 
     /// <summary>
     /// The credit unit (its code) the amounts are in; absent for a currency.
@@ -80,7 +85,9 @@ public sealed partial record CreditGrant
     [JsonPropertyName("credit_unit_precision")]
     public int? CreditUnitPrecision { get; init; }
 
-    /// <summary>The <c>currency</c> property.</summary>
+    /// <summary>
+    /// Absent when the grant is in a credit unit.
+    /// </summary>
     [JsonPropertyName("currency")]
     public Currency? Currency { get; init; }
 
@@ -119,7 +126,8 @@ public sealed partial record CreditGrant
     /// The invoice that sold the credit, or whose void or negative total gave it back.
     /// </summary>
     [JsonPropertyName("invoice_id")]
-    public string? InvoiceId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? InvoiceId { get; init; }
 
     /// <summary>
     /// The group the grant is shown in: INCLUDED, PREPAID, BONUS or ACCOUNT_BALANCE.
@@ -177,7 +185,8 @@ public sealed partial record CreditGrant
     /// subscriptions.
     /// </summary>
     [JsonPropertyName("subscription_id")]
-    public string? SubscriptionId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? SubscriptionId { get; init; }
 
     /// <summary>
     /// PAID or PROMOTIONAL: whether it applies after or before tax.
