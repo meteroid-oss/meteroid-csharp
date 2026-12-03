@@ -29,6 +29,10 @@ public abstract partial record ProductRef
         public override string Type => "EXISTING";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Existing"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator ProductRef(ExistingProductRef value) => new Existing(value);
+
     /// <summary>The <c>NEW</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record New(NewProductRef Value) : ProductRef
@@ -36,6 +40,10 @@ public abstract partial record ProductRef
         /// <inheritdoc/>
         public override string Type => "NEW";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="New"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator ProductRef(NewProductRef value) => new New(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
     /// <param name="Tag">The <c>type</c> of the variant.</param>

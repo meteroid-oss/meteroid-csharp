@@ -30,6 +30,7 @@ public interface IPlansVersionsApi
     /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<MinimumCommitment> UpdateMinimumAsync(
         string planVersionId,
         MinimumCommitment minimumCommitment,
@@ -46,6 +47,7 @@ public interface IPlansVersionsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task DeleteMinimumAsync(
         string planVersionId,
         RequestOptions? requestOptions = null,
@@ -64,6 +66,7 @@ public interface IPlansVersionsApi
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     AsyncPager<PlansVersionsListPage, PlanVersionSummary> ListAsync(
         string planId,
         PlansVersionsListOptions? options = null,
@@ -201,6 +204,7 @@ public sealed class PlansVersionsApiWithRawResponse : IPlansVersionsApiWithRawRe
             new("403", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(minimumCommitment, MeteroidJsonContext.Default.MinimumCommitment);
         return _transport.SendJsonAsync(
@@ -230,6 +234,7 @@ public sealed class PlansVersionsApiWithRawResponse : IPlansVersionsApiWithRawRe
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }
@@ -254,6 +259,7 @@ public sealed class PlansVersionsApiWithRawResponse : IPlansVersionsApiWithRawRe
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("page", options?.Page);
         request.AddQuery("per_page", options?.PerPage);

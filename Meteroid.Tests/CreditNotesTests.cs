@@ -52,7 +52,8 @@ public class CreditNotesTests
     public async Task Download()
     {
         using var mock = new PerseidMock(200, "application/octet-stream", "sample");
-        await mock.Client.CreditNotes.DownloadAsync("credit_note_id");
+        await using var body = await mock.Client.CreditNotes.DownloadAsync("credit_note_id");
+        Assert.Equal("sample", System.Text.Encoding.UTF8.GetString(await body.ReadAsBytesAsync()));
         Assert.Equal(new[] { "GET /api/v1/credit-notes/credit_note_id/download" }, mock.Requests);
     }
 
@@ -60,7 +61,8 @@ public class CreditNotesTests
     public async Task DownloadXml()
     {
         using var mock = new PerseidMock(200, "application/octet-stream", "sample");
-        await mock.Client.CreditNotes.DownloadXmlAsync("credit_note_id");
+        await using var body = await mock.Client.CreditNotes.DownloadXmlAsync("credit_note_id");
+        Assert.Equal("sample", System.Text.Encoding.UTF8.GetString(await body.ReadAsBytesAsync()));
         Assert.Equal(new[] { "GET /api/v1/credit-notes/credit_note_id/xml" }, mock.Requests);
     }
 }

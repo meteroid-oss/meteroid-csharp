@@ -29,6 +29,11 @@ public abstract partial record ResolvedEntitlementValue
         public override string Type => "BOOLEAN";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Boolean"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator ResolvedEntitlementValue(BooleanResolvedEntitlementValue value) =>
+        new Boolean(value);
+
     /// <summary>The <c>METERED</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Metered(MeteredResolvedEntitlementValue Value) : ResolvedEntitlementValue
@@ -37,6 +42,11 @@ public abstract partial record ResolvedEntitlementValue
         public override string Type => "METERED";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Metered"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator ResolvedEntitlementValue(MeteredResolvedEntitlementValue value) =>
+        new Metered(value);
+
     /// <summary>The <c>CONFIG</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Config(ConfigResolvedEntitlementValue Value) : ResolvedEntitlementValue
@@ -44,6 +54,10 @@ public abstract partial record ResolvedEntitlementValue
         /// <inheritdoc/>
         public override string Type => "CONFIG";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Config"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator ResolvedEntitlementValue(ConfigResolvedEntitlementValue value) => new Config(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
     /// <param name="Tag">The <c>type</c> of the variant.</param>

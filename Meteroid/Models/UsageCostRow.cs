@@ -16,7 +16,10 @@ public sealed partial record UsageCostRow
     [JsonPropertyName("bucket_start")]
     public required DateTimeOffset BucketStart { get; init; }
 
-    /// <summary>The <c>cost</c> property.</summary>
+    /// <summary>
+    /// Rounded to the currency's minor unit so that the rows of a billing period add up to the
+    /// invoiced amount. Absent when the metric's aggregation cannot be priced per bucket.
+    /// </summary>
     [JsonPropertyName("cost")]
     public UsageCost? Cost { get; init; }
 

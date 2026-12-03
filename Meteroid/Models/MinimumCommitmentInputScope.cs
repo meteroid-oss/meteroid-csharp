@@ -29,6 +29,10 @@ public abstract partial record MinimumCommitmentInputScope
         public override string Type => "all_components";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="AllComponents"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator MinimumCommitmentInputScope(AllComponentsScope value) => new AllComponents(value);
+
     /// <summary>The <c>components</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Components(ComponentsScope Value) : MinimumCommitmentInputScope
@@ -36,6 +40,10 @@ public abstract partial record MinimumCommitmentInputScope
         /// <inheritdoc/>
         public override string Type => "components";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Components"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator MinimumCommitmentInputScope(ComponentsScope value) => new Components(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
     /// <param name="Tag">The <c>type</c> of the variant.</param>

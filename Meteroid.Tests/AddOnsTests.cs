@@ -29,7 +29,7 @@ public class AddOnsTests
         );
         await mock.Client.AddOns.CreateAsync(
             PerseidMock.Decode<global::Meteroid.Models.CreateAddOnRequest>(
-                "{\"name\":\"sample\",\"price_id\":\"price_id_44\",\"product_id\":\"product_id_47\"}"
+                "{\"name\":\"sample\",\"price_id\":\"price_id_47\",\"product_id\":\"product_id_90\"}"
             )
         );
         Assert.Equal(new[] { "POST /api/v1/addons" }, mock.Requests);

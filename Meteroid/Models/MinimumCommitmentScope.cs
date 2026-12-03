@@ -29,6 +29,10 @@ public abstract partial record MinimumCommitmentScope
         public override string Type => "all_components";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="AllComponents"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator MinimumCommitmentScope(AllComponentsScope value) => new AllComponents(value);
+
     /// <summary>The <c>products</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Products(ProductsScope Value) : MinimumCommitmentScope
@@ -36,6 +40,10 @@ public abstract partial record MinimumCommitmentScope
         /// <inheritdoc/>
         public override string Type => "products";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Products"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator MinimumCommitmentScope(ProductsScope value) => new Products(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
     /// <param name="Tag">The <c>type</c> of the variant.</param>

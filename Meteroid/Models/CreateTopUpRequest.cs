@@ -39,7 +39,9 @@ public sealed partial record CreateTopUpRequest
     [JsonPropertyName("credit_unit")]
     public string? CreditUnit { get; init; }
 
-    /// <summary>The <c>currency</c> property.</summary>
+    /// <summary>
+    /// Defaults to the customer's currency. SEND_INVOICE sells only in the customer's currency.
+    /// </summary>
     [JsonPropertyName("currency")]
     public Currency? Currency { get; init; }
 

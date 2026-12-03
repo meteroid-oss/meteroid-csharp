@@ -24,7 +24,11 @@ public sealed partial record Plan
     [JsonPropertyName("created_at")]
     public required DateTimeOffset CreatedAt { get; init; }
 
-    /// <summary>The <c>credit_exhausted_rule</c> property.</summary>
+    /// <summary>
+    /// What usage does once the credit it draws on runs out. Absent on a draft whose rule was not
+    /// chosen yet: publishing sets the default (<c>pause</c> when the version grants credit or prices
+    /// usage in a credit unit, <c>invoice</c> otherwise).
+    /// </summary>
     [JsonPropertyName("credit_exhausted_rule")]
     public CreditExhaustedRule? CreditExhaustedRule { get; init; }
 
@@ -50,7 +54,11 @@ public sealed partial record Plan
     [JsonPropertyName("issues_license")]
     public bool? IssuesLicense { get; init; }
 
-    /// <summary>The <c>minimum_commitment</c> property.</summary>
+    /// <summary>
+    /// Plan-level minimum commitment. When a billing period's charges in scope, before discounts,
+    /// total less than <c>minimum_commitment.amount</c>, the invoice that closes the period adds a
+    /// "Minimum commitment" true-up line for the difference. A partial period is prorated by day.
+    /// </summary>
     [JsonPropertyName("minimum_commitment")]
     public MinimumCommitment? MinimumCommitment { get; init; }
 
@@ -61,6 +69,13 @@ public sealed partial record Plan
     /// <summary>The <c>net_terms</c> property.</summary>
     [JsonPropertyName("net_terms")]
     public required int NetTerms { get; init; }
+
+    /// <summary>
+    /// What a buyer picks when buying the plan, e.g. "Annual"; the first is the default. Pass an
+    /// option's <c>alias</c> as <c>option</c> when creating a subscription or a checkout session.
+    /// </summary>
+    [JsonPropertyName("options")]
+    public IReadOnlyList<PlanOption>? Options { get; init; }
 
     /// <summary>The <c>period_start_day</c> property.</summary>
     [JsonPropertyName("period_start_day")]
@@ -81,6 +96,13 @@ public sealed partial record Plan
     /// <summary>The <c>self_service_rank</c> property.</summary>
     [JsonPropertyName("self_service_rank")]
     public int? SelfServiceRank { get; init; }
+
+    /// <summary>
+    /// The resource type its subscriptions are for; absent for the customer. A mismatch at
+    /// subscription creation is a warning, never a refusal.
+    /// </summary>
+    [JsonPropertyName("sold_for_resource_type_id")]
+    public string? SoldForResourceTypeId { get; init; }
 
     /// <summary>The <c>status</c> property.</summary>
     [JsonPropertyName("status")]
@@ -128,11 +150,13 @@ public sealed partial record Plan
         && global::Meteroid.Equality.Equal(MinimumCommitment, other.MinimumCommitment)
         && global::Meteroid.Equality.Equal(Name, other.Name)
         && global::Meteroid.Equality.Equal(NetTerms, other.NetTerms)
+        && global::Meteroid.Equality.Equal(Options, other.Options)
         && global::Meteroid.Equality.Equal(PeriodStartDay, other.PeriodStartDay)
         && global::Meteroid.Equality.Equal(PlanType, other.PlanType)
         && global::Meteroid.Equality.Equal(PriceComponents, other.PriceComponents)
         && global::Meteroid.Equality.Equal(ProductFamily, other.ProductFamily)
         && global::Meteroid.Equality.Equal(SelfServiceRank, other.SelfServiceRank)
+        && global::Meteroid.Equality.Equal(SoldForResourceTypeId, other.SoldForResourceTypeId)
         && global::Meteroid.Equality.Equal(Status, other.Status)
         && global::Meteroid.Equality.Equal(TaxInclusive, other.TaxInclusive)
         && global::Meteroid.Equality.Equal(Trial, other.Trial)
@@ -156,11 +180,13 @@ public sealed partial record Plan
         hash.Add(global::Meteroid.Equality.Hash(MinimumCommitment));
         hash.Add(global::Meteroid.Equality.Hash(Name));
         hash.Add(global::Meteroid.Equality.Hash(NetTerms));
+        hash.Add(global::Meteroid.Equality.Hash(Options));
         hash.Add(global::Meteroid.Equality.Hash(PeriodStartDay));
         hash.Add(global::Meteroid.Equality.Hash(PlanType));
         hash.Add(global::Meteroid.Equality.Hash(PriceComponents));
         hash.Add(global::Meteroid.Equality.Hash(ProductFamily));
         hash.Add(global::Meteroid.Equality.Hash(SelfServiceRank));
+        hash.Add(global::Meteroid.Equality.Hash(SoldForResourceTypeId));
         hash.Add(global::Meteroid.Equality.Hash(Status));
         hash.Add(global::Meteroid.Equality.Hash(TaxInclusive));
         hash.Add(global::Meteroid.Equality.Hash(Trial));

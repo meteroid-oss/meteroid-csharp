@@ -36,7 +36,9 @@ public interface IInvoicesPaymentsApi
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Transaction> CreateAsync(
         string invoiceId,
         RecordInvoicePaymentRequest recordInvoicePaymentRequest,
@@ -63,7 +65,9 @@ public interface IInvoicesPaymentsApi
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<Transaction> ReverseAsync(
         string invoiceId,
         string transactionId,
@@ -197,6 +201,8 @@ public sealed class InvoicesPaymentsApiWithRawResponse : IInvoicesPaymentsApiWit
             new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetHeader("Idempotency-Key", options.IdempotencyKey);
         request.SetJsonBody(recordInvoicePaymentRequest, MeteroidJsonContext.Default.RecordInvoicePaymentRequest);
@@ -237,6 +243,8 @@ public sealed class InvoicesPaymentsApiWithRawResponse : IInvoicesPaymentsApiWit
             new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetHeader("Idempotency-Key", options.IdempotencyKey);
         request.SetJsonBody(reverseInvoicePaymentRequest, MeteroidJsonContext.Default.ReverseInvoicePaymentRequest);

@@ -28,7 +28,9 @@ public interface ICustomPropertiesApi
     /// every item of every page, each page fetched as the enumeration reaches it.</returns>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     AsyncPager<
         CustomPropertiesListCustomPropertyDefinitionsPage,
         CustomPropertyDefinition
@@ -41,6 +43,9 @@ public interface ICustomPropertiesApi
     /// <summary>
     /// Create a custom property definition
     /// </summary>
+    /// <remarks>
+    /// Plan feature.
+    /// </remarks>
     /// <param name="customPropertyDefinitionCreateRequest">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
@@ -49,6 +54,7 @@ public interface ICustomPropertiesApi
     /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<CustomPropertyDefinition> CreateCustomPropertyDefinitionAsync(
         CustomPropertyDefinitionCreateRequest customPropertyDefinitionCreateRequest,
         RequestOptions? requestOptions = null,
@@ -63,7 +69,9 @@ public interface ICustomPropertiesApi
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<CustomPropertyDefinition> RetrieveCustomPropertyDefinitionAsync(
         string id,
         RequestOptions? requestOptions = null,
@@ -73,6 +81,9 @@ public interface ICustomPropertiesApi
     /// <summary>
     /// Update a custom property definition
     /// </summary>
+    /// <remarks>
+    /// Plan feature.
+    /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="customPropertyDefinitionUpdateRequest">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
@@ -81,6 +92,7 @@ public interface ICustomPropertiesApi
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<CustomPropertyDefinition> UpdateCustomPropertyDefinitionAsync(
         string id,
         CustomPropertyDefinitionUpdateRequest customPropertyDefinitionUpdateRequest,
@@ -92,8 +104,13 @@ public interface ICustomPropertiesApi
     /// Archive a custom property definition
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// Soft-deletes the definition. Existing property values on entities are preserved; the definition
     /// simply stops being enforced on new writes.
+    /// </para>
     /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
@@ -101,6 +118,7 @@ public interface ICustomPropertiesApi
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<CustomPropertyDefinition> ArchiveDefinitionAsync(
         string id,
         RequestOptions? requestOptions = null,
@@ -302,6 +320,8 @@ public sealed class CustomPropertiesApiWithRawResponse : ICustomPropertiesApiWit
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("entity_type", options?.EntityType);
         request.AddQuery("include_archived", options?.IncludeArchived);
@@ -336,6 +356,7 @@ public sealed class CustomPropertiesApiWithRawResponse : ICustomPropertiesApiWit
             new("409", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(
             customPropertyDefinitionCreateRequest,
@@ -368,6 +389,8 @@ public sealed class CustomPropertiesApiWithRawResponse : ICustomPropertiesApiWit
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,
@@ -399,6 +422,7 @@ public sealed class CustomPropertiesApiWithRawResponse : ICustomPropertiesApiWit
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(
             customPropertyDefinitionUpdateRequest,
@@ -431,6 +455,7 @@ public sealed class CustomPropertiesApiWithRawResponse : ICustomPropertiesApiWit
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,

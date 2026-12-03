@@ -34,7 +34,9 @@ public sealed partial record InvoiceDocumentsEvent
     [JsonPropertyName("einvoicing_profile")]
     public string? EinvoicingProfile { get; init; }
 
-    /// <summary>The <c>einvoicing_status</c> property.</summary>
+    /// <summary>
+    /// Absent when the invoicing entity had not opted in.
+    /// </summary>
     [JsonPropertyName("einvoicing_status")]
     public EInvoicingStatus? EinvoicingStatus { get; init; }
 

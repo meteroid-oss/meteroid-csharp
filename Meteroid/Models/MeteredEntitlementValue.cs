@@ -9,49 +9,55 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>MeteredEntitlementValue</c> object.</summary>
+/// <summary>
+/// A limit: no <c>limit</c> is unlimited, <c>enabled: false</c> is off. Resets, behavior at the limit and
+/// thresholds are the feature's <c>policy</c> or a Set to row's <c>policy_override</c>. The deprecated terms
+/// are read on writes: a Set to row takes them as its override, others refuse them unless equal.
+/// </summary>
 public sealed partial record MeteredEntitlementValue
 {
-    /// <summary>
-    /// Per-entitlement kill switch. <c>false</c> means disabled.
-    /// </summary>
+    /// <summary>The <c>enabled</c> property.</summary>
     [JsonPropertyName("enabled")]
     public bool? Enabled { get; init; }
 
     /// <summary>
-    /// <c>BLOCK</c> only: usage allowed beyond the limit before it is refused, in percent of the
-    /// limit (1 to 1000).
+    /// Deprecated: the policy's <c>grace_pct</c>.
     /// </summary>
     [JsonPropertyName("grace_pct")]
+    [Obsolete("Deprecated by the API.")]
     public int? GracePct { get; init; }
 
     /// <summary>
-    /// Event property the limit applies to separately, one limit per value (e.g. <c>user_id</c>).
+    /// Deprecated: no longer supported, a limit applies per resource instead (<c>level</c>). Only
+    /// <c>null</c> is accepted.
     /// </summary>
     [JsonPropertyName("group_by")]
+    [Obsolete("Deprecated by the API.")]
     public string? GroupBy { get; init; }
 
-    /// <summary>
-    /// Cap on usage. Null means unlimited.
-    /// </summary>
+    /// <summary>The <c>limit</c> property.</summary>
     [JsonPropertyName("limit")]
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public decimal? Limit { get; init; }
 
-    /// <summary>The <c>overage_behavior</c> property.</summary>
+    /// <summary>
+    /// Deprecated: the policy's <c>at_limit</c> (<c>ALLOW</c> is <c>ALLOW_AND_BILL</c>, <c>BLOCK</c> is <c>DENY</c>).
+    /// </summary>
     [JsonPropertyName("overage_behavior")]
     public EntitlementOverageBehavior? OverageBehavior { get; init; }
 
-    /// <summary>The <c>reset_period</c> property.</summary>
+    /// <summary>
+    /// Deprecated: the policy's <c>resets</c> and <c>period</c>. Write-only, like the terms below: one
+    /// omitted keeps the policy in effect; <c>null</c> sets the others to their default.
+    /// </summary>
     [JsonPropertyName("reset_period")]
     public ResetPeriod? ResetPeriod { get; init; }
 
     /// <summary>
-    /// Percents of the limit (1 to 100, at most 10) at which an alert is sent, once per period:
-    /// <c>entitlement.usage_threshold_reached</c>, or <c>entitlement.limit_reached</c> at 100. Requires a
-    /// limit and a window that is not sliding.
+    /// Deprecated: the policy's <c>thresholds</c>.
     /// </summary>
     [JsonPropertyName("thresholds")]
+    [Obsolete("Deprecated by the API.")]
     public IReadOnlyList<int>? Thresholds { get; init; }
 
     /// <summary>The <c>type</c> property.</summary>
@@ -59,10 +65,10 @@ public sealed partial record MeteredEntitlementValue
     public string Type { get; init; } = "METERED";
 
     /// <summary>
-    /// Deprecated: use <c>thresholds</c>. A single alert threshold, read only when <c>thresholds</c> is
-    /// omitted; returned as the lowest of <c>thresholds</c>.
+    /// Deprecated: a single threshold, read only when <c>thresholds</c> is omitted or empty.
     /// </summary>
     [JsonPropertyName("warning_threshold_pct")]
+    [Obsolete("Deprecated by the API.")]
     public int? WarningThresholdPct { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>

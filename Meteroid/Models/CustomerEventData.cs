@@ -20,9 +20,11 @@ public sealed partial record CustomerEventData
     [JsonPropertyName("billing_email")]
     public string? BillingEmail { get; init; }
 
-    /// <summary>The <c>currency</c> property.</summary>
+    /// <summary>
+    /// Absent until the customer's first subscription, invoice or wallet credit.
+    /// </summary>
     [JsonPropertyName("currency")]
-    public required string Currency { get; init; }
+    public string? Currency { get; init; }
 
     /// <summary>
     /// User-defined custom property values, keyed by definition key.

@@ -18,6 +18,12 @@ public sealed partial record EffectiveEntitlement
     [JsonPropertyName("feature")]
     public required FeatureRef Feature { get; init; }
 
+    /// <summary>
+    /// On a subscription's entitlements, when another subscription decides the value.
+    /// </summary>
+    [JsonPropertyName("own_grant")]
+    public SubscriptionGrant? OwnGrant { get; init; }
+
     /// <summary>The <c>value</c> property.</summary>
     [JsonPropertyName("value")]
     public required EffectiveEntitlementValue Value { get; init; }
@@ -32,6 +38,7 @@ public sealed partial record EffectiveEntitlement
     public bool Equals(EffectiveEntitlement? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(Feature, other.Feature)
+        && global::Meteroid.Equality.Equal(OwnGrant, other.OwnGrant)
         && global::Meteroid.Equality.Equal(Value, other.Value)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
@@ -40,6 +47,7 @@ public sealed partial record EffectiveEntitlement
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(Feature));
+        hash.Add(global::Meteroid.Equality.Hash(OwnGrant));
         hash.Add(global::Meteroid.Equality.Hash(Value));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();

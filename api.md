@@ -9,7 +9,7 @@ paginated operation). A paginated operation returns an `AsyncPager`: awaited, it
 the properties of the response body; enumerated, every item of every page. Models are in
 [`Meteroid.Models`](Meteroid/Models).
 
-[Add ons](#add-ons) · [Add ons entitlements](#add-ons-entitlements) · [Batch jobs](#batch-jobs) · [Budgets](#budgets) · [Checkout sessions](#checkout-sessions) · [Checks](#checks) · [Connect](#connect) · [Coupons](#coupons) · [Credit notes](#credit-notes) · [Credit units](#credit-units) · [Credit units prices](#credit-units-prices) · [Credits](#credits) · [Credits grants](#credits-grants) · [Credits wallets](#credits-wallets) · [Custom properties](#custom-properties) · [Customers](#customers) · [Entitlements](#entitlements) · [Events](#events) · [Features](#features) · [Invoices](#invoices) · [Invoices payments](#invoices-payments) · [Licenses](#licenses) · [Metrics](#metrics) · [Oauth](#oauth) · [Oauth apps](#oauth-apps) · [Plans](#plans) · [Plans versions](#plans-versions) · [Product families](#product-families) · [Products](#products) · [Products entitlements](#products-entitlements) · [Subscriptions](#subscriptions) · [Usage](#usage) · [Usage customer](#usage-customer) · [Usage costs](#usage-costs) · [Usage costs customer](#usage-costs-customer) · [Usage costs subscription](#usage-costs-subscription) · [Webhook endpoints](#webhook-endpoints) · [Webhook endpoints endpoints](#webhook-endpoints-endpoints)
+[Add ons](#add-ons) · [Add ons entitlements](#add-ons-entitlements) · [Batch jobs](#batch-jobs) · [Checkout sessions](#checkout-sessions) · [Checks](#checks) · [Connect](#connect) · [Coupons](#coupons) · [Credit notes](#credit-notes) · [Credit units](#credit-units) · [Credit units prices](#credit-units-prices) · [Credits](#credits) · [Credits grants](#credits-grants) · [Credits wallets](#credits-wallets) · [Custom properties](#custom-properties) · [Customers](#customers) · [Entitlements](#entitlements) · [Events](#events) · [Features](#features) · [Invoices](#invoices) · [Invoices payments](#invoices-payments) · [Licenses](#licenses) · [Metrics](#metrics) · [Oauth](#oauth) · [Oauth apps](#oauth-apps) · [Plans](#plans) · [Plans versions](#plans-versions) · [Product families](#product-families) · [Products](#products) · [Products entitlements](#products-entitlements) · [Subscriptions](#subscriptions) · [Usage](#usage) · [Usage customer](#usage-customer) · [Usage costs](#usage-costs) · [Usage costs customer](#usage-costs-customer) · [Usage costs subscription](#usage-costs-subscription) · [Webhook endpoints](#webhook-endpoints) · [Webhook endpoints endpoints](#webhook-endpoints-endpoints)
 
 ## Add ons
 
@@ -43,17 +43,6 @@ the properties of the response body; enumerated, every item of every page. Model
 | `Task<BatchJobDetailResponse> client.BatchJobs.RetrieveAsync(string batchJobId)` | `GET /api/v1/batch-jobs/{batch_job_id}` | [`BatchJobDetailResponse`](Meteroid/Models/BatchJobDetailResponse.cs) |
 | `AsyncPager<BatchJobsListFailuresPage, BatchJobItemFailureResponse> client.BatchJobs.ListFailuresAsync(string batchJobId, BatchJobsListFailuresOptions? options)` | `GET /api/v1/batch-jobs/{batch_job_id}/failures` | pages of [`BatchJobFailuresResponse`](Meteroid/Models/BatchJobFailuresResponse.cs), every [`BatchJobItemFailureResponse`](Meteroid/Models/BatchJobItemFailureResponse.cs) |
 
-## Budgets
-
-[`client.Budgets`](Meteroid/Api/BudgetsApi.cs)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `AsyncPager<BudgetsListPage, Budget> client.Budgets.ListAsync(string idOrAlias, BudgetsListOptions? options)` | `GET /api/v1/customers/{id_or_alias}/budgets` | pages of [`BudgetListResponse`](Meteroid/Models/BudgetListResponse.cs), every [`Budget`](Meteroid/Models/Budget.cs) |
-| `Task<Budget> client.Budgets.CreateAsync(string idOrAlias, CreateBudgetRequest createBudgetRequest, BudgetsCreateOptions options)` | `POST /api/v1/customers/{id_or_alias}/budgets` | [`Budget`](Meteroid/Models/Budget.cs) |
-| `Task<Budget> client.Budgets.UpdateAsync(string idOrAlias, string budgetId, PatchBudgetRequest patchBudgetRequest, BudgetsUpdateOptions options)` | `PATCH /api/v1/customers/{id_or_alias}/budgets/{budget_id}` | [`Budget`](Meteroid/Models/Budget.cs) |
-| `Task<Budget> client.Budgets.ArchiveAsync(string idOrAlias, string budgetId, BudgetsArchiveOptions options)` | `POST /api/v1/customers/{id_or_alias}/budgets/{budget_id}/archive` | [`Budget`](Meteroid/Models/Budget.cs) |
-
 ## Checkout sessions
 
 [`client.CheckoutSessions`](Meteroid/Api/CheckoutSessionsApi.cs)
@@ -71,7 +60,7 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<EntitlementCheck> client.Checks.CheckEntitlementAsync(string idOrAlias, string featureIdOrCode, ChecksCheckEntitlementOptions? options)` | `GET /api/v1/customers/{id_or_alias}/entitlements/{feature_id_or_code}/check` | [`EntitlementCheck`](Meteroid/Models/EntitlementCheck.cs) |
+| `Task<EntitlementCheck> client.Checks.CheckEntitlementAsync(string idOrAlias, string featureIdOrCode, ChecksCheckEntitlementOptions? options)` (beta) | `GET /api/v1/customers/{id_or_alias}/entitlements/{feature_id_or_code}/check` | [`EntitlementCheck`](Meteroid/Models/EntitlementCheck.cs) |
 
 ## Connect
 
@@ -109,8 +98,8 @@ the properties of the response body; enumerated, every item of every page. Model
 | `AsyncPager<CreditNotesListPage, CreditNote> client.CreditNotes.ListAsync(CreditNotesListOptions? options)` | `GET /api/v1/credit-notes` | pages of [`CreditNoteListResponse`](Meteroid/Models/CreditNoteListResponse.cs), every [`CreditNote`](Meteroid/Models/CreditNote.cs) |
 | `Task<CreditNote> client.CreditNotes.RetrieveAsync(string creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}` | [`CreditNote`](Meteroid/Models/CreditNote.cs) |
 | `Task<CreditNote> client.CreditNotes.UpdateCustomPropertiesAsync(string creditNoteId, CreditNoteCustomPropertiesRequest creditNoteCustomPropertiesRequest)` | `PATCH /api/v1/credit-notes/{credit_note_id}/custom-properties` | [`CreditNote`](Meteroid/Models/CreditNote.cs) |
-| `Task<byte[]> client.CreditNotes.DownloadAsync(string creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}/download` | bytes |
-| `Task<byte[]> client.CreditNotes.DownloadXmlAsync(string creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}/xml` | bytes |
+| `Task<BinaryResponse> client.CreditNotes.DownloadAsync(string creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}/download` | streamed bytes |
+| `Task<BinaryResponse> client.CreditNotes.DownloadXmlAsync(string creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}/xml` | streamed bytes |
 
 ## Credit units
 
@@ -185,7 +174,7 @@ the properties of the response body; enumerated, every item of every page. Model
 | `Task<Customer> client.Customers.ReplaceAsync(string idOrAlias, CustomerUpdateRequest customerUpdateRequest)` | `PUT /api/v1/customers/{id_or_alias}` | [`Customer`](Meteroid/Models/Customer.cs) |
 | `Task client.Customers.ArchiveAsync(string idOrAlias)` | `DELETE /api/v1/customers/{id_or_alias}` | nothing |
 | `Task<Customer> client.Customers.UpdateAsync(string idOrAlias, CustomerPatchRequest customerPatchRequest)` | `PATCH /api/v1/customers/{id_or_alias}` | [`Customer`](Meteroid/Models/Customer.cs) |
-| `Task<EffectiveEntitlementListResponse> client.Customers.ListEntitlementsAsync(string idOrAlias)` | `GET /api/v1/customers/{id_or_alias}/entitlements` | [`EffectiveEntitlementListResponse`](Meteroid/Models/EffectiveEntitlementListResponse.cs) |
+| `Task<EntitlementSnapshot> client.Customers.ListEntitlementsAsync(string idOrAlias, CustomersListEntitlementsOptions? options)` | `GET /api/v1/customers/{id_or_alias}/entitlements` | [`EntitlementSnapshot`](Meteroid/Models/EntitlementSnapshot.cs) |
 | `Task<CustomerPortalTokenResponse> client.Customers.CreatePortalTokenAsync(string idOrAlias, CustomerPortalTokenRequest customerPortalTokenRequest)` | `POST /api/v1/customers/{id_or_alias}/portal-token` | [`CustomerPortalTokenResponse`](Meteroid/Models/CustomerPortalTokenResponse.cs) |
 | `Task client.Customers.UnarchiveAsync(string idOrAlias)` | `POST /api/v1/customers/{id_or_alias}/unarchive` | nothing |
 
@@ -231,11 +220,11 @@ the properties of the response body; enumerated, every item of every page. Model
 | `AsyncPager<InvoicesListPage, Invoice> client.Invoices.ListAsync(InvoicesListOptions? options)` | `GET /api/v1/invoices` | pages of [`InvoiceListResponse`](Meteroid/Models/InvoiceListResponse.cs), every [`Invoice`](Meteroid/Models/Invoice.cs) |
 | `Task<Invoice> client.Invoices.RetrieveAsync(string invoiceId)` | `GET /api/v1/invoices/{invoice_id}` | [`Invoice`](Meteroid/Models/Invoice.cs) |
 | `Task<Invoice> client.Invoices.UpdateCustomPropertiesAsync(string invoiceId, InvoiceCustomPropertiesRequest invoiceCustomPropertiesRequest)` | `PATCH /api/v1/invoices/{invoice_id}/custom-properties` | [`Invoice`](Meteroid/Models/Invoice.cs) |
-| `Task<byte[]> client.Invoices.DownloadAsync(string invoiceId)` | `GET /api/v1/invoices/{invoice_id}/download` | bytes |
+| `Task<BinaryResponse> client.Invoices.DownloadAsync(string invoiceId)` | `GET /api/v1/invoices/{invoice_id}/download` | streamed bytes |
 | `Task<Transaction> client.Invoices.MarkPaidAsync(string invoiceId, RecordInvoicePaymentRequest recordInvoicePaymentRequest, InvoicesMarkPaidOptions options)` | `POST /api/v1/invoices/{invoice_id}/mark-paid` | [`Transaction`](Meteroid/Models/Transaction.cs) |
 | `Task client.Invoices.MarkUncollectibleAsync(string invoiceId, InvoicesMarkUncollectibleOptions options)` | `POST /api/v1/invoices/{invoice_id}/mark-uncollectible` | nothing |
 | `Task<Invoice> client.Invoices.RefreshAsync(string invoiceId)` | `POST /api/v1/invoices/{invoice_id}/refresh` | [`Invoice`](Meteroid/Models/Invoice.cs) |
-| `Task<byte[]> client.Invoices.DownloadXmlAsync(string invoiceId)` | `GET /api/v1/invoices/{invoice_id}/xml` | bytes |
+| `Task<BinaryResponse> client.Invoices.DownloadXmlAsync(string invoiceId)` | `GET /api/v1/invoices/{invoice_id}/xml` | streamed bytes |
 
 ### Invoices payments
 
@@ -399,8 +388,8 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<UsageCostListResponse> client.UsageCosts.Customer.ListCostsAsync(string customerId, UsageCostsCustomerListCostsOptions options)` | `GET /api/v1/usage/customer/{customer_id}/costs` | [`UsageCostListResponse`](Meteroid/Models/UsageCostListResponse.cs) |
-| `Task<UsageEventListResponse> client.UsageCosts.Customer.ListEventsAsync(string customerId, UsageCostsCustomerListEventsOptions options)` | `GET /api/v1/usage/customer/{customer_id}/events` | [`UsageEventListResponse`](Meteroid/Models/UsageEventListResponse.cs) |
+| `Task<UsageCostListResponse> client.UsageCosts.Customer.ListCostsAsync(string customerId, UsageCostsCustomerListCostsOptions options)` (beta) | `GET /api/v1/usage/customer/{customer_id}/costs` | [`UsageCostListResponse`](Meteroid/Models/UsageCostListResponse.cs) |
+| `AsyncPager<UsageCostsCustomerListEventsPage, UsageEvent> client.UsageCosts.Customer.ListEventsAsync(string customerId, UsageCostsCustomerListEventsOptions options)` (beta) | `GET /api/v1/usage/customer/{customer_id}/events` | pages of [`UsageEventListResponse`](Meteroid/Models/UsageEventListResponse.cs), every [`UsageEvent`](Meteroid/Models/UsageEvent.cs) |
 
 ### Usage costs subscription
 
@@ -408,8 +397,8 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<UsageCostListResponse> client.UsageCosts.Subscription.ListCostsAsync(string subscriptionId, UsageCostsSubscriptionListCostsOptions options)` | `GET /api/v1/usage/subscription/{subscription_id}/costs` | [`UsageCostListResponse`](Meteroid/Models/UsageCostListResponse.cs) |
-| `Task<UsageEventListResponse> client.UsageCosts.Subscription.ListEventsAsync(string subscriptionId, UsageCostsSubscriptionListEventsOptions options)` | `GET /api/v1/usage/subscription/{subscription_id}/events` | [`UsageEventListResponse`](Meteroid/Models/UsageEventListResponse.cs) |
+| `Task<UsageCostListResponse> client.UsageCosts.Subscription.ListCostsAsync(string subscriptionId, UsageCostsSubscriptionListCostsOptions options)` (beta) | `GET /api/v1/usage/subscription/{subscription_id}/costs` | [`UsageCostListResponse`](Meteroid/Models/UsageCostListResponse.cs) |
+| `AsyncPager<UsageCostsSubscriptionListEventsPage, UsageEvent> client.UsageCosts.Subscription.ListEventsAsync(string subscriptionId, UsageCostsSubscriptionListEventsOptions options)` (beta) | `GET /api/v1/usage/subscription/{subscription_id}/events` | pages of [`UsageEventListResponse`](Meteroid/Models/UsageEventListResponse.cs), every [`UsageEvent`](Meteroid/Models/UsageEvent.cs) |
 
 ## Webhook endpoints
 

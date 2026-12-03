@@ -12,7 +12,11 @@ namespace Meteroid.Models;
 /// <summary>The <c>CapacityFee</c> object.</summary>
 public sealed partial record CapacityFee
 {
-    /// <summary>The <c>credit_unit</c> property.</summary>
+    /// <summary>
+    /// Set when the overage is priced in a credit unit: <c>overage_rate</c> is then a number of
+    /// credits, drawn from the customer's balance in that unit before anything is billed in
+    /// money. Taken from the plan; read-only here.
+    /// </summary>
     [JsonPropertyName("credit_unit")]
     public FeeCreditUnit? CreditUnit { get; init; }
 

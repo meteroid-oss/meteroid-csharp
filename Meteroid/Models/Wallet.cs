@@ -22,7 +22,9 @@ public sealed partial record Wallet
     [JsonPropertyName("as_of")]
     public DateTimeOffset? AsOf { get; init; }
 
-    /// <summary>The <c>auto_top_up</c> property.</summary>
+    /// <summary>
+    /// Automatic top-up of the credit that applies to ALL charges; absent when never set.
+    /// </summary>
     [JsonPropertyName("auto_top_up")]
     public AutoTopUp? AutoTopUp { get; init; }
 
@@ -66,7 +68,9 @@ public sealed partial record Wallet
     [JsonPropertyName("credit_unit_precision")]
     public int? CreditUnitPrecision { get; init; }
 
-    /// <summary>The <c>currency</c> property.</summary>
+    /// <summary>
+    /// Absent for a credit unit wallet.
+    /// </summary>
     [JsonPropertyName("currency")]
     public Currency? Currency { get; init; }
 
@@ -118,7 +122,9 @@ public sealed partial record Wallet
     [JsonPropertyName("unit_price")]
     public string? UnitPrice { get; init; }
 
-    /// <summary>The <c>unit_price_currency</c> property.</summary>
+    /// <summary>
+    /// The currency of <c>unit_price</c>: the customer's currency when it was set. Absent with it.
+    /// </summary>
     [JsonPropertyName("unit_price_currency")]
     public Currency? UnitPriceCurrency { get; init; }
 

@@ -40,7 +40,9 @@ public sealed partial record Invoice
     [JsonPropertyName("carried_balance")]
     public long? CarriedBalance { get; init; }
 
-    /// <summary>The <c>child_invoice_id</c> property.</summary>
+    /// <summary>
+    /// Set on a cancelled invoice that has been reissued: the corrective invoice replacing it.
+    /// </summary>
     [JsonPropertyName("child_invoice_id")]
     public string? ChildInvoiceId { get; init; }
 
@@ -74,7 +76,9 @@ public sealed partial record Invoice
     [JsonPropertyName("due_date")]
     public DateOnly? DueDate { get; init; }
 
-    /// <summary>The <c>einvoicing_status</c> property.</summary>
+    /// <summary>
+    /// Absent when the invoicing entity had not opted in to e-invoicing.
+    /// </summary>
     [JsonPropertyName("einvoicing_status")]
     public EInvoicingStatus? EinvoicingStatus { get; init; }
 
@@ -118,7 +122,10 @@ public sealed partial record Invoice
     [JsonPropertyName("paid_at")]
     public DateTimeOffset? PaidAt { get; init; }
 
-    /// <summary>The <c>parent_invoice_id</c> property.</summary>
+    /// <summary>
+    /// Set on a corrective invoice: the cancelled invoice this one replaces
+    /// ("cancels and replaces"). The original is credited in full by a credit note.
+    /// </summary>
     [JsonPropertyName("parent_invoice_id")]
     public string? ParentInvoiceId { get; init; }
 
@@ -169,7 +176,9 @@ public sealed partial record Invoice
     [JsonPropertyName("subtotal")]
     public required long Subtotal { get; init; }
 
-    /// <summary>The <c>subtotal_recurring</c> property.</summary>
+    /// <summary>
+    /// The part of <c>subtotal</c> billing no metered usage.
+    /// </summary>
     [JsonPropertyName("subtotal_recurring")]
     public required long SubtotalRecurring { get; init; }
 

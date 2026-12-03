@@ -29,6 +29,10 @@ public abstract partial record Fee
         public override string Type => "RATE";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Rate"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator Fee(RatePlanFee value) => new Rate(value);
+
     /// <summary>The <c>SLOT</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Slot(SlotPlanFee Value) : Fee
@@ -36,6 +40,10 @@ public abstract partial record Fee
         /// <inheritdoc/>
         public override string Type => "SLOT";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Slot"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator Fee(SlotPlanFee value) => new Slot(value);
 
     /// <summary>The <c>CAPACITY</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
@@ -45,6 +53,10 @@ public abstract partial record Fee
         public override string Type => "CAPACITY";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Capacity"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator Fee(CapacityPlanFee value) => new Capacity(value);
+
     /// <summary>The <c>USAGE</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Usage(UsagePlanFee Value) : Fee
@@ -52,6 +64,10 @@ public abstract partial record Fee
         /// <inheritdoc/>
         public override string Type => "USAGE";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Usage"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator Fee(UsagePlanFee value) => new Usage(value);
 
     /// <summary>The <c>EXTRA_RECURRING</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
@@ -61,6 +77,10 @@ public abstract partial record Fee
         public override string Type => "EXTRA_RECURRING";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="ExtraRecurring"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator Fee(ExtraRecurringPlanFee value) => new ExtraRecurring(value);
+
     /// <summary>The <c>ONE_TIME</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record OneTime(OneTimePlanFee Value) : Fee
@@ -69,6 +89,10 @@ public abstract partial record Fee
         public override string Type => "ONE_TIME";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="OneTime"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator Fee(OneTimePlanFee value) => new OneTime(value);
+
     /// <summary>The <c>CREDIT</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Credit(CreditPlanFee Value) : Fee
@@ -76,6 +100,10 @@ public abstract partial record Fee
         /// <inheritdoc/>
         public override string Type => "CREDIT";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Credit"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator Fee(CreditPlanFee value) => new Credit(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
     /// <param name="Tag">The <c>type</c> of the variant.</param>

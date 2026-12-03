@@ -33,6 +33,10 @@ public abstract partial record ConfigValue
         public override string Kind => "NUMBER";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Number"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator ConfigValue(NumberConfigValue value) => new Number(value);
+
     /// <summary>The <c>BOOLEAN</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Boolean(BooleanConfigValue Value) : ConfigValue
@@ -40,6 +44,10 @@ public abstract partial record ConfigValue
         /// <inheritdoc/>
         public override string Kind => "BOOLEAN";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Boolean"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator ConfigValue(BooleanConfigValue value) => new Boolean(value);
 
     /// <summary>The <c>TEXT</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
@@ -49,6 +57,10 @@ public abstract partial record ConfigValue
         public override string Kind => "TEXT";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Text"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator ConfigValue(TextConfigValue value) => new Text(value);
+
     /// <summary>The <c>JSON</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Json(JsonConfigValue Value) : ConfigValue
@@ -56,6 +68,10 @@ public abstract partial record ConfigValue
         /// <inheritdoc/>
         public override string Kind => "JSON";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Json"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator ConfigValue(JsonConfigValue value) => new Json(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
     /// <param name="Tag">The <c>kind</c> of the variant.</param>

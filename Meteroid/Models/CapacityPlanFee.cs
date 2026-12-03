@@ -18,7 +18,11 @@ public sealed partial record CapacityPlanFee
     [JsonPropertyName("cadence")]
     public required BillingPeriodEnum Cadence { get; init; }
 
-    /// <summary>The <c>credit_unit</c> property.</summary>
+    /// <summary>
+    /// Prices the overage in a credit unit: <c>per_unit_overage</c> is then a number of credits, drawn
+    /// from the customer's balance in that unit before anything is billed in money. Absent prices
+    /// the overage in the plan currency. A replacement (<c>PUT</c>) must send it again to keep it.
+    /// </summary>
     [JsonPropertyName("credit_unit")]
     public PlanFeeCreditUnit? CreditUnit { get; init; }
 

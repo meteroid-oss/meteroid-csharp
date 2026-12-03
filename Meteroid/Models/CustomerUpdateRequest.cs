@@ -31,9 +31,12 @@ public sealed partial record CustomerUpdateRequest
     [JsonPropertyName("buyer_reference")]
     public string? BuyerReference { get; init; }
 
-    /// <summary>The <c>currency</c> property.</summary>
+    /// <summary>
+    /// Omit to keep the stored value. Fixed once the customer has a live subscription, a
+    /// finalized invoice or credits in it; never removed.
+    /// </summary>
     [JsonPropertyName("currency")]
-    public required Currency Currency { get; init; }
+    public Currency? Currency { get; init; }
 
     /// <summary>
     /// User-defined custom property values (full replace). Omit to leave unchanged.
@@ -45,9 +48,18 @@ public sealed partial record CustomerUpdateRequest
     [JsonPropertyName("custom_taxes")]
     public required IReadOnlyList<CustomTaxRate> CustomTaxes { get; init; }
 
-    /// <summary>The <c>customer_type</c> property.</summary>
+    /// <summary>
+    /// <c>INDIVIDUAL</c> requires <c>first_name</c>, <c>last_name</c>, and a billing-address country.
+    /// Omit to keep the stored type — a full replace never silently reclassifies a customer.
+    /// </summary>
     [JsonPropertyName("customer_type")]
     public CustomerType? CustomerType { get; init; }
+
+    /// <summary>
+    /// BT-49 — where the buyer receives e-invoices. A full replace: omit it to clear it.
+    /// </summary>
+    [JsonPropertyName("electronic_address")]
+    public ElectronicAddress? ElectronicAddress { get; init; }
 
     /// <summary>
     /// Free-text legal exemption mention surfaced on exempt invoices.
@@ -133,6 +145,7 @@ public sealed partial record CustomerUpdateRequest
         && global::Meteroid.Equality.Equal(CustomProperties, other.CustomProperties)
         && global::Meteroid.Equality.Equal(CustomTaxes, other.CustomTaxes)
         && global::Meteroid.Equality.Equal(CustomerType, other.CustomerType)
+        && global::Meteroid.Equality.Equal(ElectronicAddress, other.ElectronicAddress)
         && global::Meteroid.Equality.Equal(ExemptionReason, other.ExemptionReason)
         && global::Meteroid.Equality.Equal(FirstName, other.FirstName)
         && global::Meteroid.Equality.Equal(InvoicingEmails, other.InvoicingEmails)
@@ -160,6 +173,7 @@ public sealed partial record CustomerUpdateRequest
         hash.Add(global::Meteroid.Equality.Hash(CustomProperties));
         hash.Add(global::Meteroid.Equality.Hash(CustomTaxes));
         hash.Add(global::Meteroid.Equality.Hash(CustomerType));
+        hash.Add(global::Meteroid.Equality.Hash(ElectronicAddress));
         hash.Add(global::Meteroid.Equality.Hash(ExemptionReason));
         hash.Add(global::Meteroid.Equality.Hash(FirstName));
         hash.Add(global::Meteroid.Equality.Hash(InvoicingEmails));

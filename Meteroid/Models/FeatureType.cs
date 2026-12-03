@@ -29,6 +29,10 @@ public abstract partial record FeatureType
         public override string Type => "BOOLEAN";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Boolean"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator FeatureType(BooleanFeatureType value) => new Boolean(value);
+
     /// <summary>The <c>METERED</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Metered(MeteredFeatureType Value) : FeatureType
@@ -37,6 +41,10 @@ public abstract partial record FeatureType
         public override string Type => "METERED";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Metered"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator FeatureType(MeteredFeatureType value) => new Metered(value);
+
     /// <summary>The <c>CONFIG</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Config(ConfigFeatureType Value) : FeatureType
@@ -44,6 +52,10 @@ public abstract partial record FeatureType
         /// <inheritdoc/>
         public override string Type => "CONFIG";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Config"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator FeatureType(ConfigFeatureType value) => new Config(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
     /// <param name="Tag">The <c>type</c> of the variant.</param>

@@ -12,7 +12,9 @@ namespace Meteroid.Models;
 /// <summary>The <c>OnlinePaymentMethodConfig</c> object.</summary>
 public sealed partial record OnlinePaymentMethodConfig
 {
-    /// <summary>The <c>config</c> property.</summary>
+    /// <summary>
+    /// If None, inherits all online providers from invoicing entity.
+    /// </summary>
     [JsonPropertyName("config")]
     public OnlineMethodsConfig? Config { get; init; }
 

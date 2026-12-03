@@ -12,6 +12,12 @@ namespace Meteroid.Models;
 /// <summary>The <c>OneTimeFee</c> object.</summary>
 public sealed partial record OneTimeFee
 {
+    /// <summary>
+    /// Tiered, volume or package pricing of the quantity; <c>rate</c> per unit when absent.
+    /// </summary>
+    [JsonPropertyName("model")]
+    public UsagePricingModel? Model { get; init; }
+
     /// <summary>The <c>quantity</c> property.</summary>
     [JsonPropertyName("quantity")]
     public required int Quantity { get; init; }
@@ -34,6 +40,7 @@ public sealed partial record OneTimeFee
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(OneTimeFee? other) =>
         other is not null
+        && global::Meteroid.Equality.Equal(Model, other.Model)
         && global::Meteroid.Equality.Equal(Quantity, other.Quantity)
         && global::Meteroid.Equality.Equal(Rate, other.Rate)
         && global::Meteroid.Equality.Equal(Type, other.Type)
@@ -43,6 +50,7 @@ public sealed partial record OneTimeFee
     public override int GetHashCode()
     {
         var hash = new HashCode();
+        hash.Add(global::Meteroid.Equality.Hash(Model));
         hash.Add(global::Meteroid.Equality.Hash(Quantity));
         hash.Add(global::Meteroid.Equality.Hash(Rate));
         hash.Add(global::Meteroid.Equality.Hash(Type));

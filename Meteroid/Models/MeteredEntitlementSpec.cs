@@ -40,7 +40,9 @@ public sealed partial record MeteredEntitlementSpec
     [JsonPropertyName("metric_id")]
     public required string MetricId { get; init; }
 
-    /// <summary>The <c>overage_behavior</c> property.</summary>
+    /// <summary>
+    /// What happens at the limit.
+    /// </summary>
     [JsonPropertyName("overage_behavior")]
     public EntitlementOverageBehavior? OverageBehavior { get; init; }
 

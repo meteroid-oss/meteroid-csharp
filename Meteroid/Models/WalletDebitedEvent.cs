@@ -12,7 +12,10 @@ namespace Meteroid.Models;
 /// <summary>The <c>WalletDebitedEvent</c> object.</summary>
 public sealed partial record WalletDebitedEvent
 {
-    /// <summary>The <c>actor</c> property.</summary>
+    /// <summary>
+    /// Who removed the credit by hand. Absent when an invoice, a credit note or a reversed
+    /// payment moved it.
+    /// </summary>
     [JsonPropertyName("actor")]
     public Actor? Actor { get; init; }
 
@@ -40,7 +43,9 @@ public sealed partial record WalletDebitedEvent
     [JsonPropertyName("credit_grant_id")]
     public required string CreditGrantId { get; init; }
 
-    /// <summary>The <c>credit_note_id</c> property.</summary>
+    /// <summary>
+    /// The credit note that took the credit back.
+    /// </summary>
     [JsonPropertyName("credit_note_id")]
     public string? CreditNoteId { get; init; }
 
@@ -66,7 +71,9 @@ public sealed partial record WalletDebitedEvent
     [JsonPropertyName("customer_id")]
     public required string CustomerId { get; init; }
 
-    /// <summary>The <c>invoice_id</c> property.</summary>
+    /// <summary>
+    /// The invoice the credit was applied to.
+    /// </summary>
     [JsonPropertyName("invoice_id")]
     public string? InvoiceId { get; init; }
 

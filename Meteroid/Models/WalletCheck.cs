@@ -44,7 +44,9 @@ public sealed partial record WalletCheck
     [JsonPropertyName("credit_unit_precision")]
     public int? CreditUnitPrecision { get; init; }
 
-    /// <summary>The <c>currency</c> property.</summary>
+    /// <summary>
+    /// Absent when a credit unit was checked.
+    /// </summary>
     [JsonPropertyName("currency")]
     public Currency? Currency { get; init; }
 

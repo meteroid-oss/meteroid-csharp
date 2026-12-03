@@ -26,7 +26,12 @@ public interface IProductFamiliesApi
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>Awaited, the first <see cref="ProductFamiliesListPage"/>; enumerated with <c>await foreach</c>,
     /// every item of every page, each page fetched as the enumeration reaches it.</returns>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     AsyncPager<ProductFamiliesListPage, ProductFamily> ListAsync(
         ProductFamiliesListOptions? options = null,
         RequestOptions? requestOptions = null,
@@ -39,7 +44,12 @@ public interface IProductFamiliesApi
     /// <param name="productFamilyCreateRequest">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<ProductFamily> CreateAsync(
         ProductFamilyCreateRequest productFamilyCreateRequest,
         RequestOptions? requestOptions = null,
@@ -55,7 +65,12 @@ public interface IProductFamiliesApi
     /// <param name="idOrAlias">The <c>id_or_alias</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<ProductFamily> RetrieveAsync(
         string idOrAlias,
         RequestOptions? requestOptions = null,
@@ -177,7 +192,12 @@ public sealed class ProductFamiliesApiWithRawResponse : IProductFamiliesApiWithR
         var request = new ApiRequest(HttpMethod.Get, "/api/v1/product_families", "product_families.list");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
+            new("400", MeteroidJsonContext.Default.RestErrorResponse),
+            new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("order_by", options?.OrderBy);
         request.AddQuery("page", options?.Page);
@@ -203,7 +223,12 @@ public sealed class ProductFamiliesApiWithRawResponse : IProductFamiliesApiWithR
         var request = new ApiRequest(HttpMethod.Post, "/api/v1/product_families", "product_families.create");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
+            new("400", MeteroidJsonContext.Default.RestErrorResponse),
+            new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(productFamilyCreateRequest, MeteroidJsonContext.Default.ProductFamilyCreateRequest);
         return _transport.SendJsonAsync(
@@ -230,7 +255,12 @@ public sealed class ProductFamiliesApiWithRawResponse : IProductFamiliesApiWithR
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
+            new("400", MeteroidJsonContext.Default.RestErrorResponse),
+            new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
+            new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         return _transport.SendJsonAsync(
             request,

@@ -16,7 +16,9 @@ public sealed partial record CustomTaxRate
     [JsonPropertyName("name")]
     public required string Name { get; init; }
 
-    /// <summary>The <c>rate</c> property.</summary>
+    /// <summary>
+    /// A decimal string; a JSON number is read too.
+    /// </summary>
     [JsonPropertyName("rate")]
     public required string Rate { get; init; }
 

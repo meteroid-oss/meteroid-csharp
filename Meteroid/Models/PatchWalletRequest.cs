@@ -14,7 +14,17 @@ namespace Meteroid.Models;
 /// </summary>
 public sealed partial record PatchWalletRequest
 {
-    /// <summary>The <c>auto_top_up</c> property.</summary>
+    /// <summary>
+    /// Omit to leave the automatic top-up unchanged; <c>null</c> turns it off and removes its terms and
+    /// the customer's confirmation; an object replaces the terms. Sending the stored terms
+    /// unchanged changes nothing: a stopped rule stays stopped. Terms the customer confirmed in
+    /// their portal and that this request changes stop until the customer confirms them again.
+    /// Terms you created run as sent, and changing them lifts a stop caused by failed or reversed
+    /// payments; otherwise such a stop lifts when the customer confirms the terms in their portal.
+    /// Terms sent after a <c>null</c> are yours: an earlier confirmation does not carry over. Terms
+    /// that turn automatic top-up on, or change what it charges, without the customer's
+    /// confirmation need <c>customer_consent_attested</c>.
+    /// </summary>
     [JsonPropertyName("auto_top_up")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [JsonConverter(typeof(MaybeUnsetConverter<AutoTopUpWriteRequest?>))]
@@ -42,7 +52,9 @@ public sealed partial record PatchWalletRequest
     [JsonConverter(typeof(MaybeUnsetConverter<string?>))]
     public MaybeUnset<string?> UnitPrice { get; init; }
 
-    /// <summary>The <c>usage_at_zero</c> property.</summary>
+    /// <summary>
+    /// See <c>Wallet.usage_at_zero</c>. Omit to leave unchanged.
+    /// </summary>
     [JsonPropertyName("usage_at_zero")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [JsonConverter(typeof(MaybeUnsetConverter<UsageAtZero?>))]

@@ -24,6 +24,12 @@ public sealed partial record SlotFee
     [JsonPropertyName("min_slots")]
     public int? MinSlots { get; init; }
 
+    /// <summary>
+    /// Tiered, volume or package pricing of the seat count; per seat at <c>unit_rate</c> when absent.
+    /// </summary>
+    [JsonPropertyName("model")]
+    public UsagePricingModel? Model { get; init; }
+
     /// <summary>The <c>type</c> property.</summary>
     [JsonPropertyName("type")]
     public string Type { get; init; } = "SLOT";
@@ -32,7 +38,9 @@ public sealed partial record SlotFee
     [JsonPropertyName("unit")]
     public required string Unit { get; init; }
 
-    /// <summary>The <c>unit_rate</c> property.</summary>
+    /// <summary>
+    /// The price of each seat, or of the first tier or package when <c>model</c> prices the count.
+    /// </summary>
     [JsonPropertyName("unit_rate")]
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public required decimal UnitRate { get; init; }
@@ -49,6 +57,7 @@ public sealed partial record SlotFee
         && global::Meteroid.Equality.Equal(InitialSlots, other.InitialSlots)
         && global::Meteroid.Equality.Equal(MaxSlots, other.MaxSlots)
         && global::Meteroid.Equality.Equal(MinSlots, other.MinSlots)
+        && global::Meteroid.Equality.Equal(Model, other.Model)
         && global::Meteroid.Equality.Equal(Type, other.Type)
         && global::Meteroid.Equality.Equal(Unit, other.Unit)
         && global::Meteroid.Equality.Equal(UnitRate, other.UnitRate)
@@ -61,6 +70,7 @@ public sealed partial record SlotFee
         hash.Add(global::Meteroid.Equality.Hash(InitialSlots));
         hash.Add(global::Meteroid.Equality.Hash(MaxSlots));
         hash.Add(global::Meteroid.Equality.Hash(MinSlots));
+        hash.Add(global::Meteroid.Equality.Hash(Model));
         hash.Add(global::Meteroid.Equality.Hash(Type));
         hash.Add(global::Meteroid.Equality.Hash(Unit));
         hash.Add(global::Meteroid.Equality.Hash(UnitRate));

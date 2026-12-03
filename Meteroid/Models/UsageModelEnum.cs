@@ -26,8 +26,30 @@ public readonly partial record struct UsageModelEnum(string Value) : IStringEnum
     /// <summary><c>MATRIX</c></summary>
     public static UsageModelEnum Matrix { get; } = new("MATRIX");
 
+    /// <summary><c>RATE_CARD</c></summary>
+    public static UsageModelEnum RateCard { get; } = new("RATE_CARD");
+
+    /// <summary><c>DIMENSION_RATES</c></summary>
+    public static UsageModelEnum DimensionRates { get; } = new("DIMENSION_RATES");
+
+    /// <summary><c>PERCENTAGE</c></summary>
+    public static UsageModelEnum Percentage { get; } = new("PERCENTAGE");
+
+    /// <summary><c>DYNAMIC</c></summary>
+    public static UsageModelEnum Dynamic { get; } = new("DYNAMIC");
+
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "PER_UNIT" or "TIERED" or "VOLUME" or "PACKAGE" or "MATRIX";
+    public bool IsKnown =>
+        Value
+            is "PER_UNIT"
+                or "TIERED"
+                or "VOLUME"
+                or "PACKAGE"
+                or "MATRIX"
+                or "RATE_CARD"
+                or "DIMENSION_RATES"
+                or "PERCENTAGE"
+                or "DYNAMIC";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
@@ -46,6 +68,18 @@ public readonly partial record struct UsageModelEnum(string Value) : IStringEnum
 
         /// <summary><c>MATRIX</c></summary>
         public const string Matrix = "MATRIX";
+
+        /// <summary><c>RATE_CARD</c></summary>
+        public const string RateCard = "RATE_CARD";
+
+        /// <summary><c>DIMENSION_RATES</c></summary>
+        public const string DimensionRates = "DIMENSION_RATES";
+
+        /// <summary><c>PERCENTAGE</c></summary>
+        public const string Percentage = "PERCENTAGE";
+
+        /// <summary><c>DYNAMIC</c></summary>
+        public const string Dynamic = "DYNAMIC";
     }
 
     static UsageModelEnum IStringEnum<UsageModelEnum>.FromValue(string value) => new(value);

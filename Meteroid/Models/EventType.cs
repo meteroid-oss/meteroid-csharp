@@ -5,7 +5,8 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// An event type, as a payload's <c>type</c> names it: the resource and what happened to it
+/// (<c>invoice.paid</c>).
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<EventType>))]
@@ -16,6 +17,9 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
 
     /// <summary><c>customer.created</c></summary>
     public static EventType CustomerCreated { get; } = new("customer.created");
+
+    /// <summary><c>customer.updated</c></summary>
+    public static EventType CustomerUpdated { get; } = new("customer.updated");
 
     /// <summary><c>subscription.created</c></summary>
     public static EventType SubscriptionCreated { get; } = new("subscription.created");
@@ -58,6 +62,21 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
 
     /// <summary><c>quote.converted</c></summary>
     public static EventType QuoteConverted { get; } = new("quote.converted");
+
+    /// <summary><c>quote.sent</c></summary>
+    public static EventType QuoteSent { get; } = new("quote.sent");
+
+    /// <summary><c>quote.declined</c></summary>
+    public static EventType QuoteDeclined { get; } = new("quote.declined");
+
+    /// <summary><c>quote.cancelled</c></summary>
+    public static EventType QuoteCancelled { get; } = new("quote.cancelled");
+
+    /// <summary><c>quote.expired</c></summary>
+    public static EventType QuoteExpired { get; } = new("quote.expired");
+
+    /// <summary><c>quote.conversion_failed</c></summary>
+    public static EventType QuoteConversionFailed { get; } = new("quote.conversion_failed");
 
     /// <summary><c>credit_note.created</c></summary>
     public static EventType CreditNoteCreated { get; } = new("credit_note.created");
@@ -128,6 +147,9 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
     /// <summary><c>payment.failed</c></summary>
     public static EventType PaymentFailed { get; } = new("payment.failed");
 
+    /// <summary><c>payment.succeeded</c></summary>
+    public static EventType PaymentSucceeded { get; } = new("payment.succeeded");
+
     /// <summary><c>wallet.funded</c></summary>
     public static EventType WalletFunded { get; } = new("wallet.funded");
 
@@ -164,11 +186,82 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
     /// <summary><c>credit_grant.expired</c></summary>
     public static EventType CreditGrantExpired { get; } = new("credit_grant.expired");
 
+    /// <summary><c>credit_grant.updated</c></summary>
+    public static EventType CreditGrantUpdated { get; } = new("credit_grant.updated");
+
+    /// <summary><c>spend_limit.threshold_reached</c></summary>
+    public static EventType SpendLimitThresholdReached { get; } = new("spend_limit.threshold_reached");
+
+    /// <summary><c>spend_limit.reached</c></summary>
+    public static EventType SpendLimitReached { get; } = new("spend_limit.reached");
+
+    /// <summary><c>spend_limit.cleared</c></summary>
+    public static EventType SpendLimitCleared { get; } = new("spend_limit.cleared");
+
+    /// <summary><c>checkout_session.payment_kept_as_credit</c></summary>
+    public static EventType CheckoutSessionPaymentKeptAsCredit { get; } =
+        new("checkout_session.payment_kept_as_credit");
+
+    /// <summary><c>retention.session_completed</c></summary>
+    public static EventType RetentionSessionCompleted { get; } = new("retention.session_completed");
+
+    /// <summary><c>retention.contact_requested</c></summary>
+    public static EventType RetentionContactRequested { get; } = new("retention.contact_requested");
+
+    /// <summary><c>sql.scheduled_run.completed</c></summary>
+    public static EventType SqlScheduledRunCompleted { get; } = new("sql.scheduled_run.completed");
+
+    /// <summary><c>alert.triggered</c></summary>
+    public static EventType AlertTriggered { get; } = new("alert.triggered");
+
+    /// <summary><c>subscription.renewal_upcoming</c></summary>
+    public static EventType SubscriptionRenewalUpcoming { get; } = new("subscription.renewal_upcoming");
+
+    /// <summary><c>subscription.trial_ending_soon</c></summary>
+    public static EventType SubscriptionTrialEndingSoon { get; } = new("subscription.trial_ending_soon");
+
+    /// <summary><c>workflow_run.started</c></summary>
+    public static EventType WorkflowRunStarted { get; } = new("workflow_run.started");
+
+    /// <summary><c>workflow_run.succeeded</c></summary>
+    public static EventType WorkflowRunSucceeded { get; } = new("workflow_run.succeeded");
+
+    /// <summary><c>workflow_run.failed</c></summary>
+    public static EventType WorkflowRunFailed { get; } = new("workflow_run.failed");
+
+    /// <summary><c>customer_signal.raised</c></summary>
+    public static EventType CustomerSignalRaised { get; } = new("customer_signal.raised");
+
+    /// <summary><c>customer_signal.escalated</c></summary>
+    public static EventType CustomerSignalEscalated { get; } = new("customer_signal.escalated");
+
+    /// <summary><c>customer_signal.resolved</c></summary>
+    public static EventType CustomerSignalResolved { get; } = new("customer_signal.resolved");
+
+    /// <summary><c>subscription.trial_ended</c></summary>
+    public static EventType SubscriptionTrialEnded { get; } = new("subscription.trial_ended");
+
+    /// <summary><c>offer.applied</c></summary>
+    public static EventType OfferApplied { get; } = new("offer.applied");
+
+    /// <summary><c>offer.grant_ended</c></summary>
+    public static EventType OfferGrantEnded { get; } = new("offer.grant_ended");
+
+    /// <summary><c>subscription.price_change.scheduled</c></summary>
+    public static EventType SubscriptionPriceChangeScheduled { get; } = new("subscription.price_change.scheduled");
+
+    /// <summary><c>subscription.price_change.applied</c></summary>
+    public static EventType SubscriptionPriceChangeApplied { get; } = new("subscription.price_change.applied");
+
+    /// <summary><c>subscription.price_change.withdrawn</c></summary>
+    public static EventType SubscriptionPriceChangeWithdrawn { get; } = new("subscription.price_change.withdrawn");
+
     /// <summary>Whether this SDK version knows the value.</summary>
     public bool IsKnown =>
         Value
             is "metric.created"
                 or "customer.created"
+                or "customer.updated"
                 or "subscription.created"
                 or "subscription.updated"
                 or "subscription.cancelled"
@@ -183,6 +276,11 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
                 or "invoice.accounting_pdf_generated"
                 or "quote.accepted"
                 or "quote.converted"
+                or "quote.sent"
+                or "quote.declined"
+                or "quote.cancelled"
+                or "quote.expired"
+                or "quote.conversion_failed"
                 or "credit_note.created"
                 or "credit_note.finalized"
                 or "credit_note.voided"
@@ -206,6 +304,7 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
                 or "payment.reversed"
                 or "payment.reinstated"
                 or "payment.failed"
+                or "payment.succeeded"
                 or "wallet.funded"
                 or "wallet.debited"
                 or "wallet.balance_low"
@@ -217,7 +316,30 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
                 or "wallet.depleted"
                 or "wallet.recovered"
                 or "wallet.auto_top_up_cap_reached"
-                or "credit_grant.expired";
+                or "credit_grant.expired"
+                or "credit_grant.updated"
+                or "spend_limit.threshold_reached"
+                or "spend_limit.reached"
+                or "spend_limit.cleared"
+                or "checkout_session.payment_kept_as_credit"
+                or "retention.session_completed"
+                or "retention.contact_requested"
+                or "sql.scheduled_run.completed"
+                or "alert.triggered"
+                or "subscription.renewal_upcoming"
+                or "subscription.trial_ending_soon"
+                or "workflow_run.started"
+                or "workflow_run.succeeded"
+                or "workflow_run.failed"
+                or "customer_signal.raised"
+                or "customer_signal.escalated"
+                or "customer_signal.resolved"
+                or "subscription.trial_ended"
+                or "offer.applied"
+                or "offer.grant_ended"
+                or "subscription.price_change.scheduled"
+                or "subscription.price_change.applied"
+                or "subscription.price_change.withdrawn";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
@@ -227,6 +349,9 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
 
         /// <summary><c>customer.created</c></summary>
         public const string CustomerCreated = "customer.created";
+
+        /// <summary><c>customer.updated</c></summary>
+        public const string CustomerUpdated = "customer.updated";
 
         /// <summary><c>subscription.created</c></summary>
         public const string SubscriptionCreated = "subscription.created";
@@ -269,6 +394,21 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
 
         /// <summary><c>quote.converted</c></summary>
         public const string QuoteConverted = "quote.converted";
+
+        /// <summary><c>quote.sent</c></summary>
+        public const string QuoteSent = "quote.sent";
+
+        /// <summary><c>quote.declined</c></summary>
+        public const string QuoteDeclined = "quote.declined";
+
+        /// <summary><c>quote.cancelled</c></summary>
+        public const string QuoteCancelled = "quote.cancelled";
+
+        /// <summary><c>quote.expired</c></summary>
+        public const string QuoteExpired = "quote.expired";
+
+        /// <summary><c>quote.conversion_failed</c></summary>
+        public const string QuoteConversionFailed = "quote.conversion_failed";
 
         /// <summary><c>credit_note.created</c></summary>
         public const string CreditNoteCreated = "credit_note.created";
@@ -339,6 +479,9 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
         /// <summary><c>payment.failed</c></summary>
         public const string PaymentFailed = "payment.failed";
 
+        /// <summary><c>payment.succeeded</c></summary>
+        public const string PaymentSucceeded = "payment.succeeded";
+
         /// <summary><c>wallet.funded</c></summary>
         public const string WalletFunded = "wallet.funded";
 
@@ -374,6 +517,75 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
 
         /// <summary><c>credit_grant.expired</c></summary>
         public const string CreditGrantExpired = "credit_grant.expired";
+
+        /// <summary><c>credit_grant.updated</c></summary>
+        public const string CreditGrantUpdated = "credit_grant.updated";
+
+        /// <summary><c>spend_limit.threshold_reached</c></summary>
+        public const string SpendLimitThresholdReached = "spend_limit.threshold_reached";
+
+        /// <summary><c>spend_limit.reached</c></summary>
+        public const string SpendLimitReached = "spend_limit.reached";
+
+        /// <summary><c>spend_limit.cleared</c></summary>
+        public const string SpendLimitCleared = "spend_limit.cleared";
+
+        /// <summary><c>checkout_session.payment_kept_as_credit</c></summary>
+        public const string CheckoutSessionPaymentKeptAsCredit = "checkout_session.payment_kept_as_credit";
+
+        /// <summary><c>retention.session_completed</c></summary>
+        public const string RetentionSessionCompleted = "retention.session_completed";
+
+        /// <summary><c>retention.contact_requested</c></summary>
+        public const string RetentionContactRequested = "retention.contact_requested";
+
+        /// <summary><c>sql.scheduled_run.completed</c></summary>
+        public const string SqlScheduledRunCompleted = "sql.scheduled_run.completed";
+
+        /// <summary><c>alert.triggered</c></summary>
+        public const string AlertTriggered = "alert.triggered";
+
+        /// <summary><c>subscription.renewal_upcoming</c></summary>
+        public const string SubscriptionRenewalUpcoming = "subscription.renewal_upcoming";
+
+        /// <summary><c>subscription.trial_ending_soon</c></summary>
+        public const string SubscriptionTrialEndingSoon = "subscription.trial_ending_soon";
+
+        /// <summary><c>workflow_run.started</c></summary>
+        public const string WorkflowRunStarted = "workflow_run.started";
+
+        /// <summary><c>workflow_run.succeeded</c></summary>
+        public const string WorkflowRunSucceeded = "workflow_run.succeeded";
+
+        /// <summary><c>workflow_run.failed</c></summary>
+        public const string WorkflowRunFailed = "workflow_run.failed";
+
+        /// <summary><c>customer_signal.raised</c></summary>
+        public const string CustomerSignalRaised = "customer_signal.raised";
+
+        /// <summary><c>customer_signal.escalated</c></summary>
+        public const string CustomerSignalEscalated = "customer_signal.escalated";
+
+        /// <summary><c>customer_signal.resolved</c></summary>
+        public const string CustomerSignalResolved = "customer_signal.resolved";
+
+        /// <summary><c>subscription.trial_ended</c></summary>
+        public const string SubscriptionTrialEnded = "subscription.trial_ended";
+
+        /// <summary><c>offer.applied</c></summary>
+        public const string OfferApplied = "offer.applied";
+
+        /// <summary><c>offer.grant_ended</c></summary>
+        public const string OfferGrantEnded = "offer.grant_ended";
+
+        /// <summary><c>subscription.price_change.scheduled</c></summary>
+        public const string SubscriptionPriceChangeScheduled = "subscription.price_change.scheduled";
+
+        /// <summary><c>subscription.price_change.applied</c></summary>
+        public const string SubscriptionPriceChangeApplied = "subscription.price_change.applied";
+
+        /// <summary><c>subscription.price_change.withdrawn</c></summary>
+        public const string SubscriptionPriceChangeWithdrawn = "subscription.price_change.withdrawn";
     }
 
     static EventType IStringEnum<EventType>.FromValue(string value) => new(value);

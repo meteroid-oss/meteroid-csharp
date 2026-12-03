@@ -92,7 +92,17 @@ public sealed partial record CreateCheckoutSessionRequest
     [JsonPropertyName("net_terms")]
     public int? NetTerms { get; init; }
 
-    /// <summary>The <c>payment_methods_config</c> property.</summary>
+    /// <summary>
+    /// The plan option bought, by alias (e.g. <c>annual</c>, as the plan names it) or id; one the plan
+    /// sells in the customer's currency, else refused with 400. Defaults to the plan's default
+    /// option sold in that currency.
+    /// </summary>
+    [JsonPropertyName("option")]
+    public string? Option { get; init; }
+
+    /// <summary>
+    /// Payment methods configuration. If not specified, inherits from the invoicing entity.
+    /// </summary>
     [JsonPropertyName("payment_methods_config")]
     public PaymentMethodsConfig? PaymentMethodsConfig { get; init; }
 
@@ -103,6 +113,12 @@ public sealed partial record CreateCheckoutSessionRequest
     /// <summary>The <c>purchase_order</c> property.</summary>
     [JsonPropertyName("purchase_order")]
     public string? PurchaseOrder { get; init; }
+
+    /// <summary>
+    /// One of the customer's stored resources the subscription is for; omit for the customer.
+    /// </summary>
+    [JsonPropertyName("resource_id")]
+    public string? ResourceId { get; init; }
 
     /// <summary>
     /// Absolute http(s) URL the customer is sent to after a successful checkout.
@@ -141,9 +157,11 @@ public sealed partial record CreateCheckoutSessionRequest
         && global::Meteroid.Equality.Equal(InvoiceThreshold, other.InvoiceThreshold)
         && global::Meteroid.Equality.Equal(Metadata, other.Metadata)
         && global::Meteroid.Equality.Equal(NetTerms, other.NetTerms)
+        && global::Meteroid.Equality.Equal(Option, other.Option)
         && global::Meteroid.Equality.Equal(PaymentMethodsConfig, other.PaymentMethodsConfig)
         && global::Meteroid.Equality.Equal(PlanVersionId, other.PlanVersionId)
         && global::Meteroid.Equality.Equal(PurchaseOrder, other.PurchaseOrder)
+        && global::Meteroid.Equality.Equal(ResourceId, other.ResourceId)
         && global::Meteroid.Equality.Equal(SuccessUrl, other.SuccessUrl)
         && global::Meteroid.Equality.Equal(TrialDurationDays, other.TrialDurationDays)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
@@ -168,9 +186,11 @@ public sealed partial record CreateCheckoutSessionRequest
         hash.Add(global::Meteroid.Equality.Hash(InvoiceThreshold));
         hash.Add(global::Meteroid.Equality.Hash(Metadata));
         hash.Add(global::Meteroid.Equality.Hash(NetTerms));
+        hash.Add(global::Meteroid.Equality.Hash(Option));
         hash.Add(global::Meteroid.Equality.Hash(PaymentMethodsConfig));
         hash.Add(global::Meteroid.Equality.Hash(PlanVersionId));
         hash.Add(global::Meteroid.Equality.Hash(PurchaseOrder));
+        hash.Add(global::Meteroid.Equality.Hash(ResourceId));
         hash.Add(global::Meteroid.Equality.Hash(SuccessUrl));
         hash.Add(global::Meteroid.Equality.Hash(TrialDurationDays));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));

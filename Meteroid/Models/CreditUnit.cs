@@ -62,7 +62,8 @@ public sealed partial record CreditUnit
     /// The unit can be sold (top-ups) only once it is set.
     /// </summary>
     [JsonPropertyName("product_id")]
-    public string? ProductId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? ProductId { get; init; }
 
     /// <summary>
     /// Short display symbol, e.g. "cr".

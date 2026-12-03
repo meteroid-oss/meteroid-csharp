@@ -32,7 +32,11 @@ public sealed partial record LedgerEntry
     [JsonPropertyName("balance_after")]
     public required long BalanceAfter { get; init; }
 
-    /// <summary>The <c>cost</c> property.</summary>
+    /// <summary>
+    /// The share of its grant's cost this entry moved, signed like <c>amount</c>: for credit applied
+    /// to an invoice it is recognized revenue, for expired credit breakage, for a reversal a
+    /// refund. Absent when the grant has no cost.
+    /// </summary>
     [JsonPropertyName("cost")]
     public CreditCost? Cost { get; init; }
 
@@ -46,7 +50,8 @@ public sealed partial record LedgerEntry
     /// The credit note that gave the credit back or took it back.
     /// </summary>
     [JsonPropertyName("credit_note_id")]
-    public string? CreditNoteId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? CreditNoteId { get; init; }
 
     /// <summary>
     /// The credit unit (its code) the amounts are in; absent for a currency.
@@ -60,7 +65,9 @@ public sealed partial record LedgerEntry
     [JsonPropertyName("credit_unit_precision")]
     public int? CreditUnitPrecision { get; init; }
 
-    /// <summary>The <c>currency</c> property.</summary>
+    /// <summary>
+    /// Absent in a credit unit ledger.
+    /// </summary>
     [JsonPropertyName("currency")]
     public Currency? Currency { get; init; }
 
@@ -80,7 +87,8 @@ public sealed partial record LedgerEntry
     /// The invoice the credit was applied to, bought on, or given back by.
     /// </summary>
     [JsonPropertyName("invoice_id")]
-    public string? InvoiceId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? InvoiceId { get; init; }
 
     /// <summary>
     /// Why the credit moved, as shown on the ledger.
@@ -113,7 +121,8 @@ public sealed partial record LedgerEntry
     /// customer's subscriptions.
     /// </summary>
     [JsonPropertyName("subscription_id")]
-    public string? SubscriptionId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? SubscriptionId { get; init; }
 
     /// <summary>
     /// What moved the credit.

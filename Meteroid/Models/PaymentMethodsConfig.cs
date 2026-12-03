@@ -32,6 +32,10 @@ public abstract partial record PaymentMethodsConfig
         public override string Type => "online";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Online"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator PaymentMethodsConfig(OnlinePaymentMethodConfig value) => new Online(value);
+
     /// <summary>The <c>bank_transfer</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record BankTransfer(BankTransferPaymentMethodConfig Value) : PaymentMethodsConfig
@@ -40,6 +44,11 @@ public abstract partial record PaymentMethodsConfig
         public override string Type => "bank_transfer";
     }
 
+    /// <summary>Wraps <paramref name="value"/> in <see cref="BankTransfer"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator PaymentMethodsConfig(BankTransferPaymentMethodConfig value) =>
+        new BankTransfer(value);
+
     /// <summary>The <c>external</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record External(ExternalPaymentMethodConfig Value) : PaymentMethodsConfig
@@ -47,6 +56,10 @@ public abstract partial record PaymentMethodsConfig
         /// <inheritdoc/>
         public override string Type => "external";
     }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="External"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator PaymentMethodsConfig(ExternalPaymentMethodConfig value) => new External(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
     /// <param name="Tag">The <c>type</c> of the variant.</param>

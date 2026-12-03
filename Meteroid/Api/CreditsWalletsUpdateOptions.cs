@@ -11,6 +11,8 @@ namespace Meteroid;
 /// <summary>Query and header parameters of <see cref="CreditsWalletsApi.UpdateAsync"/>; the <c>required</c> ones must be set.</summary>
 public sealed record CreditsWalletsUpdateOptions
 {
-    /// <summary>The <c>Idempotency-Key</c> header.</summary>
+    /// <summary>
+    /// Required; reuse it only to retry the same request
+    /// </summary>
     public required string IdempotencyKey { get; init; }
 }

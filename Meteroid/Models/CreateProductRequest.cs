@@ -20,9 +20,12 @@ public sealed partial record CreateProductRequest
     [JsonPropertyName("description")]
     public string? Description { get; init; }
 
-    /// <summary>The <c>fee_structure</c> property.</summary>
+    /// <summary>
+    /// Kept and shown back while the product's charges don't bill it one way; billing reads the
+    /// charges' own structure.
+    /// </summary>
     [JsonPropertyName("fee_structure")]
-    public required ProductFeeStructure FeeStructure { get; init; }
+    public ProductFeeStructure? FeeStructure { get; init; }
 
     /// <summary>The <c>name</c> property.</summary>
     [JsonPropertyName("name")]

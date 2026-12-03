@@ -24,6 +24,10 @@ public sealed partial record MetricSummary
     [JsonPropertyName("archived_at")]
     public DateTimeOffset? ArchivedAt { get; init; }
 
+    /// <summary>The <c>attributed_to</c> property.</summary>
+    [JsonPropertyName("attributed_to")]
+    public required AttributedTo AttributedTo { get; init; }
+
     /// <summary>The <c>code</c> property.</summary>
     [JsonPropertyName("code")]
     public required string Code { get; init; }
@@ -68,6 +72,7 @@ public sealed partial record MetricSummary
         && global::Meteroid.Equality.Equal(AggregationKey, other.AggregationKey)
         && global::Meteroid.Equality.Equal(AggregationType, other.AggregationType)
         && global::Meteroid.Equality.Equal(ArchivedAt, other.ArchivedAt)
+        && global::Meteroid.Equality.Equal(AttributedTo, other.AttributedTo)
         && global::Meteroid.Equality.Equal(Code, other.Code)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
         && global::Meteroid.Equality.Equal(Description, other.Description)
@@ -84,6 +89,7 @@ public sealed partial record MetricSummary
         hash.Add(global::Meteroid.Equality.Hash(AggregationKey));
         hash.Add(global::Meteroid.Equality.Hash(AggregationType));
         hash.Add(global::Meteroid.Equality.Hash(ArchivedAt));
+        hash.Add(global::Meteroid.Equality.Hash(AttributedTo));
         hash.Add(global::Meteroid.Equality.Hash(Code));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
         hash.Add(global::Meteroid.Equality.Hash(Description));

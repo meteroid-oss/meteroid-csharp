@@ -51,7 +51,9 @@ public sealed partial record SubscriptionUpdateRequest
     [JsonConverter(typeof(MaybeUnsetConverter<int?>))]
     public MaybeUnset<int?> NetTerms { get; init; }
 
-    /// <summary>The <c>payment_methods_config</c> property.</summary>
+    /// <summary>
+    /// Payment methods configuration (Online, BankTransfer, or External)
+    /// </summary>
     [JsonPropertyName("payment_methods_config")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [JsonConverter(typeof(MaybeUnsetConverter<PaymentMethodsConfig?>))]
@@ -65,7 +67,19 @@ public sealed partial record SubscriptionUpdateRequest
     [JsonConverter(typeof(MaybeUnsetConverter<string?>))]
     public MaybeUnset<string?> PurchaseOrder { get; init; }
 
-    /// <summary>The <c>usage_filter</c> property.</summary>
+    /// <summary>
+    /// Omit to leave the resource unchanged; <c>null</c> subscribes for the whole customer. Only
+    /// before the subscription is active.
+    /// </summary>
+    [JsonPropertyName("resource_id")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonConverter(typeof(MaybeUnsetConverter<string?>))]
+    public MaybeUnset<string?> ResourceId { get; init; }
+
+    /// <summary>
+    /// Deprecated, use <c>resource_id</c>: the resource as a filter, as on create; <c>null</c> for the
+    /// whole customer. Only changed before the subscription is active.
+    /// </summary>
     [JsonPropertyName("usage_filter")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [JsonConverter(typeof(MaybeUnsetConverter<UsageFilter?>))]
@@ -87,6 +101,7 @@ public sealed partial record SubscriptionUpdateRequest
         && global::Meteroid.Equality.Equal(NetTerms, other.NetTerms)
         && global::Meteroid.Equality.Equal(PaymentMethodsConfig, other.PaymentMethodsConfig)
         && global::Meteroid.Equality.Equal(PurchaseOrder, other.PurchaseOrder)
+        && global::Meteroid.Equality.Equal(ResourceId, other.ResourceId)
         && global::Meteroid.Equality.Equal(UsageFilter, other.UsageFilter)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
@@ -101,6 +116,7 @@ public sealed partial record SubscriptionUpdateRequest
         hash.Add(global::Meteroid.Equality.Hash(NetTerms));
         hash.Add(global::Meteroid.Equality.Hash(PaymentMethodsConfig));
         hash.Add(global::Meteroid.Equality.Hash(PurchaseOrder));
+        hash.Add(global::Meteroid.Equality.Hash(ResourceId));
         hash.Add(global::Meteroid.Equality.Hash(UsageFilter));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();

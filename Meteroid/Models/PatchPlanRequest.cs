@@ -30,6 +30,14 @@ public sealed partial record PatchPlanRequest
     [JsonConverter(typeof(MaybeUnsetConverter<int?>))]
     public MaybeUnset<int?> SelfServiceRank { get; init; }
 
+    /// <summary>
+    /// "Sold for": the resource type its subscriptions are for, <c>null</c> for the customer.
+    /// </summary>
+    [JsonPropertyName("sold_for_resource_type_id")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonConverter(typeof(MaybeUnsetConverter<string?>))]
+    public MaybeUnset<string?> SoldForResourceTypeId { get; init; }
+
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
     public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }
@@ -42,6 +50,7 @@ public sealed partial record PatchPlanRequest
         && global::Meteroid.Equality.Equal(Description, other.Description)
         && global::Meteroid.Equality.Equal(Name, other.Name)
         && global::Meteroid.Equality.Equal(SelfServiceRank, other.SelfServiceRank)
+        && global::Meteroid.Equality.Equal(SoldForResourceTypeId, other.SoldForResourceTypeId)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -51,6 +60,7 @@ public sealed partial record PatchPlanRequest
         hash.Add(global::Meteroid.Equality.Hash(Description));
         hash.Add(global::Meteroid.Equality.Hash(Name));
         hash.Add(global::Meteroid.Equality.Hash(SelfServiceRank));
+        hash.Add(global::Meteroid.Equality.Hash(SoldForResourceTypeId));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

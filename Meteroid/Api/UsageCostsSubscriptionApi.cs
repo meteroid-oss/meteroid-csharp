@@ -23,9 +23,12 @@ public interface IUsageCostsSubscriptionApi
     /// </summary>
     /// <remarks>
     /// <para>
+    /// Beta: this operation may change in a minor release.
+    /// </para>
+    /// <para>
     /// The subscription's usage of one billable metric and what it costs, as for a customer but
-    /// counting only the events the subscription bills (see its usage filter) and only its own billing
-    /// periods. The range is at most 93 days.
+    /// counting only the events the subscription bills (for a subscription for a resource, those
+    /// attributed to it) and only its own billing periods. The range is at most 93 days.
     /// </para>
     /// <para>
     /// Beta: the request and response shapes of this endpoint may change before general availability.
@@ -40,7 +43,9 @@ public interface IUsageCostsSubscriptionApi
     /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<UsageCostListResponse> ListCostsAsync(
         string subscriptionId,
         UsageCostsSubscriptionListCostsOptions options,
@@ -52,6 +57,9 @@ public interface IUsageCostsSubscriptionApi
     /// List a subscription's usage events with their cost
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Beta: this operation may change in a minor release.
+    /// </para>
     /// <para>
     /// The events of one billable metric that the subscription bills, oldest first: with a usage
     /// filter, only the customer's events matching it; without, those no other subscription's filter
@@ -65,13 +73,17 @@ public interface IUsageCostsSubscriptionApi
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>Awaited, the first <see cref="UsageCostsSubscriptionListEventsPage"/>; enumerated with <c>await foreach</c>,
+    /// every item of every page, each page fetched as the enumeration reaches it.</returns>
     /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<UsageEventListResponse> ListEventsAsync(
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    AsyncPager<UsageCostsSubscriptionListEventsPage, UsageEvent> ListEventsAsync(
         string subscriptionId,
         UsageCostsSubscriptionListEventsOptions options,
         RequestOptions? requestOptions = null,
@@ -94,7 +106,7 @@ public interface IUsageCostsSubscriptionApiWithRawResponse
         CancellationToken cancellationToken = default
     );
 
-    /// <summary><see cref="IUsageCostsSubscriptionApi.ListEventsAsync"/>, with the status and headers of the response.</summary>
+    /// <summary>The single request of a page of <see cref="IUsageCostsSubscriptionApi.ListEventsAsync"/>, with the status and headers of the response.</summary>
     /// <param name="subscriptionId">The <c>subscription_id</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
@@ -135,17 +147,25 @@ public sealed partial class UsageCostsSubscriptionApi : IUsageCostsSubscriptionA
     }
 
     /// <inheritdoc/>
-    public async Task<UsageEventListResponse> ListEventsAsync(
+    public AsyncPager<UsageCostsSubscriptionListEventsPage, UsageEvent> ListEventsAsync(
         string subscriptionId,
         UsageCostsSubscriptionListEventsOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var response = await WithRawResponse
-            .ListEventsAsync(subscriptionId, options, requestOptions, cancellationToken)
-            .ConfigureAwait(false);
-        return response.Value;
+        ArgumentException.ThrowIfNullOrEmpty(subscriptionId);
+        ArgumentNullException.ThrowIfNull(options);
+        return Paging.Cursor<UsageCostsSubscriptionListEventsPage, UsageEventListResponse, UsageEvent>(
+            options.Cursor,
+            (cursor, ct) =>
+                WithRawResponse.ListEventsAsync(subscriptionId, options with { Cursor = cursor }, requestOptions, ct),
+            (body, items, next) => new(body, items, next),
+            body => body.Data,
+            null,
+            (body, _) => body.NextCursor,
+            cancellationToken
+        );
     }
 }
 
@@ -183,6 +203,8 @@ public sealed class UsageCostsSubscriptionApiWithRawResponse : IUsageCostsSubscr
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("metric", options.Metric);
         request.AddQuery("group_by", options.GroupBy);
@@ -221,6 +243,8 @@ public sealed class UsageCostsSubscriptionApiWithRawResponse : IUsageCostsSubscr
             new("404", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.AddQuery("metric", options.Metric);
         request.AddQuery("from", options.From);
@@ -234,4 +258,27 @@ public sealed class UsageCostsSubscriptionApiWithRawResponse : IUsageCostsSubscr
             cancellationToken
         );
     }
+}
+
+/// <summary>A page of <see cref="UsageCostsSubscriptionApi.ListEventsAsync"/>: its <see cref="UsageEventListResponse"/> body,
+/// whose properties it repeats, and the paging members.</summary>
+public sealed class UsageCostsSubscriptionListEventsPage
+    : Page<UsageCostsSubscriptionListEventsPage, UsageEventListResponse, UsageEvent>
+{
+    /// <summary>A page of <paramref name="items"/> from <paramref name="body"/>, for fakes of the operation in tests.</summary>
+    /// <param name="body">The decoded response body.</param>
+    /// <param name="items">The items of the page.</param>
+    /// <param name="next">Fetches the next page; <c>null</c> on the last page.</param>
+    public UsageCostsSubscriptionListEventsPage(
+        UsageEventListResponse body,
+        IReadOnlyList<UsageEvent> items,
+        Func<CancellationToken, Task<UsageCostsSubscriptionListEventsPage>>? next = null
+    )
+        : base(body, items, next) { }
+
+    /// <inheritdoc cref="UsageEventListResponse.Data"/>
+    public IReadOnlyList<UsageEvent> Data => Body.Data;
+
+    /// <inheritdoc cref="UsageEventListResponse.NextCursor"/>
+    public string? NextCursor => Body.NextCursor;
 }

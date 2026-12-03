@@ -20,6 +20,10 @@ public sealed partial record CreateMetricRequest
     [JsonPropertyName("aggregation_type")]
     public required BillingMetricAggregateEnum AggregationType { get; init; }
 
+    /// <summary>The <c>attributed_to</c> property.</summary>
+    [JsonPropertyName("attributed_to")]
+    public AttributedTo? AttributedTo { get; init; }
+
     /// <summary>The <c>code</c> property.</summary>
     [JsonPropertyName("code")]
     public required string Code { get; init; }
@@ -94,6 +98,7 @@ public sealed partial record CreateMetricRequest
         other is not null
         && global::Meteroid.Equality.Equal(AggregationKey, other.AggregationKey)
         && global::Meteroid.Equality.Equal(AggregationType, other.AggregationType)
+        && global::Meteroid.Equality.Equal(AttributedTo, other.AttributedTo)
         && global::Meteroid.Equality.Equal(Code, other.Code)
         && global::Meteroid.Equality.Equal(Description, other.Description)
         && global::Meteroid.Equality.Equal(Filters, other.Filters)
@@ -114,6 +119,7 @@ public sealed partial record CreateMetricRequest
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(AggregationKey));
         hash.Add(global::Meteroid.Equality.Hash(AggregationType));
+        hash.Add(global::Meteroid.Equality.Hash(AttributedTo));
         hash.Add(global::Meteroid.Equality.Hash(Code));
         hash.Add(global::Meteroid.Equality.Hash(Description));
         hash.Add(global::Meteroid.Equality.Hash(Filters));

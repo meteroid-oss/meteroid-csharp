@@ -13,7 +13,7 @@ public class EntitlementsTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"feature_id\":\"feature_id_0\",\"id\":\"entitlement_id_79\",\"updated_at\":\"2024-03-15T10:30:45.123+02:00\",\"value\":{\"type\":\"BOOLEAN\",\"enabled\":true}}"
+            "{\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"effect\":\"SET\",\"feature_id\":\"feature_id_47\",\"id\":\"entitlement_id_90\",\"level\":\"TYPE\",\"updated_at\":\"2023-12-31T23:59:59.999-05:30\",\"value\":{\"type\":\"BOOLEAN\",\"enabled\":true}}"
         );
         await mock.Client.Entitlements.RetrieveAsync("entitlement_id");
         Assert.Equal(new[] { "GET /api/v1/entitlements/entitlement_id" }, mock.Requests);
@@ -33,7 +33,7 @@ public class EntitlementsTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"feature_id\":\"feature_id_0\",\"id\":\"entitlement_id_79\",\"updated_at\":\"2024-03-15T10:30:45.123+02:00\",\"value\":{\"type\":\"BOOLEAN\",\"enabled\":true}}"
+            "{\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"effect\":\"SET\",\"feature_id\":\"feature_id_47\",\"id\":\"entitlement_id_90\",\"level\":\"TYPE\",\"updated_at\":\"2023-12-31T23:59:59.999-05:30\",\"value\":{\"type\":\"BOOLEAN\",\"enabled\":true}}"
         );
         await mock.Client.Entitlements.UpdateAsync(
             "entitlement_id",

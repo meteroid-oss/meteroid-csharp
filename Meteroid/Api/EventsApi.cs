@@ -38,7 +38,9 @@ public interface IEventsApi
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<IngestEventsResponse> IngestAsync(
         IngestEventsRequest ingestEventsRequest,
         RequestOptions? requestOptions = null,
@@ -49,6 +51,9 @@ public interface IEventsApi
     /// Amend an event
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
     /// <para>
     /// Replaces the timestamp and the properties of an ingested event. The code and the customer
     /// cannot change: void the event and send a new one instead. The change is applied asynchronously,
@@ -77,6 +82,7 @@ public interface IEventsApi
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<EventChangeResponse> AmendAsync(
         string eventId,
         AmendEventRequest amendEventRequest,
@@ -88,6 +94,9 @@ public interface IEventsApi
     /// Void an event
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
     /// <para>
     /// Cancels an ingested event: it no longer counts in usage. The change is applied asynchronously,
     /// in order with the event's other copies.
@@ -114,6 +123,7 @@ public interface IEventsApi
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
     Task<EventChangeResponse> VoidAsync(
         string eventId,
         VoidEventRequest voidEventRequest,
@@ -240,6 +250,8 @@ public sealed class EventsApiWithRawResponse : IEventsApiWithRawResponse
             new("401", MeteroidJsonContext.Default.RestErrorResponse),
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
+            new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(ingestEventsRequest, MeteroidJsonContext.Default.IngestEventsRequest);
         return _transport.SendJsonAsync(
@@ -276,6 +288,7 @@ public sealed class EventsApiWithRawResponse : IEventsApiWithRawResponse
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
             new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(amendEventRequest, MeteroidJsonContext.Default.AmendEventRequest);
         return _transport.SendJsonAsync(
@@ -312,6 +325,7 @@ public sealed class EventsApiWithRawResponse : IEventsApiWithRawResponse
             new("429", MeteroidJsonContext.Default.RestErrorResponse),
             new("500", MeteroidJsonContext.Default.RestErrorResponse),
             new("503", MeteroidJsonContext.Default.RestErrorResponse),
+            new("default", MeteroidJsonContext.Default.RestErrorResponse),
         };
         request.SetJsonBody(voidEventRequest, MeteroidJsonContext.Default.VoidEventRequest);
         return _transport.SendJsonAsync(
