@@ -111,7 +111,7 @@ public interface IRolloutsApi
     /// <para>
     /// A draft is dropped. A scheduled rollout withdraws every change not live yet, its subscriptions
     /// staying on their current prices; a customer already told is told it will not happen. Changes
-    /// already live stay.
+    /// already live stay. A source plan the rollout archived is unarchived.
     /// </para>
     /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>

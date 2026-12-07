@@ -33,7 +33,8 @@ public sealed partial record CreateEntitlementOverride
     public required string Feature { get; init; }
 
     /// <summary>
-    /// Left out, the feature's level: per resource of its <c>applies_per</c>, else the customer.
+    /// Left out, the feature's level: per resource of its <c>applies_per</c>, else the customer. An
+    /// on/off feature takes none: the override applies to each resource.
     /// </summary>
     [JsonPropertyName("level")]
     public LevelKind? Level { get; init; }

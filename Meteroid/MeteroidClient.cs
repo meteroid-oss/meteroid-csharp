@@ -18,6 +18,9 @@ public interface IMeteroidClient : IDisposable
     /// <summary>The <c>adoption</c> operations.</summary>
     IAdoptionApi Adoption { get; }
 
+    /// <summary>The <c>ai</c> operations.</summary>
+    IAiApi Ai { get; }
+
     /// <summary>The <c>cancellation_flow</c> operations.</summary>
     ICancellationFlowApi CancellationFlow { get; }
 
@@ -149,6 +152,7 @@ public sealed partial class MeteroidClient : IMeteroidClient
         _transport = CreateTransport(token, options ?? new(), http: null);
         AddOns = new(_transport);
         Adoption = new(_transport);
+        Ai = new(_transport);
         CancellationFlow = new(_transport);
         CheckoutSessions = new(_transport);
         ConnectedAccounts = new(_transport);
@@ -198,6 +202,7 @@ public sealed partial class MeteroidClient : IMeteroidClient
         _transport = CreateTransport(token, options ?? new(), httpClient);
         AddOns = new(_transport);
         Adoption = new(_transport);
+        Ai = new(_transport);
         CancellationFlow = new(_transport);
         CheckoutSessions = new(_transport);
         ConnectedAccounts = new(_transport);
@@ -254,6 +259,11 @@ public sealed partial class MeteroidClient : IMeteroidClient
     public AdoptionApi Adoption { get; }
 
     IAdoptionApi IMeteroidClient.Adoption => Adoption;
+
+    /// <summary>The <c>ai</c> operations.</summary>
+    public AiApi Ai { get; }
+
+    IAiApi IMeteroidClient.Ai => Ai;
 
     /// <summary>The <c>cancellation_flow</c> operations.</summary>
     public CancellationFlowApi CancellationFlow { get; }

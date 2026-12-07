@@ -9,7 +9,7 @@ paginated operation). A paginated operation returns an `AsyncPager`: awaited, it
 the properties of the response body; enumerated, every item of every page. Models are in
 [`Meteroid.Models`](Meteroid/Models).
 
-[Add ons](#add-ons) · [Adoption](#adoption) · [Cancellation flow](#cancellation-flow) · [Cancellation flow retention offers](#cancellation-flow-retention-offers) · [Cancellation flow retention reasons](#cancellation-flow-retention-reasons) · [Checkout sessions](#checkout-sessions) · [Connected accounts](#connected-accounts) · [Coupons](#coupons) · [Credit notes](#credit-notes) · [Credit units](#credit-units) · [Credits](#credits) · [Credits grants](#credits-grants) · [Credits wallets](#credits-wallets) · [Custom property definitions](#custom-property-definitions) · [Customers](#customers) · [Customers payment methods](#customers-payment-methods) · [Entitlements](#entitlements) · [Entitlements overrides](#entitlements-overrides) · [Events](#events) · [Feature requests](#feature-requests) · [Features](#features) · [Invoices](#invoices) · [Invoices payments](#invoices-payments) · [Invoicing entities](#invoicing-entities) · [Licenses](#licenses) · [Managed quantities](#managed-quantities) · [Me](#me) · [Metrics](#metrics) · [Oauth apps](#oauth-apps) · [Offers](#offers) · [Plans](#plans) · [Plans draft](#plans-draft) · [Pricing pages](#pricing-pages) · [Product families](#product-families) · [Products](#products) · [Quotes](#quotes) · [Rate cards](#rate-cards) · [Resource types](#resource-types) · [Resources](#resources) · [Rollouts](#rollouts) · [Spend limits](#spend-limits) · [Subscriptions](#subscriptions) · [Subscriptions amendments](#subscriptions-amendments) · [Subscriptions coupons](#subscriptions-coupons) · [Subscriptions levels](#subscriptions-levels) · [Subscriptions phases](#subscriptions-phases) · [Subscriptions plan change](#subscriptions-plan-change) · [Subscriptions quantities](#subscriptions-quantities) · [Subscriptions schedule](#subscriptions-schedule) · [Subscriptions trial](#subscriptions-trial) · [Usage](#usage) · [Usage costs api](#usage-costs-api) · [Usage events](#usage-events) · [Webhooks](#webhooks) · [Webhooks deliveries](#webhooks-deliveries) · [Webhooks endpoints](#webhooks-endpoints) · [Webhooks events](#webhooks-events)
+[Add ons](#add-ons) · [Adoption](#adoption) · [Ai](#ai) · [Cancellation flow](#cancellation-flow) · [Cancellation flow retention offers](#cancellation-flow-retention-offers) · [Cancellation flow retention reasons](#cancellation-flow-retention-reasons) · [Checkout sessions](#checkout-sessions) · [Connected accounts](#connected-accounts) · [Coupons](#coupons) · [Credit notes](#credit-notes) · [Credit units](#credit-units) · [Credits](#credits) · [Credits grants](#credits-grants) · [Credits wallets](#credits-wallets) · [Custom property definitions](#custom-property-definitions) · [Customers](#customers) · [Customers payment methods](#customers-payment-methods) · [Entitlements](#entitlements) · [Entitlements overrides](#entitlements-overrides) · [Events](#events) · [Feature requests](#feature-requests) · [Features](#features) · [Invoices](#invoices) · [Invoices payments](#invoices-payments) · [Invoicing entities](#invoicing-entities) · [Licenses](#licenses) · [Managed quantities](#managed-quantities) · [Me](#me) · [Metrics](#metrics) · [Oauth apps](#oauth-apps) · [Offers](#offers) · [Plans](#plans) · [Plans draft](#plans-draft) · [Plans entitlements](#plans-entitlements) · [Pricing pages](#pricing-pages) · [Product families](#product-families) · [Products](#products) · [Quotes](#quotes) · [Rate cards](#rate-cards) · [Resource types](#resource-types) · [Resources](#resources) · [Rollouts](#rollouts) · [Spend limits](#spend-limits) · [Subscriptions](#subscriptions) · [Subscriptions amendments](#subscriptions-amendments) · [Subscriptions coupons](#subscriptions-coupons) · [Subscriptions levels](#subscriptions-levels) · [Subscriptions phases](#subscriptions-phases) · [Subscriptions plan change](#subscriptions-plan-change) · [Subscriptions quantities](#subscriptions-quantities) · [Subscriptions schedule](#subscriptions-schedule) · [Subscriptions trial](#subscriptions-trial) · [Usage](#usage) · [Usage costs api](#usage-costs-api) · [Usage events](#usage-events) · [Webhooks](#webhooks) · [Webhooks deliveries](#webhooks-deliveries) · [Webhooks endpoints](#webhooks-endpoints) · [Webhooks events](#webhooks-events)
 
 ## Add ons
 
@@ -34,6 +34,15 @@ the properties of the response body; enumerated, every item of every page. Model
 | `Task<CustomerAdoption> client.Adoption.RetrieveAsync(string idOrExternalId)` | `GET /api/v2/customers/{id_or_external_id}/adoption` | [`CustomerAdoption`](Meteroid/Models/CustomerAdoption.cs) |
 | `Task<ReportedMilestone> client.Adoption.ReportMilestoneAsync(string idOrExternalId, ReportMilestone reportMilestone, AdoptionReportMilestoneOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/milestones` | [`ReportedMilestone`](Meteroid/Models/ReportedMilestone.cs) |
 | `Task client.Adoption.DeleteMilestoneAsync(string idOrExternalId, string code)` | `DELETE /api/v2/customers/{id_or_external_id}/milestones/{code}` | nothing |
+
+## Ai
+
+[`client.Ai`](Meteroid/Api/AiApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<LitellmIngestResult> client.Ai.IngestLitellmLogsAsync(List<Dictionary<string, JsonNode>> body, AiIngestLitellmLogsOptions? options)` | `POST /api/v2/events/litellm` | [`LitellmIngestResult`](Meteroid/Models/LitellmIngestResult.cs) |
+| `Task<string> client.Ai.ExportTracesAsync(string body, AiExportTracesOptions? options)` | `POST /api/v2/events/otlp/v1/traces` | `string` |
 
 ## Cancellation flow
 
@@ -408,6 +417,18 @@ the properties of the response body; enumerated, every item of every page. Model
 | `Task<Plan> client.Plans.Draft.PublishAsync(string idOrCode, PlansDraftPublishOptions? options)` | `POST /api/v2/plans/{id_or_code}/draft/publish` | [`Plan`](Meteroid/Models/Plan.cs) |
 | `Task<Plan> client.Plans.Draft.UpdateTermAsync(string idOrCode, QuoteTerm quoteTerm)` | `PUT /api/v2/plans/{id_or_code}/draft/term` | [`Plan`](Meteroid/Models/Plan.cs) |
 | `Task<Plan> client.Plans.Draft.DeleteTermAsync(string idOrCode)` | `DELETE /api/v2/plans/{id_or_code}/draft/term` | [`Plan`](Meteroid/Models/Plan.cs) |
+
+### Plans entitlements
+
+[`client.Plans.Entitlements`](Meteroid/Api/PlansEntitlementsApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `AsyncPager<PlansEntitlementsListPage, Entitlement> client.Plans.Entitlements.ListAsync(string idOrCode, PlansEntitlementsListOptions? options)` | `GET /api/v2/plans/{id_or_code}/entitlements` | pages of [`PlanEntitlementList`](Meteroid/Models/PlanEntitlementList.cs), every [`Entitlement`](Meteroid/Models/Entitlement.cs) |
+| `Task<Entitlement> client.Plans.Entitlements.CreateAsync(string idOrCode, CreatePlanEntitlement createPlanEntitlement, PlansEntitlementsCreateOptions? options)` | `POST /api/v2/plans/{id_or_code}/entitlements` | [`Entitlement`](Meteroid/Models/Entitlement.cs) |
+| `Task<Entitlement> client.Plans.Entitlements.RetrieveAsync(string idOrCode, string id)` | `GET /api/v2/plans/{id_or_code}/entitlements/{id}` | [`Entitlement`](Meteroid/Models/Entitlement.cs) |
+| `Task client.Plans.Entitlements.DeleteAsync(string idOrCode, string id)` | `DELETE /api/v2/plans/{id_or_code}/entitlements/{id}` | nothing |
+| `Task<Entitlement> client.Plans.Entitlements.UpdateAsync(string idOrCode, string id, UpdatePlanEntitlement updatePlanEntitlement)` | `PATCH /api/v2/plans/{id_or_code}/entitlements/{id}` | [`Entitlement`](Meteroid/Models/Entitlement.cs) |
 
 ## Pricing pages
 
