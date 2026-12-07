@@ -26,65 +26,79 @@ public interface IOauthAppsApi
     /// Plan feature.
     /// </para>
     /// <para>
-    /// List all OAuth applications registered for this platform.
+    /// The platform's apps, newest first unless <c>order=asc</c>.
     /// </para>
     /// </remarks>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<OAuthAppsResponse> ListAsync(
+    /// <returns>Awaited, the first <see cref="OauthAppsListPage"/>; enumerated with <c>await foreach</c>,
+    /// every item of every page, each page fetched as the enumeration reaches it.</returns>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    AsyncPager<OauthAppsListPage, OAuthApp> ListAsync(
+        OauthAppsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Create OAuth app
+    /// Create an OAuth app
     /// </summary>
     /// <remarks>
     /// <para>
     /// Plan feature.
     /// </para>
     /// <para>
-    /// Register a new OAuth application. Returns the app with its client secret
-    /// (only shown once).
+    /// Answers the app with its client secret, shown this once. A retry under the same
+    /// <c>Idempotency-Key</c> creates no other app and does not answer the secret again: rotate it.
     /// </para>
     /// </remarks>
-    /// <param name="createOAuthAppRequest">The request body.</param>
+    /// <param name="createOAuthApp">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<OAuthAppWithSecret> CreateAsync(
-        CreateOAuthAppRequest createOAuthAppRequest,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<CreatedOAuthApp> CreateAsync(
+        CreateOAuthApp createOAuthApp,
+        OauthAppsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Get OAuth app
+    /// Get an OAuth app
     /// </summary>
     /// <remarks>
     /// <para>
     /// Plan feature.
     /// </para>
     /// <para>
-    /// Retrieve an OAuth application by ID.
+    /// One of the platform's apps, by id, without its client secret (only its hint).
     /// </para>
     /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<OAuthApp> RetrieveAsync(
         string id,
         RequestOptions? requestOptions = null,
@@ -92,48 +106,56 @@ public interface IOauthAppsApi
     );
 
     /// <summary>
-    /// Delete OAuth app
+    /// Delete an OAuth app
     /// </summary>
     /// <remarks>
     /// <para>
     /// Plan feature.
     /// </para>
     /// <para>
-    /// Delete an OAuth application and revoke all associated tokens.
+    /// The tokens issued to it stop working.
     /// </para>
     /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task DeleteAsync(string id, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Rotate client secret
+    /// Rotate an OAuth app's client secret
     /// </summary>
     /// <remarks>
     /// <para>
     /// Plan feature.
     /// </para>
     /// <para>
-    /// Generate a new client secret for an OAuth app. The old secret is
-    /// immediately invalidated.
+    /// The previous secret stops working at once. Answered this once: a retry under the same
+    /// <c>Idempotency-Key</c> rotates nothing and does not answer the secret again.
     /// </para>
     /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<RotatedSecret> RotateAsync(
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<OAuthAppSecret> RotateSecretAsync(
         string id,
+        OauthAppsRotateSecretOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -142,20 +164,24 @@ public interface IOauthAppsApi
 /// <summary>The <c>oauth_apps</c> operations, returning the status and headers of the response with its body.</summary>
 public interface IOauthAppsApiWithRawResponse
 {
-    /// <summary><see cref="IOauthAppsApi.ListAsync"/>, with the status and headers of the response.</summary>
+    /// <summary>The single request of a page of <see cref="IOauthAppsApi.ListAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<OAuthAppsResponse>> ListAsync(
+    Task<ApiResponse<OAuthAppList>> ListAsync(
+        OauthAppsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IOauthAppsApi.CreateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="createOAuthAppRequest">The request body.</param>
+    /// <param name="createOAuthApp">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<OAuthAppWithSecret>> CreateAsync(
-        CreateOAuthAppRequest createOAuthAppRequest,
+    Task<ApiResponse<CreatedOAuthApp>> CreateAsync(
+        CreateOAuthApp createOAuthApp,
+        OauthAppsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -180,12 +206,14 @@ public interface IOauthAppsApiWithRawResponse
         CancellationToken cancellationToken = default
     );
 
-    /// <summary><see cref="IOauthAppsApi.RotateAsync"/>, with the status and headers of the response.</summary>
+    /// <summary><see cref="IOauthAppsApi.RotateSecretAsync"/>, with the status and headers of the response.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<RotatedSecret>> RotateAsync(
+    Task<ApiResponse<OAuthAppSecret>> RotateSecretAsync(
         string id,
+        OauthAppsRotateSecretOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -205,24 +233,33 @@ public sealed partial class OauthAppsApi : IOauthAppsApi
     IOauthAppsApiWithRawResponse IOauthAppsApi.WithRawResponse => WithRawResponse;
 
     /// <inheritdoc/>
-    public async Task<OAuthAppsResponse> ListAsync(
+    public AsyncPager<OauthAppsListPage, OAuthApp> ListAsync(
+        OauthAppsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var response = await WithRawResponse.ListAsync(requestOptions, cancellationToken).ConfigureAwait(false);
-        return response.Value;
+        return Paging.Cursor<OauthAppsListPage, OAuthAppList, OAuthApp>(
+            options?.After,
+            (cursor, ct) => WithRawResponse.ListAsync((options ?? new()) with { After = cursor }, requestOptions, ct),
+            (body, items, next) => new(body, items, next),
+            body => body.Data,
+            body => body.HasMore,
+            (body, _) => body.NextCursor,
+            cancellationToken
+        );
     }
 
     /// <inheritdoc/>
-    public async Task<OAuthAppWithSecret> CreateAsync(
-        CreateOAuthAppRequest createOAuthAppRequest,
+    public async Task<CreatedOAuthApp> CreateAsync(
+        CreateOAuthApp createOAuthApp,
+        OauthAppsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .CreateAsync(createOAuthAppRequest, requestOptions, cancellationToken)
+            .CreateAsync(createOAuthApp, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
@@ -246,13 +283,16 @@ public sealed partial class OauthAppsApi : IOauthAppsApi
     ) => WithRawResponse.DeleteAsync(id, requestOptions, cancellationToken);
 
     /// <inheritdoc/>
-    public async Task<RotatedSecret> RotateAsync(
+    public async Task<OAuthAppSecret> RotateSecretAsync(
         string id,
+        OauthAppsRotateSecretOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var response = await WithRawResponse.RotateAsync(id, requestOptions, cancellationToken).ConfigureAwait(false);
+        var response = await WithRawResponse
+            .RotateSecretAsync(id, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
         return response.Value;
     }
 }
@@ -268,49 +308,61 @@ public sealed class OauthAppsApiWithRawResponse : IOauthAppsApiWithRawResponse
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<OAuthAppsResponse>> ListAsync(
+    public Task<ApiResponse<OAuthAppList>> ListAsync(
+        OauthAppsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var request = new ApiRequest(HttpMethod.Get, "/api/v1/oauth-apps", "oauth_apps.list");
+        var request = new ApiRequest(HttpMethod.Get, "/api/v2/oauth-apps", "oauth_apps.list");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
+        request.AddQuery("limit", options?.Limit);
+        request.AddQuery("after", options?.After);
+        request.AddQuery("order", options?.Order);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.OAuthAppsResponse,
+            MeteroidJsonContext.Default.OAuthAppList,
             requestOptions,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<OAuthAppWithSecret>> CreateAsync(
-        CreateOAuthAppRequest createOAuthAppRequest,
+    public Task<ApiResponse<CreatedOAuthApp>> CreateAsync(
+        CreateOAuthApp createOAuthApp,
+        OauthAppsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentNullException.ThrowIfNull(createOAuthAppRequest);
+        ArgumentNullException.ThrowIfNull(createOAuthApp);
 
-        var request = new ApiRequest(HttpMethod.Post, "/api/v1/oauth-apps", "oauth_apps.create");
+        var request = new ApiRequest(HttpMethod.Post, "/api/v2/oauth-apps", "oauth_apps.create");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("409", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(createOAuthAppRequest, MeteroidJsonContext.Default.CreateOAuthAppRequest);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(createOAuthApp, MeteroidJsonContext.Default.CreateOAuthApp);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.OAuthAppWithSecret,
+            MeteroidJsonContext.Default.CreatedOAuthApp,
             requestOptions,
             cancellationToken
         );
@@ -327,16 +379,18 @@ public sealed class OauthAppsApiWithRawResponse : IOauthAppsApiWithRawResponse
 
         var request = new ApiRequest(
             HttpMethod.Get,
-            $"/api/v1/oauth-apps/{Uri.EscapeDataString(id)}",
+            $"/api/v2/oauth-apps/{Uri.EscapeDataString(id)}",
             "oauth_apps.retrieve"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         return _transport.SendJsonAsync(
             request,
@@ -357,23 +411,26 @@ public sealed class OauthAppsApiWithRawResponse : IOauthAppsApiWithRawResponse
 
         var request = new ApiRequest(
             HttpMethod.Delete,
-            $"/api/v1/oauth-apps/{Uri.EscapeDataString(id)}",
+            $"/api/v2/oauth-apps/{Uri.EscapeDataString(id)}",
             "oauth_apps.delete"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         return _transport.SendAsync(request, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<RotatedSecret>> RotateAsync(
+    public Task<ApiResponse<OAuthAppSecret>> RotateSecretAsync(
         string id,
+        OauthAppsRotateSecretOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
@@ -382,22 +439,52 @@ public sealed class OauthAppsApiWithRawResponse : IOauthAppsApiWithRawResponse
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v1/oauth-apps/{Uri.EscapeDataString(id)}/rotate",
-            "oauth_apps.rotate"
+            $"/api/v2/oauth-apps/{Uri.EscapeDataString(id)}/rotate-secret",
+            "oauth_apps.rotate_secret"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.RotatedSecret,
+            MeteroidJsonContext.Default.OAuthAppSecret,
             requestOptions,
             cancellationToken
         );
     }
+}
+
+/// <summary>A page of <see cref="OauthAppsApi.ListAsync"/>: its <see cref="OAuthAppList"/> body,
+/// whose properties it repeats, and the paging members.</summary>
+public sealed class OauthAppsListPage : Page<OauthAppsListPage, OAuthAppList, OAuthApp>
+{
+    /// <summary>A page of <paramref name="items"/> from <paramref name="body"/>, for fakes of the operation in tests.</summary>
+    /// <param name="body">The decoded response body.</param>
+    /// <param name="items">The items of the page.</param>
+    /// <param name="next">Fetches the next page; <c>null</c> on the last page.</param>
+    public OauthAppsListPage(
+        OAuthAppList body,
+        IReadOnlyList<OAuthApp> items,
+        Func<CancellationToken, Task<OauthAppsListPage>>? next = null
+    )
+        : base(body, items, next) { }
+
+    /// <inheritdoc cref="OAuthAppList.Data"/>
+    public IReadOnlyList<OAuthApp> Data => Body.Data;
+
+    /// <inheritdoc cref="OAuthAppList.HasMore"/>
+    public bool HasMore => Body.HasMore;
+
+    /// <inheritdoc cref="OAuthAppList.NextCursor"/>
+    public string? NextCursor => Body.NextCursor;
 }

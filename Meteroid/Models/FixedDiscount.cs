@@ -9,20 +9,36 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>FixedDiscount</c> object.</summary>
+/// <summary>
+/// An amount off each invoice it discounts, in the subscription's currency.
+/// </summary>
 public sealed partial record FixedDiscount
 {
-    /// <summary>The <c>amount</c> property.</summary>
-    [JsonPropertyName("amount")]
-    public required string Amount { get; init; }
+    /// <summary>
+    /// Positive, in the major unit of <c>currency</c>.
+    /// </summary>
+    [JsonPropertyName("amount_decimal")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public required decimal AmountDecimal { get; init; }
 
-    /// <summary>The <c>currency</c> property.</summary>
+    /// <summary>
+    /// The amount in other currencies, by ISO 4217 code: a subscription in a currency with no amount is not given it.
+    /// </summary>
+    [JsonPropertyName("amounts_decimal")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public IReadOnlyDictionary<string, decimal>? AmountsDecimal { get; init; }
+
+    /// <summary>
+    /// ISO 4217.
+    /// </summary>
     [JsonPropertyName("currency")]
     public required string Currency { get; init; }
 
-    /// <summary>The <c>type</c> property.</summary>
+    /// <summary>
+    /// <c>fixed</c>: names this variant of <c>CouponDiscount</c>.
+    /// </summary>
     [JsonPropertyName("type")]
-    public string Type { get; init; } = "FIXED";
+    public string Type { get; init; } = "fixed";
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -33,7 +49,8 @@ public sealed partial record FixedDiscount
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(FixedDiscount? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(Amount, other.Amount)
+        && global::Meteroid.Equality.Equal(AmountDecimal, other.AmountDecimal)
+        && global::Meteroid.Equality.Equal(AmountsDecimal, other.AmountsDecimal)
         && global::Meteroid.Equality.Equal(Currency, other.Currency)
         && global::Meteroid.Equality.Equal(Type, other.Type)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
@@ -42,7 +59,8 @@ public sealed partial record FixedDiscount
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(Amount));
+        hash.Add(global::Meteroid.Equality.Hash(AmountDecimal));
+        hash.Add(global::Meteroid.Equality.Hash(AmountsDecimal));
         hash.Add(global::Meteroid.Equality.Hash(Currency));
         hash.Add(global::Meteroid.Equality.Hash(Type));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));

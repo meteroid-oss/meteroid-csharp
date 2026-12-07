@@ -12,37 +12,33 @@ namespace Meteroid;
 public sealed record CreditsGrantsListOptions
 {
     /// <summary>
-    /// Only grants in this currency.
+    /// Only the grants in this currency (ISO 4217).
     /// </summary>
-    public Currency? Currency { get; init; }
+    public string? Currency { get; init; }
 
     /// <summary>
-    /// Only grants in this credit unit (its code); excludes <c>currency</c>.
+    /// Only the grants in this credit unit (its code); excludes <c>currency</c>.
     /// </summary>
     public string? CreditUnit { get; init; }
 
-    /// <summary>The <c>status</c> query parameter.</summary>
-    public CreditGrantStatus? Status { get; init; }
+    /// <summary>
+    /// Only the grants in one of these statuses: repeat the parameter for several
+    /// (<c>?status=pending&amp;status=active</c>).
+    /// </summary>
+    public List<GrantStatus>? Status { get; init; }
 
     /// <summary>
-    /// Only the grants that belong to this subscription (<c>sub_…</c>); excludes
-    /// <c>usable_by_subscription_id</c>.
+    /// Only the grants that belong to this subscription, by id or external id.
     /// </summary>
-    public string? SubscriptionId { get; init; }
+    public string? Subscription { get; init; }
 
     /// <summary>
-    /// Only the credit this subscription (<c>sub_…</c>) can use: its own grants and the customer's
-    /// grants that belong to no subscription. Excludes <c>subscription_id</c>.
+    /// How many items, 1 to 100; 20 by default.
     /// </summary>
-    public string? UsableBySubscriptionId { get; init; }
+    public int? Limit { get; init; }
 
     /// <summary>
-    /// Page number (0-indexed)
+    /// The <c>next_cursor</c> of the previous page; omit it for the first page. Send it back as is, with the same filters and <c>order</c>: pages never repeat or skip an item as the list changes. A cursor from another list is refused (<c>422 validation_failed</c>, <c>invalid</c> at <c>after</c>).
     /// </summary>
-    public int? Page { get; init; }
-
-    /// <summary>
-    /// Number of items per page
-    /// </summary>
-    public int? PerPage { get; init; }
+    public string? After { get; init; }
 }

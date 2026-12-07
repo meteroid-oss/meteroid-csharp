@@ -19,59 +19,60 @@ public interface IInvoicesPaymentsApi
     IInvoicesPaymentsApiWithRawResponse WithRawResponse { get; }
 
     /// <summary>
-    /// Record an invoice payment
+    /// Record a payment
     /// </summary>
     /// <remarks>
-    /// Record a partial or full payment received outside Meteroid against a finalized invoice.
-    /// Paying the remaining balance marks the invoice paid.
+    /// Records a payment received outside Meteroid, in part or in whole: paying what is due makes
+    /// the invoice paid. An <c>Idempotency-Key</c> is required: a retry never records it twice.
     /// </remarks>
-    /// <param name="invoiceId">The <c>invoice_id</c> path parameter.</param>
-    /// <param name="recordInvoicePaymentRequest">The request body.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="recordPayment">The request body.</param>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<Transaction> CreateAsync(
-        string invoiceId,
-        RecordInvoicePaymentRequest recordInvoicePaymentRequest,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Invoice> CreateAsync(
+        string id,
+        RecordPayment recordPayment,
         InvoicesPaymentsCreateOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Reverse an invoice payment
+    /// Reverse a payment
     /// </summary>
     /// <remarks>
-    /// Record the full reversal of a settled manual payment.
+    /// Records that a payment recorded by hand was clawed back in whole (returned, charged back…).
+    /// An <c>Idempotency-Key</c> is required.
     /// </remarks>
-    /// <param name="invoiceId">The <c>invoice_id</c> path parameter.</param>
-    /// <param name="transactionId">The <c>transaction_id</c> path parameter.</param>
-    /// <param name="reverseInvoicePaymentRequest">The request body.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="paymentId">The <c>payment_id</c> path parameter.</param>
+    /// <param name="reversePayment">The request body.</param>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<Transaction> ReverseAsync(
-        string invoiceId,
-        string transactionId,
-        ReverseInvoicePaymentRequest reverseInvoicePaymentRequest,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Invoice> ReverseAsync(
+        string id,
+        string paymentId,
+        ReversePayment reversePayment,
         InvoicesPaymentsReverseOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -82,30 +83,30 @@ public interface IInvoicesPaymentsApi
 public interface IInvoicesPaymentsApiWithRawResponse
 {
     /// <summary><see cref="IInvoicesPaymentsApi.CreateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="invoiceId">The <c>invoice_id</c> path parameter.</param>
-    /// <param name="recordInvoicePaymentRequest">The request body.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="recordPayment">The request body.</param>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<Transaction>> CreateAsync(
-        string invoiceId,
-        RecordInvoicePaymentRequest recordInvoicePaymentRequest,
+    Task<ApiResponse<Invoice>> CreateAsync(
+        string id,
+        RecordPayment recordPayment,
         InvoicesPaymentsCreateOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IInvoicesPaymentsApi.ReverseAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="invoiceId">The <c>invoice_id</c> path parameter.</param>
-    /// <param name="transactionId">The <c>transaction_id</c> path parameter.</param>
-    /// <param name="reverseInvoicePaymentRequest">The request body.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="paymentId">The <c>payment_id</c> path parameter.</param>
+    /// <param name="reversePayment">The request body.</param>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<Transaction>> ReverseAsync(
-        string invoiceId,
-        string transactionId,
-        ReverseInvoicePaymentRequest reverseInvoicePaymentRequest,
+    Task<ApiResponse<Invoice>> ReverseAsync(
+        string id,
+        string paymentId,
+        ReversePayment reversePayment,
         InvoicesPaymentsReverseOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -126,39 +127,32 @@ public sealed partial class InvoicesPaymentsApi : IInvoicesPaymentsApi
     IInvoicesPaymentsApiWithRawResponse IInvoicesPaymentsApi.WithRawResponse => WithRawResponse;
 
     /// <inheritdoc/>
-    public async Task<Transaction> CreateAsync(
-        string invoiceId,
-        RecordInvoicePaymentRequest recordInvoicePaymentRequest,
+    public async Task<Invoice> CreateAsync(
+        string id,
+        RecordPayment recordPayment,
         InvoicesPaymentsCreateOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .CreateAsync(invoiceId, recordInvoicePaymentRequest, options, requestOptions, cancellationToken)
+            .CreateAsync(id, recordPayment, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public async Task<Transaction> ReverseAsync(
-        string invoiceId,
-        string transactionId,
-        ReverseInvoicePaymentRequest reverseInvoicePaymentRequest,
+    public async Task<Invoice> ReverseAsync(
+        string id,
+        string paymentId,
+        ReversePayment reversePayment,
         InvoicesPaymentsReverseOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .ReverseAsync(
-                invoiceId,
-                transactionId,
-                reverseInvoicePaymentRequest,
-                options,
-                requestOptions,
-                cancellationToken
-            )
+            .ReverseAsync(id, paymentId, reversePayment, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
@@ -175,82 +169,82 @@ public sealed class InvoicesPaymentsApiWithRawResponse : IInvoicesPaymentsApiWit
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<Transaction>> CreateAsync(
-        string invoiceId,
-        RecordInvoicePaymentRequest recordInvoicePaymentRequest,
+    public Task<ApiResponse<Invoice>> CreateAsync(
+        string id,
+        RecordPayment recordPayment,
         InvoicesPaymentsCreateOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(invoiceId);
-        ArgumentNullException.ThrowIfNull(recordInvoicePaymentRequest);
+        ArgumentException.ThrowIfNullOrEmpty(id);
+        ArgumentNullException.ThrowIfNull(recordPayment);
         ArgumentNullException.ThrowIfNull(options);
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v1/invoices/{Uri.EscapeDataString(invoiceId)}/payments",
+            $"/api/v2/invoices/{Uri.EscapeDataString(id)}/payments",
             "invoices_payments.create"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("409", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         request.SetHeader("Idempotency-Key", options.IdempotencyKey);
-        request.SetJsonBody(recordInvoicePaymentRequest, MeteroidJsonContext.Default.RecordInvoicePaymentRequest);
+        request.SetJsonBody(recordPayment, MeteroidJsonContext.Default.RecordPayment);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.Transaction,
+            MeteroidJsonContext.Default.Invoice,
             requestOptions,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<Transaction>> ReverseAsync(
-        string invoiceId,
-        string transactionId,
-        ReverseInvoicePaymentRequest reverseInvoicePaymentRequest,
+    public Task<ApiResponse<Invoice>> ReverseAsync(
+        string id,
+        string paymentId,
+        ReversePayment reversePayment,
         InvoicesPaymentsReverseOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(invoiceId);
-        ArgumentException.ThrowIfNullOrEmpty(transactionId);
-        ArgumentNullException.ThrowIfNull(reverseInvoicePaymentRequest);
+        ArgumentException.ThrowIfNullOrEmpty(id);
+        ArgumentException.ThrowIfNullOrEmpty(paymentId);
+        ArgumentNullException.ThrowIfNull(reversePayment);
         ArgumentNullException.ThrowIfNull(options);
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v1/invoices/{Uri.EscapeDataString(invoiceId)}/payments/{Uri.EscapeDataString(transactionId)}/reverse",
+            $"/api/v2/invoices/{Uri.EscapeDataString(id)}/payments/{Uri.EscapeDataString(paymentId)}/reverse",
             "invoices_payments.reverse"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("409", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         request.SetHeader("Idempotency-Key", options.IdempotencyKey);
-        request.SetJsonBody(reverseInvoicePaymentRequest, MeteroidJsonContext.Default.ReverseInvoicePaymentRequest);
+        request.SetJsonBody(reversePayment, MeteroidJsonContext.Default.ReversePayment);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.Transaction,
+            MeteroidJsonContext.Default.Invoice,
             requestOptions,
             cancellationToken
         );

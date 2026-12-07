@@ -19,107 +19,180 @@ public interface IMetricsApi
     IMetricsApiWithRawResponse WithRawResponse { get; }
 
     /// <summary>
-    /// List billable metrics
+    /// List metrics
     /// </summary>
+    /// <remarks>
+    /// The tenant's metrics newest first unless <c>order=asc</c>, paged by cursor; archived ones only with
+    /// <c>include_archived</c>.
+    /// </remarks>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>Awaited, the first <see cref="MetricsListPage"/>; enumerated with <c>await foreach</c>,
     /// every item of every page, each page fetched as the enumeration reaches it.</returns>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    AsyncPager<MetricsListPage, MetricSummary> ListAsync(
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    AsyncPager<MetricsListPage, Metric> ListAsync(
         MetricsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Create a billable metric
-    /// </summary>
-    /// <param name="createMetricRequest">The request body.</param>
-    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
-    /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<Metric> CreateAsync(
-        CreateMetricRequest createMetricRequest,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// Get metric details
-    /// </summary>
-    /// <param name="metricId">The <c>metric_id</c> path parameter.</param>
-    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
-    /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<Metric> RetrieveAsync(
-        string metricId,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// Update a billable metric
+    /// Create a metric
     /// </summary>
     /// <remarks>
-    /// Partially update metric fields. Code and aggregation_type are immutable.
+    /// Answers the metric created. Its <c>code</c>, <c>event_code</c>, <c>aggregation</c>, <c>group_by</c>, family and
+    /// product never change after. A taken <c>code</c> is refused (<c>409 code_taken</c>), as is a
+    /// <c>breakdown_by</c> the organization's plan does not include (<c>403</c>).
     /// </remarks>
-    /// <param name="metricId">The <c>metric_id</c> path parameter.</param>
-    /// <param name="updateMetricRequest">The request body.</param>
+    /// <param name="createMetric">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Metric> CreateAsync(
+        CreateMetric createMetric,
+        MetricsCreateOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Get a metric
+    /// </summary>
+    /// <remarks>
+    /// By id or code (its own, not its event code).
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Metric> RetrieveAsync(
+        string idOrCode,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Update a metric
+    /// </summary>
+    /// <remarks>
+    /// A JSON merge patch. The code, event code, aggregation, group, family and product never change;
+    /// the attribution changes the periods not yet finalized.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="updateMetric">The request body.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<Metric> UpdateAsync(
-        string metricId,
-        UpdateMetricRequest updateMetricRequest,
+        string idOrCode,
+        UpdateMetric updateMetric,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Archive a billable metric
+    /// Archive a metric
     /// </summary>
-    /// <param name="metricId">The <c>metric_id</c> path parameter.</param>
+    /// <remarks>
+    /// Its code stays taken. Archiving an archived metric changes nothing.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task ArchiveAsync(
-        string metricId,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Metric> ArchiveAsync(
+        string idOrCode,
+        MetricsArchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Unarchive a billable metric
+    /// Preview a metric's attribution
     /// </summary>
-    /// <param name="metricId">The <c>metric_id</c> path parameter.</param>
+    /// <remarks>
+    /// Where the last 7 days of its usage would go under <c>attributed_to</c>, sampled over 20 customers
+    /// with subscriptions for a resource, and the draft invoices the change would recompute. Nothing
+    /// is written.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="previewAttribution">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task UnarchiveAsync(
-        string metricId,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<AttributionPreview> PreviewAttributionAsync(
+        string idOrCode,
+        PreviewAttribution previewAttribution,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Unarchive a metric
+    /// </summary>
+    /// <remarks>
+    /// Puts it back on the catalog for new uses. Unarchiving a live metric changes nothing.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Metric> UnarchiveAsync(
+        string idOrCode,
+        MetricsUnarchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -132,60 +205,78 @@ public interface IMetricsApiWithRawResponse
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<MetricListResponse>> ListAsync(
+    Task<ApiResponse<MetricList>> ListAsync(
         MetricsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IMetricsApi.CreateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="createMetricRequest">The request body.</param>
+    /// <param name="createMetric">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<Metric>> CreateAsync(
-        CreateMetricRequest createMetricRequest,
+        CreateMetric createMetric,
+        MetricsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IMetricsApi.RetrieveAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="metricId">The <c>metric_id</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<Metric>> RetrieveAsync(
-        string metricId,
+        string idOrCode,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IMetricsApi.UpdateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="metricId">The <c>metric_id</c> path parameter.</param>
-    /// <param name="updateMetricRequest">The request body.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="updateMetric">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<Metric>> UpdateAsync(
-        string metricId,
-        UpdateMetricRequest updateMetricRequest,
+        string idOrCode,
+        UpdateMetric updateMetric,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IMetricsApi.ArchiveAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="metricId">The <c>metric_id</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse> ArchiveAsync(
-        string metricId,
+    Task<ApiResponse<Metric>> ArchiveAsync(
+        string idOrCode,
+        MetricsArchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="IMetricsApi.PreviewAttributionAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="previewAttribution">The request body.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<AttributionPreview>> PreviewAttributionAsync(
+        string idOrCode,
+        PreviewAttribution previewAttribution,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IMetricsApi.UnarchiveAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="metricId">The <c>metric_id</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse> UnarchiveAsync(
-        string metricId,
+    Task<ApiResponse<Metric>> UnarchiveAsync(
+        string idOrCode,
+        MetricsUnarchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -205,78 +296,105 @@ public sealed partial class MetricsApi : IMetricsApi
     IMetricsApiWithRawResponse IMetricsApi.WithRawResponse => WithRawResponse;
 
     /// <inheritdoc/>
-    public AsyncPager<MetricsListPage, MetricSummary> ListAsync(
+    public AsyncPager<MetricsListPage, Metric> ListAsync(
         MetricsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        return Paging.Numbered<MetricsListPage, MetricListResponse, MetricSummary>(
-            options?.Page ?? 0,
-            0,
-            pages: true,
-            (param, ct) => WithRawResponse.ListAsync((options ?? new()) with { Page = (int)param }, requestOptions, ct),
+        return Paging.Cursor<MetricsListPage, MetricList, Metric>(
+            options?.After,
+            (cursor, ct) => WithRawResponse.ListAsync((options ?? new()) with { After = cursor }, requestOptions, ct),
             (body, items, next) => new(body, items, next),
             body => body.Data,
-            null,
-            body => (long?)body.PaginationMeta?.TotalPages,
+            body => body.HasMore,
+            (body, _) => body.NextCursor,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
     public async Task<Metric> CreateAsync(
-        CreateMetricRequest createMetricRequest,
+        CreateMetric createMetric,
+        MetricsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .CreateAsync(createMetricRequest, requestOptions, cancellationToken)
+            .CreateAsync(createMetric, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
     public async Task<Metric> RetrieveAsync(
-        string metricId,
+        string idOrCode,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .RetrieveAsync(metricId, requestOptions, cancellationToken)
+            .RetrieveAsync(idOrCode, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
     public async Task<Metric> UpdateAsync(
-        string metricId,
-        UpdateMetricRequest updateMetricRequest,
+        string idOrCode,
+        UpdateMetric updateMetric,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .UpdateAsync(metricId, updateMetricRequest, requestOptions, cancellationToken)
+            .UpdateAsync(idOrCode, updateMetric, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public Task ArchiveAsync(
-        string metricId,
+    public async Task<Metric> ArchiveAsync(
+        string idOrCode,
+        MetricsArchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
-    ) => WithRawResponse.ArchiveAsync(metricId, requestOptions, cancellationToken);
+    )
+    {
+        var response = await WithRawResponse
+            .ArchiveAsync(idOrCode, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
 
     /// <inheritdoc/>
-    public Task UnarchiveAsync(
-        string metricId,
+    public async Task<AttributionPreview> PreviewAttributionAsync(
+        string idOrCode,
+        PreviewAttribution previewAttribution,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
-    ) => WithRawResponse.UnarchiveAsync(metricId, requestOptions, cancellationToken);
+    )
+    {
+        var response = await WithRawResponse
+            .PreviewAttributionAsync(idOrCode, previewAttribution, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<Metric> UnarchiveAsync(
+        string idOrCode,
+        MetricsUnarchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .UnarchiveAsync(idOrCode, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
 }
 
 /// <summary>The <c>metrics</c> operations, returning the status and headers of the response with its body.</summary>
@@ -290,27 +408,31 @@ public sealed class MetricsApiWithRawResponse : IMetricsApiWithRawResponse
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<MetricListResponse>> ListAsync(
+    public Task<ApiResponse<MetricList>> ListAsync(
         MetricsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var request = new ApiRequest(HttpMethod.Get, "/api/v1/metrics", "metrics.list");
+        var request = new ApiRequest(HttpMethod.Get, "/api/v2/metrics", "metrics.list");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.AddQuery("product_family_id", options?.ProductFamilyId);
-        request.AddQuery("search", options?.Search);
-        request.AddQuery("order_by", options?.OrderBy);
-        request.AddQuery("page", options?.Page);
-        request.AddQuery("per_page", options?.PerPage);
+        request.AddQuery("family", options?.Family);
+        request.AddQuery("include_archived", options?.IncludeArchived);
+        request.AddQuery("limit", options?.Limit);
+        request.AddQuery("after", options?.After);
+        request.AddQuery("order", options?.Order);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.MetricListResponse,
+            MeteroidJsonContext.Default.MetricList,
             requestOptions,
             cancellationToken
         );
@@ -318,147 +440,209 @@ public sealed class MetricsApiWithRawResponse : IMetricsApiWithRawResponse
 
     /// <inheritdoc/>
     public Task<ApiResponse<Metric>> CreateAsync(
-        CreateMetricRequest createMetricRequest,
+        CreateMetric createMetric,
+        MetricsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentNullException.ThrowIfNull(createMetricRequest);
+        ArgumentNullException.ThrowIfNull(createMetric);
 
-        var request = new ApiRequest(HttpMethod.Post, "/api/v1/metrics", "metrics.create");
+        var request = new ApiRequest(HttpMethod.Post, "/api/v2/metrics", "metrics.create");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(createMetricRequest, MeteroidJsonContext.Default.CreateMetricRequest);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(createMetric, MeteroidJsonContext.Default.CreateMetric);
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Metric, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
     public Task<ApiResponse<Metric>> RetrieveAsync(
-        string metricId,
+        string idOrCode,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(metricId);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
 
         var request = new ApiRequest(
             HttpMethod.Get,
-            $"/api/v1/metrics/{Uri.EscapeDataString(metricId)}",
+            $"/api/v2/metrics/{Uri.EscapeDataString(idOrCode)}",
             "metrics.retrieve"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Metric, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
     public Task<ApiResponse<Metric>> UpdateAsync(
-        string metricId,
-        UpdateMetricRequest updateMetricRequest,
+        string idOrCode,
+        UpdateMetric updateMetric,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(metricId);
-        ArgumentNullException.ThrowIfNull(updateMetricRequest);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
+        ArgumentNullException.ThrowIfNull(updateMetric);
 
         var request = new ApiRequest(
             HttpMethod.Patch,
-            $"/api/v1/metrics/{Uri.EscapeDataString(metricId)}",
+            $"/api/v2/metrics/{Uri.EscapeDataString(idOrCode)}",
             "metrics.update"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("409", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(updateMetricRequest, MeteroidJsonContext.Default.UpdateMetricRequest);
+        request.SetJsonBody(updateMetric, MeteroidJsonContext.Default.UpdateMetric);
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Metric, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse> ArchiveAsync(
-        string metricId,
+    public Task<ApiResponse<Metric>> ArchiveAsync(
+        string idOrCode,
+        MetricsArchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(metricId);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v1/metrics/{Uri.EscapeDataString(metricId)}/archive",
+            $"/api/v2/metrics/{Uri.EscapeDataString(idOrCode)}/archive",
             "metrics.archive"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        return _transport.SendAsync(request, requestOptions, cancellationToken);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Metric, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse> UnarchiveAsync(
-        string metricId,
+    public Task<ApiResponse<AttributionPreview>> PreviewAttributionAsync(
+        string idOrCode,
+        PreviewAttribution previewAttribution,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(metricId);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
+        ArgumentNullException.ThrowIfNull(previewAttribution);
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v1/metrics/{Uri.EscapeDataString(metricId)}/unarchive",
+            $"/api/v2/metrics/{Uri.EscapeDataString(idOrCode)}/attribution/preview",
+            "metrics.preview_attribution"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetJsonBody(previewAttribution, MeteroidJsonContext.Default.PreviewAttribution);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.AttributionPreview,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<Metric>> UnarchiveAsync(
+        string idOrCode,
+        MetricsUnarchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
+
+        var request = new ApiRequest(
+            HttpMethod.Post,
+            $"/api/v2/metrics/{Uri.EscapeDataString(idOrCode)}/unarchive",
             "metrics.unarchive"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        return _transport.SendAsync(request, requestOptions, cancellationToken);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Metric, requestOptions, cancellationToken);
     }
 }
 
-/// <summary>A page of <see cref="MetricsApi.ListAsync"/>: its <see cref="MetricListResponse"/> body,
+/// <summary>A page of <see cref="MetricsApi.ListAsync"/>: its <see cref="MetricList"/> body,
 /// whose properties it repeats, and the paging members.</summary>
-public sealed class MetricsListPage : Page<MetricsListPage, MetricListResponse, MetricSummary>
+public sealed class MetricsListPage : Page<MetricsListPage, MetricList, Metric>
 {
     /// <summary>A page of <paramref name="items"/> from <paramref name="body"/>, for fakes of the operation in tests.</summary>
     /// <param name="body">The decoded response body.</param>
     /// <param name="items">The items of the page.</param>
     /// <param name="next">Fetches the next page; <c>null</c> on the last page.</param>
     public MetricsListPage(
-        MetricListResponse body,
-        IReadOnlyList<MetricSummary> items,
+        MetricList body,
+        IReadOnlyList<Metric> items,
         Func<CancellationToken, Task<MetricsListPage>>? next = null
     )
         : base(body, items, next) { }
 
-    /// <inheritdoc cref="MetricListResponse.Data"/>
-    public IReadOnlyList<MetricSummary> Data => Body.Data;
+    /// <inheritdoc cref="MetricList.Data"/>
+    public IReadOnlyList<Metric> Data => Body.Data;
 
-    /// <inheritdoc cref="MetricListResponse.PaginationMeta"/>
-    public PaginationResponse PaginationMeta => Body.PaginationMeta;
+    /// <inheritdoc cref="MetricList.HasMore"/>
+    public bool HasMore => Body.HasMore;
+
+    /// <inheritdoc cref="MetricList.NextCursor"/>
+    public string? NextCursor => Body.NextCursor;
 }

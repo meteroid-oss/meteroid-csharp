@@ -9,7 +9,9 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>License</c> object.</summary>
+/// <summary>
+/// A license issued to a customer, tied to one of its subscriptions or not.
+/// </summary>
 public sealed partial record License
 {
     /// <summary>
@@ -22,22 +24,26 @@ public sealed partial record License
     [JsonPropertyName("created_at")]
     public required DateTimeOffset CreatedAt { get; init; }
 
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
-
-    /// <summary>The <c>customer_name</c> property.</summary>
-    [JsonPropertyName("customer_name")]
-    public required string CustomerName { get; init; }
+    /// <summary>The <c>customer</c> property.</summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
     /// <summary>
-    /// Ephemeral: each activation of the reusable code gets a license of this many hours.
+    /// How it reaches its installation.
+    /// </summary>
+    [JsonPropertyName("delivery")]
+    public required LicenseDelivery Delivery { get; init; }
+
+    /// <summary>
+    /// Ephemeral: the lifetime of the license each activation gets.
     /// </summary>
     [JsonPropertyName("ephemeral_hours")]
-    public int? EphemeralHours { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required int? EphemeralHours { get; init; }
 
     /// <summary>
-    /// Whether the activation code can still be retrieved: only until activation or revocation.
+    /// Whether the activation code can still be read: until activation or revocation (an
+    /// ephemeral license's, until revoked).
     /// </summary>
     [JsonPropertyName("has_activation_code")]
     public required bool HasActivationCode { get; init; }
@@ -47,14 +53,18 @@ public sealed partial record License
     public required string Id { get; init; }
 
     /// <summary>
-    /// The installation the license is bound to, once activated.
+    /// The installation the license is bound to, once activated or when signed for one.
     /// </summary>
     [JsonPropertyName("instance_id")]
-    public string? InstanceId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? InstanceId { get; init; }
 
-    /// <summary>The <c>last_refreshed_at</c> property.</summary>
+    /// <summary>
+    /// When the installation last refreshed it; none before.
+    /// </summary>
     [JsonPropertyName("last_refreshed_at")]
-    public DateTimeOffset? LastRefreshedAt { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required DateTimeOffset? LastRefreshedAt { get; init; }
 
     /// <summary>
     /// Signed into the license as is.
@@ -63,18 +73,11 @@ public sealed partial record License
     public required IReadOnlyDictionary<string, string> Metadata { get; init; }
 
     /// <summary>
-    /// Issued as a signed offline license: never activated nor refreshed.
+    /// Null while not revoked.
     /// </summary>
-    [JsonPropertyName("offline")]
-    public required bool Offline { get; init; }
-
-    /// <summary>The <c>plan_name</c> property.</summary>
-    [JsonPropertyName("plan_name")]
-    public string? PlanName { get; init; }
-
-    /// <summary>The <c>revoked_at</c> property.</summary>
     [JsonPropertyName("revoked_at")]
-    public DateTimeOffset? RevokedAt { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required DateTimeOffset? RevokedAt { get; init; }
 
     /// <summary>
     /// Revoked to stop at once: the installation drops its license on its next refresh instead
@@ -87,13 +90,17 @@ public sealed partial record License
     [JsonPropertyName("status")]
     public required LicenseStatus Status { get; init; }
 
-    /// <summary>The <c>subscription_id</c> property.</summary>
-    [JsonPropertyName("subscription_id")]
-    public string? SubscriptionId { get; init; }
+    /// <summary>
+    /// The subscription it is renewed with and carries the plan's entitlements of; none for a
+    /// license issued to the customer alone.
+    /// </summary>
+    [JsonPropertyName("subscription")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required SubscriptionRef? Subscription { get; init; }
 
     /// <summary>
-    /// Lifetime of each license token the installation receives on refresh; for an offline
-    /// license, the lifetime it was issued with.
+    /// Online: the lifetime of each token the installation refreshes. Offline: the lifetime it
+    /// was signed with.
     /// </summary>
     [JsonPropertyName("validity_days")]
     public required int ValidityDays { get; init; }
@@ -109,20 +116,18 @@ public sealed partial record License
         other is not null
         && global::Meteroid.Equality.Equal(AutoIssued, other.AutoIssued)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
-        && global::Meteroid.Equality.Equal(CustomerName, other.CustomerName)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
+        && global::Meteroid.Equality.Equal(Delivery, other.Delivery)
         && global::Meteroid.Equality.Equal(EphemeralHours, other.EphemeralHours)
         && global::Meteroid.Equality.Equal(HasActivationCode, other.HasActivationCode)
         && global::Meteroid.Equality.Equal(Id, other.Id)
         && global::Meteroid.Equality.Equal(InstanceId, other.InstanceId)
         && global::Meteroid.Equality.Equal(LastRefreshedAt, other.LastRefreshedAt)
         && global::Meteroid.Equality.Equal(Metadata, other.Metadata)
-        && global::Meteroid.Equality.Equal(Offline, other.Offline)
-        && global::Meteroid.Equality.Equal(PlanName, other.PlanName)
         && global::Meteroid.Equality.Equal(RevokedAt, other.RevokedAt)
         && global::Meteroid.Equality.Equal(RevokedImmediately, other.RevokedImmediately)
         && global::Meteroid.Equality.Equal(Status, other.Status)
-        && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
+        && global::Meteroid.Equality.Equal(Subscription, other.Subscription)
         && global::Meteroid.Equality.Equal(ValidityDays, other.ValidityDays)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
@@ -132,20 +137,18 @@ public sealed partial record License
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(AutoIssued));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerName));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
+        hash.Add(global::Meteroid.Equality.Hash(Delivery));
         hash.Add(global::Meteroid.Equality.Hash(EphemeralHours));
         hash.Add(global::Meteroid.Equality.Hash(HasActivationCode));
         hash.Add(global::Meteroid.Equality.Hash(Id));
         hash.Add(global::Meteroid.Equality.Hash(InstanceId));
         hash.Add(global::Meteroid.Equality.Hash(LastRefreshedAt));
         hash.Add(global::Meteroid.Equality.Hash(Metadata));
-        hash.Add(global::Meteroid.Equality.Hash(Offline));
-        hash.Add(global::Meteroid.Equality.Hash(PlanName));
         hash.Add(global::Meteroid.Equality.Hash(RevokedAt));
         hash.Add(global::Meteroid.Equality.Hash(RevokedImmediately));
         hash.Add(global::Meteroid.Equality.Hash(Status));
-        hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
+        hash.Add(global::Meteroid.Equality.Hash(Subscription));
         hash.Add(global::Meteroid.Equality.Hash(ValidityDays));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();

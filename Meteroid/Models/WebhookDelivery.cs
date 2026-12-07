@@ -10,59 +10,81 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One event queued for one endpoint, with the state of its retry cycle.
+/// One event queued for one endpoint.
 /// </summary>
 public sealed partial record WebhookDelivery
 {
-    /// <summary>The <c>attempt_count</c> property.</summary>
-    [JsonPropertyName("attempt_count")]
-    public required int AttemptCount { get; init; }
+    /// <summary>
+    /// Attempts made so far, the resends' included.
+    /// </summary>
+    [JsonPropertyName("attempts")]
+    public required int Attempts { get; init; }
 
-    /// <summary>The <c>completed_at</c> property.</summary>
+    /// <summary>
+    /// When it ended: succeeded, failed or cancelled.
+    /// </summary>
     [JsonPropertyName("completed_at")]
     public DateTimeOffset? CompletedAt { get; init; }
 
-    /// <summary>The <c>created_at</c> property.</summary>
+    /// <summary>
+    /// When it was queued.
+    /// </summary>
     [JsonPropertyName("created_at")]
     public required DateTimeOffset CreatedAt { get; init; }
 
-    /// <summary>The <c>endpoint_id</c> property.</summary>
-    [JsonPropertyName("endpoint_id")]
-    public required string EndpointId { get; init; }
+    /// <summary>
+    /// The endpoint it is sent to.
+    /// </summary>
+    [JsonPropertyName("endpoint")]
+    public required string Endpoint { get; init; }
 
-    /// <summary>The <c>event_type</c> property.</summary>
+    /// <summary>
+    /// The event delivered: its payload's <c>id</c>.
+    /// </summary>
+    [JsonPropertyName("event")]
+    public required string Event { get; init; }
+
+    /// <summary>
+    /// Its payload's <c>type</c>.
+    /// </summary>
     [JsonPropertyName("event_type")]
     public required string EventType { get; init; }
 
-    /// <summary>The <c>id</c> property.</summary>
+    /// <summary>
+    /// The delivery's id, <c>whd_…</c>: the one <c>POST /webhooks/deliveries/{id}/resend</c> takes.
+    /// </summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
-    /// <summary>The <c>last_error</c> property.</summary>
+    /// <summary>
+    /// Why the last attempt failed, when it did.
+    /// </summary>
     [JsonPropertyName("last_error")]
     public string? LastError { get; init; }
 
-    /// <summary>The <c>last_response_status</c> property.</summary>
+    /// <summary>
+    /// The HTTP status of the last answer.
+    /// </summary>
     [JsonPropertyName("last_response_status")]
     public int? LastResponseStatus { get; init; }
 
     /// <summary>
-    /// True when the delivery was created by a resend or a test event.
+    /// Made by a resend or a test event.
     /// </summary>
     [JsonPropertyName("manual")]
     public required bool Manual { get; init; }
 
-    /// <summary>The <c>message_id</c> property.</summary>
-    [JsonPropertyName("message_id")]
-    public required string MessageId { get; init; }
-
-    /// <summary>The <c>next_attempt_at</c> property.</summary>
+    /// <summary>
+    /// When the next attempt is due; absent once the delivery ended.
+    /// </summary>
     [JsonPropertyName("next_attempt_at")]
     public DateTimeOffset? NextAttemptAt { get; init; }
 
-    /// <summary>The <c>status</c> property.</summary>
+    /// <summary>
+    /// Where it is in its retry cycle.
+    /// </summary>
     [JsonPropertyName("status")]
-    public required WebhookDeliveryStatus Status { get; init; }
+    public required DeliveryStatus Status { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -73,16 +95,16 @@ public sealed partial record WebhookDelivery
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(WebhookDelivery? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(AttemptCount, other.AttemptCount)
+        && global::Meteroid.Equality.Equal(Attempts, other.Attempts)
         && global::Meteroid.Equality.Equal(CompletedAt, other.CompletedAt)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
-        && global::Meteroid.Equality.Equal(EndpointId, other.EndpointId)
+        && global::Meteroid.Equality.Equal(Endpoint, other.Endpoint)
+        && global::Meteroid.Equality.Equal(Event, other.Event)
         && global::Meteroid.Equality.Equal(EventType, other.EventType)
         && global::Meteroid.Equality.Equal(Id, other.Id)
         && global::Meteroid.Equality.Equal(LastError, other.LastError)
         && global::Meteroid.Equality.Equal(LastResponseStatus, other.LastResponseStatus)
         && global::Meteroid.Equality.Equal(Manual, other.Manual)
-        && global::Meteroid.Equality.Equal(MessageId, other.MessageId)
         && global::Meteroid.Equality.Equal(NextAttemptAt, other.NextAttemptAt)
         && global::Meteroid.Equality.Equal(Status, other.Status)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
@@ -91,16 +113,16 @@ public sealed partial record WebhookDelivery
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(AttemptCount));
+        hash.Add(global::Meteroid.Equality.Hash(Attempts));
         hash.Add(global::Meteroid.Equality.Hash(CompletedAt));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
-        hash.Add(global::Meteroid.Equality.Hash(EndpointId));
+        hash.Add(global::Meteroid.Equality.Hash(Endpoint));
+        hash.Add(global::Meteroid.Equality.Hash(Event));
         hash.Add(global::Meteroid.Equality.Hash(EventType));
         hash.Add(global::Meteroid.Equality.Hash(Id));
         hash.Add(global::Meteroid.Equality.Hash(LastError));
         hash.Add(global::Meteroid.Equality.Hash(LastResponseStatus));
         hash.Add(global::Meteroid.Equality.Hash(Manual));
-        hash.Add(global::Meteroid.Equality.Hash(MessageId));
         hash.Add(global::Meteroid.Equality.Hash(NextAttemptAt));
         hash.Add(global::Meteroid.Equality.Hash(Status));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));

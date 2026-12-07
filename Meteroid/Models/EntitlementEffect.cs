@@ -5,41 +5,43 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// How a row combines with the value below it.
+/// How a row combines with the value of the owners before it: the feature's defaults, then the
+/// plan and its version, the subscription, its add-ons and the customer's overrides, in that
+/// order.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<EntitlementEffect>))]
 public readonly partial record struct EntitlementEffect(string Value) : IStringEnum<EntitlementEffect>
 {
-    /// <summary><c>SET</c></summary>
-    public static EntitlementEffect Set { get; } = new("SET");
+    /// <summary><c>set</c></summary>
+    public static EntitlementEffect Set { get; } = new("set");
 
-    /// <summary><c>ADD</c></summary>
-    public static EntitlementEffect Add { get; } = new("ADD");
+    /// <summary><c>add</c></summary>
+    public static EntitlementEffect Add { get; } = new("add");
 
-    /// <summary><c>RAISE_TO</c></summary>
-    public static EntitlementEffect RaiseTo { get; } = new("RAISE_TO");
+    /// <summary><c>raise_to</c></summary>
+    public static EntitlementEffect RaiseTo { get; } = new("raise_to");
 
-    /// <summary><c>CAP_AT</c></summary>
-    public static EntitlementEffect CapAt { get; } = new("CAP_AT");
+    /// <summary><c>cap_at</c></summary>
+    public static EntitlementEffect CapAt { get; } = new("cap_at");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "SET" or "ADD" or "RAISE_TO" or "CAP_AT";
+    public bool IsKnown => Value is "set" or "add" or "raise_to" or "cap_at";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>SET</c></summary>
-        public const string Set = "SET";
+        /// <summary><c>set</c></summary>
+        public const string Set = "set";
 
-        /// <summary><c>ADD</c></summary>
-        public const string Add = "ADD";
+        /// <summary><c>add</c></summary>
+        public const string Add = "add";
 
-        /// <summary><c>RAISE_TO</c></summary>
-        public const string RaiseTo = "RAISE_TO";
+        /// <summary><c>raise_to</c></summary>
+        public const string RaiseTo = "raise_to";
 
-        /// <summary><c>CAP_AT</c></summary>
-        public const string CapAt = "CAP_AT";
+        /// <summary><c>cap_at</c></summary>
+        public const string CapAt = "cap_at";
     }
 
     static EntitlementEffect IStringEnum<EntitlementEffect>.FromValue(string value) => new(value);

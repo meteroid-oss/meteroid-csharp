@@ -11,8 +11,6 @@ namespace Meteroid;
 /// <summary>Query and header parameters of <see cref="PlansApi.RetrieveAsync"/>.</summary>
 public sealed record PlansRetrieveOptions
 {
-    /// <summary>
-    /// Filter by version: "draft", a version number, or omitted for active
-    /// </summary>
-    public string? Version { get; init; }
+    /// <summary>The <c>version</c> query parameter.</summary>
+    public GetPlanVersion? Version { get; init; }
 }

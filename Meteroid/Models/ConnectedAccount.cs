@@ -10,27 +10,25 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A connected account (relationship between platform and connected org)
+/// An organization connected to the platform: one it created and onboarded (<c>express</c>), or one
+/// that authorized it through OAuth (<c>standard</c>).
 /// </summary>
 public sealed partial record ConnectedAccount
 {
     /// <summary>
-    /// For express accounts in pending status, this may be None until onboarding completes
+    /// The organization the account is, once onboarded.
     /// </summary>
-    [JsonPropertyName("connected_organization_id")]
+    [JsonPropertyName("connected_organization")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required string? ConnectedOrganizationId { get; init; }
+    public required string? ConnectedOrganization { get; init; }
 
     /// <summary>
-    /// Tenant ID for express accounts (single-tenant). None for standard accounts (use tenant header).
+    /// An express account's tenant. A standard account's tenant is named per request
+    /// (<c>x-meteroid-tenant</c>), its first one by default.
     /// </summary>
-    [JsonPropertyName("connected_tenant_id")]
+    [JsonPropertyName("connected_tenant")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required string? ConnectedTenantId { get; init; }
-
-    /// <summary>The <c>connection_type</c> property.</summary>
-    [JsonPropertyName("connection_type")]
-    public required ConnectionType ConnectionType { get; init; }
+    public required string? ConnectedTenant { get; init; }
 
     /// <summary>The <c>created_at</c> property.</summary>
     [JsonPropertyName("created_at")]
@@ -40,52 +38,61 @@ public sealed partial record ConnectedAccount
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
-    /// <summary>The <c>metadata</c> property.</summary>
+    /// <summary>
+    /// An express account's invitation; none for a standard account.
+    /// </summary>
+    [JsonPropertyName("invitation")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required Invitation? Invitation { get; init; }
+
+    /// <summary>
+    /// The platform's own JSON object.
+    /// </summary>
     [JsonPropertyName("metadata")]
-    public JsonNode? Metadata { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required IReadOnlyDictionary<string, JsonNode>? Metadata { get; init; }
 
-    /// <summary>The <c>onboarding_completed_at</c> property.</summary>
+    /// <summary>
+    /// Null until the account is onboarded.
+    /// </summary>
     [JsonPropertyName("onboarding_completed_at")]
-    public DateTimeOffset? OnboardingCompletedAt { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required DateTimeOffset? OnboardingCompletedAt { get; init; }
 
-    /// <summary>The <c>onboarding_mode</c> property.</summary>
+    /// <summary>
+    /// <c>express</c>: the platform's API key acts for it, no user signs in; <c>full</c>: its owner also
+    /// signs in.
+    /// </summary>
     [JsonPropertyName("onboarding_mode")]
     public required OnboardingMode OnboardingMode { get; init; }
 
     /// <summary>
-    /// Country code for the organization to be created (express flow only)
+    /// The customer the platform bills the account as, in the platform's own tenant.
     /// </summary>
-    [JsonPropertyName("pending_country")]
-    public string? PendingCountry { get; init; }
-
-    /// <summary>
-    /// Email of the user being invited (express flow only)
-    /// </summary>
-    [JsonPropertyName("pending_email")]
-    public string? PendingEmail { get; init; }
-
-    /// <summary>
-    /// Name of the organization to be created (express flow only)
-    /// </summary>
-    [JsonPropertyName("pending_organization_name")]
-    public string? PendingOrganizationName { get; init; }
-
-    /// <summary>The <c>platform_customer_id</c> property.</summary>
-    [JsonPropertyName("platform_customer_id")]
+    [JsonPropertyName("platform_customer")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required string? PlatformCustomerId { get; init; }
+    public required CustomerRef? PlatformCustomer { get; init; }
 
-    /// <summary>The <c>platform_organization_id</c> property.</summary>
-    [JsonPropertyName("platform_organization_id")]
-    public required string PlatformOrganizationId { get; init; }
-
-    /// <summary>The <c>revoked_at</c> property.</summary>
+    /// <summary>
+    /// When it was disconnected; none while connected.
+    /// </summary>
     [JsonPropertyName("revoked_at")]
-    public DateTimeOffset? RevokedAt { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required DateTimeOffset? RevokedAt { get; init; }
 
-    /// <summary>The <c>status</c> property.</summary>
+    /// <summary>
+    /// <c>pending</c> until onboarded, <c>active</c> while the platform may act for it, <c>revoked</c> once
+    /// disconnected, <c>suspended</c> while access is suspended.
+    /// </summary>
     [JsonPropertyName("status")]
     public required ConnectionStatus Status { get; init; }
+
+    /// <summary>
+    /// <c>express</c>: created and onboarded by the platform; <c>standard</c>: an organization that
+    /// authorized the platform through OAuth.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required ConnectionType Type { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -96,42 +103,36 @@ public sealed partial record ConnectedAccount
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(ConnectedAccount? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(ConnectedOrganizationId, other.ConnectedOrganizationId)
-        && global::Meteroid.Equality.Equal(ConnectedTenantId, other.ConnectedTenantId)
-        && global::Meteroid.Equality.Equal(ConnectionType, other.ConnectionType)
+        && global::Meteroid.Equality.Equal(ConnectedOrganization, other.ConnectedOrganization)
+        && global::Meteroid.Equality.Equal(ConnectedTenant, other.ConnectedTenant)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
         && global::Meteroid.Equality.Equal(Id, other.Id)
+        && global::Meteroid.Equality.Equal(Invitation, other.Invitation)
         && global::Meteroid.Equality.Equal(Metadata, other.Metadata)
         && global::Meteroid.Equality.Equal(OnboardingCompletedAt, other.OnboardingCompletedAt)
         && global::Meteroid.Equality.Equal(OnboardingMode, other.OnboardingMode)
-        && global::Meteroid.Equality.Equal(PendingCountry, other.PendingCountry)
-        && global::Meteroid.Equality.Equal(PendingEmail, other.PendingEmail)
-        && global::Meteroid.Equality.Equal(PendingOrganizationName, other.PendingOrganizationName)
-        && global::Meteroid.Equality.Equal(PlatformCustomerId, other.PlatformCustomerId)
-        && global::Meteroid.Equality.Equal(PlatformOrganizationId, other.PlatformOrganizationId)
+        && global::Meteroid.Equality.Equal(PlatformCustomer, other.PlatformCustomer)
         && global::Meteroid.Equality.Equal(RevokedAt, other.RevokedAt)
         && global::Meteroid.Equality.Equal(Status, other.Status)
+        && global::Meteroid.Equality.Equal(Type, other.Type)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(ConnectedOrganizationId));
-        hash.Add(global::Meteroid.Equality.Hash(ConnectedTenantId));
-        hash.Add(global::Meteroid.Equality.Hash(ConnectionType));
+        hash.Add(global::Meteroid.Equality.Hash(ConnectedOrganization));
+        hash.Add(global::Meteroid.Equality.Hash(ConnectedTenant));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
         hash.Add(global::Meteroid.Equality.Hash(Id));
+        hash.Add(global::Meteroid.Equality.Hash(Invitation));
         hash.Add(global::Meteroid.Equality.Hash(Metadata));
         hash.Add(global::Meteroid.Equality.Hash(OnboardingCompletedAt));
         hash.Add(global::Meteroid.Equality.Hash(OnboardingMode));
-        hash.Add(global::Meteroid.Equality.Hash(PendingCountry));
-        hash.Add(global::Meteroid.Equality.Hash(PendingEmail));
-        hash.Add(global::Meteroid.Equality.Hash(PendingOrganizationName));
-        hash.Add(global::Meteroid.Equality.Hash(PlatformCustomerId));
-        hash.Add(global::Meteroid.Equality.Hash(PlatformOrganizationId));
+        hash.Add(global::Meteroid.Equality.Hash(PlatformCustomer));
         hash.Add(global::Meteroid.Equality.Hash(RevokedAt));
         hash.Add(global::Meteroid.Equality.Hash(Status));
+        hash.Add(global::Meteroid.Equality.Hash(Type));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

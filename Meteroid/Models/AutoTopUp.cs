@@ -10,59 +10,58 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// Automatic top-up of the credit that applies to ALL charges: it charges the customer's payment
-/// method when the balance falls below <c>threshold</c>.
+/// Automatic top-up of the credit that pays any charge: it charges the customer's payment method
+/// when the balance falls to <c>threshold</c>. Threshold, amount and target are credit in minor units
+/// of the wallet; for a credit unit wallet, the minimum, maximum and caps are money in minor
+/// units of the customer's currency.
 /// </summary>
 public sealed partial record AutoTopUp
 {
     /// <summary>
-    /// FIXED only: credit bought each time, in minor units of the wallet.
+    /// With <c>fixed</c>: the credit each top-up buys.
     /// </summary>
     [JsonPropertyName("amount")]
     public long? Amount { get; init; }
 
     /// <summary>
-    /// When an operator attested that the customer agreed to automatic charges on exactly these
-    /// terms. Absent when the customer confirmed them in their portal, or the terms changed since.
+    /// When an operator attested the customer agreed to these terms; absent when the customer
+    /// confirmed them in the portal.
     /// </summary>
     [JsonPropertyName("customer_consent_attested_at")]
     public DateTimeOffset? CustomerConsentAttestedAt { get; init; }
 
     /// <summary>
-    /// Most charged in a rolling day, tax included. For a credit unit wallet caps are money, in
-    /// minor units of the customer's currency.
+    /// Most charged in a rolling day, tax included.
     /// </summary>
     [JsonPropertyName("daily_cap")]
     public long? DailyCap { get; init; }
 
     /// <summary>
-    /// Why the last charge failed; may carry payment provider detail.
+    /// Why the last charge failed.
     /// </summary>
     [JsonPropertyName("last_error")]
     public string? LastError { get; init; }
 
     /// <summary>
-    /// The last charge that succeeded.
+    /// When the last top-up was paid.
     /// </summary>
     [JsonPropertyName("last_succeeded_at")]
     public DateTimeOffset? LastSucceededAt { get; init; }
 
     /// <summary>
-    /// Largest single charge, in the same money as <c>minimum</c>.
+    /// Largest single charge.
     /// </summary>
     [JsonPropertyName("maximum")]
     public long? Maximum { get; init; }
 
     /// <summary>
-    /// FIXED buys <c>amount</c> each time; TO_TARGET buys back up to <c>target</c>.
+    /// How much each top-up buys.
     /// </summary>
     [JsonPropertyName("method")]
     public required AutoTopUpMethod Method { get; init; }
 
     /// <summary>
-    /// Smallest single charge. For a credit unit wallet it is money (the price before tax, in
-    /// minor units of the customer's currency), like the caps; the threshold, amount and target
-    /// are credits.
+    /// Smallest single charge.
     /// </summary>
     [JsonPropertyName("minimum")]
     public long? Minimum { get; init; }
@@ -74,32 +73,31 @@ public sealed partial record AutoTopUp
     public long? MonthlyCap { get; init; }
 
     /// <summary>
-    /// Absent charges the customer's default payment method.
+    /// The payment method charged; the customer's default when absent.
     /// </summary>
-    [JsonPropertyName("payment_method_id")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required string? PaymentMethodId { get; init; }
+    [JsonPropertyName("payment_method")]
+    public string? PaymentMethod { get; init; }
 
     /// <summary>
-    /// ACTIVE, DISABLED (terms kept) or SUSPENDED after repeated failed charges.
+    /// Whether it charges.
     /// </summary>
     [JsonPropertyName("status")]
     public required AutoTopUpStatus Status { get; init; }
 
     /// <summary>
-    /// Set while SUSPENDED: since when.
+    /// When it was suspended; absent unless <c>status</c> is <c>suspended</c>.
     /// </summary>
     [JsonPropertyName("suspended_at")]
     public DateTimeOffset? SuspendedAt { get; init; }
 
     /// <summary>
-    /// TO_TARGET only: the balance a top-up brings the wallet back to, in minor units.
+    /// With <c>to_target</c>: the balance each top-up buys back up to.
     /// </summary>
     [JsonPropertyName("target")]
     public long? Target { get; init; }
 
     /// <summary>
-    /// Tops up once the balance is at or below this, in minor units of the wallet.
+    /// The balance a top-up is bought at, once it falls to it.
     /// </summary>
     [JsonPropertyName("threshold")]
     public required long Threshold { get; init; }
@@ -122,7 +120,7 @@ public sealed partial record AutoTopUp
         && global::Meteroid.Equality.Equal(Method, other.Method)
         && global::Meteroid.Equality.Equal(Minimum, other.Minimum)
         && global::Meteroid.Equality.Equal(MonthlyCap, other.MonthlyCap)
-        && global::Meteroid.Equality.Equal(PaymentMethodId, other.PaymentMethodId)
+        && global::Meteroid.Equality.Equal(PaymentMethod, other.PaymentMethod)
         && global::Meteroid.Equality.Equal(Status, other.Status)
         && global::Meteroid.Equality.Equal(SuspendedAt, other.SuspendedAt)
         && global::Meteroid.Equality.Equal(Target, other.Target)
@@ -142,7 +140,7 @@ public sealed partial record AutoTopUp
         hash.Add(global::Meteroid.Equality.Hash(Method));
         hash.Add(global::Meteroid.Equality.Hash(Minimum));
         hash.Add(global::Meteroid.Equality.Hash(MonthlyCap));
-        hash.Add(global::Meteroid.Equality.Hash(PaymentMethodId));
+        hash.Add(global::Meteroid.Equality.Hash(PaymentMethod));
         hash.Add(global::Meteroid.Equality.Hash(Status));
         hash.Add(global::Meteroid.Equality.Hash(SuspendedAt));
         hash.Add(global::Meteroid.Equality.Hash(Target));

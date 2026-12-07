@@ -10,15 +10,26 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// An OAuth application registered by a platform
+/// An OAuth application of the platform: what an organization authorizes on the consent screen,
+/// and the client that exchanges its codes for tokens at <c>/api/v2/oauth/token</c>.
 /// </summary>
 public sealed partial record OAuthApp
 {
-    /// <summary>The <c>client_id</c> property.</summary>
+    /// <summary>
+    /// An inactive app cannot be authorized.
+    /// </summary>
+    [JsonPropertyName("active")]
+    public required bool Active { get; init; }
+
+    /// <summary>
+    /// The OAuth <c>client_id</c> the app's client authenticates with.
+    /// </summary>
     [JsonPropertyName("client_id")]
     public required string ClientId { get; init; }
 
-    /// <summary>The <c>client_secret_hint</c> property.</summary>
+    /// <summary>
+    /// The secret's last characters, to tell which one a client holds.
+    /// </summary>
     [JsonPropertyName("client_secret_hint")]
     public required string ClientSecretHint { get; init; }
 
@@ -30,29 +41,28 @@ public sealed partial record OAuthApp
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
-    /// <summary>The <c>is_active</c> property.</summary>
-    [JsonPropertyName("is_active")]
-    public required bool IsActive { get; init; }
-
     /// <summary>The <c>name</c> property.</summary>
     [JsonPropertyName("name")]
     public required string Name { get; init; }
 
-    /// <summary>The <c>organization_id</c> property.</summary>
-    [JsonPropertyName("organization_id")]
-    public required string OrganizationId { get; init; }
-
-    /// <summary>The <c>redirect_uris</c> property.</summary>
+    /// <summary>
+    /// Where the authorization endpoint may send the code back, matched exactly.
+    /// </summary>
     [JsonPropertyName("redirect_uris")]
     public required IReadOnlyList<string> RedirectUris { get; init; }
 
-    /// <summary>The <c>scopes</c> property.</summary>
+    /// <summary>
+    /// The scopes the app may be granted (<c>connect:full</c>, <c>billing:read</c>…), OAuth's own names.
+    /// </summary>
     [JsonPropertyName("scopes")]
     public required IReadOnlyList<string> Scopes { get; init; }
 
-    /// <summary>The <c>updated_at</c> property.</summary>
+    /// <summary>
+    /// Null: never changed since its creation.
+    /// </summary>
     [JsonPropertyName("updated_at")]
-    public DateTimeOffset? UpdatedAt { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required DateTimeOffset? UpdatedAt { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -63,13 +73,12 @@ public sealed partial record OAuthApp
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(OAuthApp? other) =>
         other is not null
+        && global::Meteroid.Equality.Equal(Active, other.Active)
         && global::Meteroid.Equality.Equal(ClientId, other.ClientId)
         && global::Meteroid.Equality.Equal(ClientSecretHint, other.ClientSecretHint)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
         && global::Meteroid.Equality.Equal(Id, other.Id)
-        && global::Meteroid.Equality.Equal(IsActive, other.IsActive)
         && global::Meteroid.Equality.Equal(Name, other.Name)
-        && global::Meteroid.Equality.Equal(OrganizationId, other.OrganizationId)
         && global::Meteroid.Equality.Equal(RedirectUris, other.RedirectUris)
         && global::Meteroid.Equality.Equal(Scopes, other.Scopes)
         && global::Meteroid.Equality.Equal(UpdatedAt, other.UpdatedAt)
@@ -79,13 +88,12 @@ public sealed partial record OAuthApp
     public override int GetHashCode()
     {
         var hash = new HashCode();
+        hash.Add(global::Meteroid.Equality.Hash(Active));
         hash.Add(global::Meteroid.Equality.Hash(ClientId));
         hash.Add(global::Meteroid.Equality.Hash(ClientSecretHint));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
         hash.Add(global::Meteroid.Equality.Hash(Id));
-        hash.Add(global::Meteroid.Equality.Hash(IsActive));
         hash.Add(global::Meteroid.Equality.Hash(Name));
-        hash.Add(global::Meteroid.Equality.Hash(OrganizationId));
         hash.Add(global::Meteroid.Equality.Hash(RedirectUris));
         hash.Add(global::Meteroid.Equality.Hash(Scopes));
         hash.Add(global::Meteroid.Equality.Hash(UpdatedAt));

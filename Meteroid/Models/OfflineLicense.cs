@@ -9,14 +9,22 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>OfflineLicense</c> object.</summary>
+/// <summary>
+/// A signed license for an air-gapped installation, and the license it was signed from.
+/// </summary>
 public sealed partial record OfflineLicense
 {
     /// <summary>
-    /// The signed license (a JWT) to install in the air-gapped installation.
+    /// The license it was signed from.
     /// </summary>
     [JsonPropertyName("license")]
-    public required string License { get; init; }
+    public required License License { get; init; }
+
+    /// <summary>
+    /// The signed license (a JWT) to install.
+    /// </summary>
+    [JsonPropertyName("offline_license")]
+    public required string OfflineLicenseValue { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -28,6 +36,7 @@ public sealed partial record OfflineLicense
     public bool Equals(OfflineLicense? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(License, other.License)
+        && global::Meteroid.Equality.Equal(OfflineLicenseValue, other.OfflineLicenseValue)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -35,6 +44,7 @@ public sealed partial record OfflineLicense
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(License));
+        hash.Add(global::Meteroid.Equality.Hash(OfflineLicenseValue));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

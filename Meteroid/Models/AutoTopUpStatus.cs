@@ -5,35 +5,38 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// Whether automatic top-up charges: <c>active</c> charges at the threshold; <c>disabled</c> is turned
+/// off, its terms kept; <c>suspended</c> stopped after failed or reversed payments, a price increase
+/// or a change of the customer's currency, or until the customer confirms terms an operator
+/// changed.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<AutoTopUpStatus>))]
 public readonly partial record struct AutoTopUpStatus(string Value) : IStringEnum<AutoTopUpStatus>
 {
-    /// <summary><c>ACTIVE</c></summary>
-    public static AutoTopUpStatus Active { get; } = new("ACTIVE");
+    /// <summary><c>active</c></summary>
+    public static AutoTopUpStatus Active { get; } = new("active");
 
-    /// <summary><c>DISABLED</c></summary>
-    public static AutoTopUpStatus Disabled { get; } = new("DISABLED");
+    /// <summary><c>disabled</c></summary>
+    public static AutoTopUpStatus Disabled { get; } = new("disabled");
 
-    /// <summary><c>SUSPENDED</c></summary>
-    public static AutoTopUpStatus Suspended { get; } = new("SUSPENDED");
+    /// <summary><c>suspended</c></summary>
+    public static AutoTopUpStatus Suspended { get; } = new("suspended");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "ACTIVE" or "DISABLED" or "SUSPENDED";
+    public bool IsKnown => Value is "active" or "disabled" or "suspended";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>ACTIVE</c></summary>
-        public const string Active = "ACTIVE";
+        /// <summary><c>active</c></summary>
+        public const string Active = "active";
 
-        /// <summary><c>DISABLED</c></summary>
-        public const string Disabled = "DISABLED";
+        /// <summary><c>disabled</c></summary>
+        public const string Disabled = "disabled";
 
-        /// <summary><c>SUSPENDED</c></summary>
-        public const string Suspended = "SUSPENDED";
+        /// <summary><c>suspended</c></summary>
+        public const string Suspended = "suspended";
     }
 
     static AutoTopUpStatus IStringEnum<AutoTopUpStatus>.FromValue(string value) => new(value);

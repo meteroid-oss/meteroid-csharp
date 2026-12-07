@@ -9,26 +9,43 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>Metric</c> object.</summary>
+/// <summary>
+/// What usage is measured by: the usage events carrying <c>event_code</c>, filtered, then aggregated
+/// per period.
+/// </summary>
 public sealed partial record Metric
 {
-    /// <summary>The <c>aggregation_key</c> property.</summary>
+    /// <summary>The <c>aggregation</c> property.</summary>
+    [JsonPropertyName("aggregation")]
+    public required Aggregation Aggregation { get; init; }
+
+    /// <summary>
+    /// The event property aggregated, for all but a count.
+    /// </summary>
     [JsonPropertyName("aggregation_key")]
     public string? AggregationKey { get; init; }
 
-    /// <summary>The <c>aggregation_type</c> property.</summary>
-    [JsonPropertyName("aggregation_type")]
-    public required BillingMetricAggregateEnum AggregationType { get; init; }
+    /// <summary>
+    /// Archived: off the catalog for new uses; what already names it keeps billing.
+    /// </summary>
+    [JsonPropertyName("archived")]
+    public required bool Archived { get; init; }
 
-    /// <summary>The <c>archived_at</c> property.</summary>
-    [JsonPropertyName("archived_at")]
-    public DateTimeOffset? ArchivedAt { get; init; }
-
-    /// <summary>The <c>attributed_to</c> property.</summary>
+    /// <summary>
+    /// Whose subscriptions bill its events.
+    /// </summary>
     [JsonPropertyName("attributed_to")]
     public required AttributedTo AttributedTo { get; init; }
 
-    /// <summary>The <c>code</c> property.</summary>
+    /// <summary>
+    /// The event property each invoice line is broken down by, still priced on its total.
+    /// </summary>
+    [JsonPropertyName("breakdown_by")]
+    public string? BreakdownBy { get; init; }
+
+    /// <summary>
+    /// Unique per tenant, immutable: what paths and references name the metric by.
+    /// </summary>
     [JsonPropertyName("code")]
     public required string Code { get; init; }
 
@@ -40,9 +57,27 @@ public sealed partial record Metric
     [JsonPropertyName("description")]
     public string? Description { get; init; }
 
-    /// <summary>The <c>filters</c> property.</summary>
+    /// <summary>
+    /// The code the usage events it reads carry; several metrics may read one.
+    /// </summary>
+    [JsonPropertyName("event_code")]
+    public required string EventCode { get; init; }
+
+    /// <summary>The <c>family</c> property.</summary>
+    [JsonPropertyName("family")]
+    public required ProductFamilyRef Family { get; init; }
+
+    /// <summary>
+    /// Only the events matching every one count; empty counts them all.
+    /// </summary>
     [JsonPropertyName("filters")]
-    public IReadOnlyList<MetricFilter>? Filters { get; init; }
+    public required IReadOnlyList<Filter> Filters { get; init; }
+
+    /// <summary>
+    /// The event property whose values are billed as lines of their own, each priced alone.
+    /// </summary>
+    [JsonPropertyName("group_by")]
+    public string? GroupBy { get; init; }
 
     /// <summary>The <c>id</c> property.</summary>
     [JsonPropertyName("id")]
@@ -52,47 +87,29 @@ public sealed partial record Metric
     [JsonPropertyName("name")]
     public required string Name { get; init; }
 
-    /// <summary>The <c>product_family_id</c> property.</summary>
-    [JsonPropertyName("product_family_id")]
-    public required string ProductFamilyId { get; init; }
+    /// <summary>
+    /// The product it measures.
+    /// </summary>
+    [JsonPropertyName("product")]
+    public ProductRef? Product { get; init; }
 
-    /// <summary>The <c>product_id</c> property.</summary>
-    [JsonPropertyName("product_id")]
-    public string? ProductId { get; init; }
-
-    /// <summary>The <c>segmentation_matrix</c> property.</summary>
-    [JsonPropertyName("segmentation_matrix")]
-    public MetricSegmentationMatrix? SegmentationMatrix { get; init; }
-
-    /// <summary>The <c>unit_conversion</c> property.</summary>
+    /// <summary>
+    /// How usage is scaled before it is priced; absent when it is priced as aggregated.
+    /// </summary>
     [JsonPropertyName("unit_conversion")]
     public UnitConversion? UnitConversion { get; init; }
 
     /// <summary>
-    /// What several units of the metric are called, e.g. <c>tokens</c>.
+    /// What several units are called (<c>tokens</c>); absent without a unit.
     /// </summary>
     [JsonPropertyName("unit_plural")]
     public string? UnitPlural { get; init; }
 
     /// <summary>
-    /// What one unit of the metric is called, e.g. <c>token</c>. Set together with <c>unit_plural</c>.
+    /// What one unit is called (<c>token</c>); absent without a unit.
     /// </summary>
     [JsonPropertyName("unit_singular")]
     public string? UnitSingular { get; init; }
-
-    /// <summary>
-    /// Event property, e.g. <c>project_id</c>, that breaks each invoice line down by value. The line is
-    /// still priced on its total usage, and each value shows its quantity and share of the amount.
-    /// </summary>
-    [JsonPropertyName("usage_breakdown_key")]
-    public string? UsageBreakdownKey { get; init; }
-
-    /// <summary>
-    /// Event property, e.g. <c>cluster_id</c>, whose values are billed as separate invoice lines, each
-    /// priced on its own usage.
-    /// </summary>
-    [JsonPropertyName("usage_group_key")]
-    public string? UsageGroupKey { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -103,48 +120,48 @@ public sealed partial record Metric
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(Metric? other) =>
         other is not null
+        && global::Meteroid.Equality.Equal(Aggregation, other.Aggregation)
         && global::Meteroid.Equality.Equal(AggregationKey, other.AggregationKey)
-        && global::Meteroid.Equality.Equal(AggregationType, other.AggregationType)
-        && global::Meteroid.Equality.Equal(ArchivedAt, other.ArchivedAt)
+        && global::Meteroid.Equality.Equal(Archived, other.Archived)
         && global::Meteroid.Equality.Equal(AttributedTo, other.AttributedTo)
+        && global::Meteroid.Equality.Equal(BreakdownBy, other.BreakdownBy)
         && global::Meteroid.Equality.Equal(Code, other.Code)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
         && global::Meteroid.Equality.Equal(Description, other.Description)
+        && global::Meteroid.Equality.Equal(EventCode, other.EventCode)
+        && global::Meteroid.Equality.Equal(Family, other.Family)
         && global::Meteroid.Equality.Equal(Filters, other.Filters)
+        && global::Meteroid.Equality.Equal(GroupBy, other.GroupBy)
         && global::Meteroid.Equality.Equal(Id, other.Id)
         && global::Meteroid.Equality.Equal(Name, other.Name)
-        && global::Meteroid.Equality.Equal(ProductFamilyId, other.ProductFamilyId)
-        && global::Meteroid.Equality.Equal(ProductId, other.ProductId)
-        && global::Meteroid.Equality.Equal(SegmentationMatrix, other.SegmentationMatrix)
+        && global::Meteroid.Equality.Equal(Product, other.Product)
         && global::Meteroid.Equality.Equal(UnitConversion, other.UnitConversion)
         && global::Meteroid.Equality.Equal(UnitPlural, other.UnitPlural)
         && global::Meteroid.Equality.Equal(UnitSingular, other.UnitSingular)
-        && global::Meteroid.Equality.Equal(UsageBreakdownKey, other.UsageBreakdownKey)
-        && global::Meteroid.Equality.Equal(UsageGroupKey, other.UsageGroupKey)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
+        hash.Add(global::Meteroid.Equality.Hash(Aggregation));
         hash.Add(global::Meteroid.Equality.Hash(AggregationKey));
-        hash.Add(global::Meteroid.Equality.Hash(AggregationType));
-        hash.Add(global::Meteroid.Equality.Hash(ArchivedAt));
+        hash.Add(global::Meteroid.Equality.Hash(Archived));
         hash.Add(global::Meteroid.Equality.Hash(AttributedTo));
+        hash.Add(global::Meteroid.Equality.Hash(BreakdownBy));
         hash.Add(global::Meteroid.Equality.Hash(Code));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
         hash.Add(global::Meteroid.Equality.Hash(Description));
+        hash.Add(global::Meteroid.Equality.Hash(EventCode));
+        hash.Add(global::Meteroid.Equality.Hash(Family));
         hash.Add(global::Meteroid.Equality.Hash(Filters));
+        hash.Add(global::Meteroid.Equality.Hash(GroupBy));
         hash.Add(global::Meteroid.Equality.Hash(Id));
         hash.Add(global::Meteroid.Equality.Hash(Name));
-        hash.Add(global::Meteroid.Equality.Hash(ProductFamilyId));
-        hash.Add(global::Meteroid.Equality.Hash(ProductId));
-        hash.Add(global::Meteroid.Equality.Hash(SegmentationMatrix));
+        hash.Add(global::Meteroid.Equality.Hash(Product));
         hash.Add(global::Meteroid.Equality.Hash(UnitConversion));
         hash.Add(global::Meteroid.Equality.Hash(UnitPlural));
         hash.Add(global::Meteroid.Equality.Hash(UnitSingular));
-        hash.Add(global::Meteroid.Equality.Hash(UsageBreakdownKey));
-        hash.Add(global::Meteroid.Equality.Hash(UsageGroupKey));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

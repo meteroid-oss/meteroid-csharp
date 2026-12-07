@@ -10,13 +10,17 @@ public class EventsTests
     [Fact]
     public async Task Ingest()
     {
-        using var mock = new PerseidMock(200, "application/json", "{}");
+        using var mock = new PerseidMock(
+            200,
+            "application/json",
+            "{\"accepted\":-9007199254740993,\"rejected\":[{\"event_id\":\"sample\",\"index\":-9007199254740993,\"message\":\"sample\",\"path\":\"sample\"}]}"
+        );
         await mock.Client.Events.IngestAsync(
-            PerseidMock.Decode<global::Meteroid.Models.IngestEventsRequest>(
-                "{\"events\":[{\"code\":\"sample\",\"customer_id\":\"sample\",\"event_id\":\"sample\"}]}"
+            PerseidMock.Decode<global::Meteroid.Models.IngestEvents>(
+                "{\"events\":[{\"code\":\"sample\",\"customer\":\"sample\",\"event_id\":\"sample\"}]}"
             )
         );
-        Assert.Equal(new[] { "POST /api/v1/events/ingest" }, mock.Requests);
+        Assert.Equal(new[] { "POST /api/v2/events/ingest" }, mock.Requests);
     }
 
     [Fact]
@@ -28,12 +32,12 @@ public class EventsTests
             "{\"ingested_at\":\"2023-12-31T23:59:59.999-05:30\"}"
         );
         await mock.Client.Events.AmendAsync(
-            "event_id",
-            PerseidMock.Decode<global::Meteroid.Models.AmendEventRequest>(
-                "{\"properties\":{\"alpha\":\"sample\"},\"timestamp\":\"2023-12-31T23:59:59.999-05:30\"}"
+            "id",
+            PerseidMock.Decode<global::Meteroid.Models.AmendEvent>(
+                "{\"customer\":\"sample\",\"properties\":{\"alpha\":\"sample\"},\"timestamp\":\"2024-03-15T10:30:45.123+02:00\"}"
             )
         );
-        Assert.Equal(new[] { "POST /api/v1/events/event_id/amend" }, mock.Requests);
+        Assert.Equal(new[] { "POST /api/v2/events/id/amend" }, mock.Requests);
     }
 
     [Fact]
@@ -45,9 +49,9 @@ public class EventsTests
             "{\"ingested_at\":\"2023-12-31T23:59:59.999-05:30\"}"
         );
         await mock.Client.Events.VoidAsync(
-            "event_id",
-            PerseidMock.Decode<global::Meteroid.Models.VoidEventRequest>("{}")
+            "id",
+            PerseidMock.Decode<global::Meteroid.Models.VoidEvent>("{\"customer\":\"sample\"}")
         );
-        Assert.Equal(new[] { "POST /api/v1/events/event_id/void" }, mock.Requests);
+        Assert.Equal(new[] { "POST /api/v2/events/id/void" }, mock.Requests);
     }
 }

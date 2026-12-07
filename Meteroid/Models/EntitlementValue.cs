@@ -9,6 +9,12 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
+/// <summary>
+/// The value a row gives, of the feature's type. A boolean takes <c>on</c> or <c>off</c>. A limit takes
+/// <c>limit</c>, <c>unlimited</c> or <c>off</c>: <c>off</c> means not entitled at all, while a limit of 0 is
+/// entitled to none. A limit counted from credits takes <c>on</c> or <c>off</c>: its amount is the
+/// customer's balance. A value feature takes <c>number</c>, <c>text</c> (also a select's option) or <c>json</c>.
+/// </summary>
 /// <remarks>
 /// Match on the nested variant records. <see cref="Unrecognized"/> holds variants added to the API
 /// after this SDK version, as raw JSON.
@@ -21,41 +27,89 @@ public abstract partial record EntitlementValue
     /// <summary>The <c>type</c> tag of this variant.</summary>
     public abstract string Type { get; }
 
-    /// <summary>The <c>BOOLEAN</c> variant.</summary>
+    /// <summary>The <c>on</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
-    public sealed record Boolean(BooleanEntitlementValue Value) : EntitlementValue
+    public sealed record On(OnValue Value) : EntitlementValue
     {
         /// <inheritdoc/>
-        public override string Type => "BOOLEAN";
+        public override string Type => "on";
     }
 
-    /// <summary>Wraps <paramref name="value"/> in <see cref="Boolean"/>.</summary>
+    /// <summary>Wraps <paramref name="value"/> in <see cref="On"/>.</summary>
     /// <param name="value">The fields of the variant.</param>
-    public static implicit operator EntitlementValue(BooleanEntitlementValue value) => new Boolean(value);
+    public static implicit operator EntitlementValue(OnValue value) => new On(value);
 
-    /// <summary>The <c>METERED</c> variant.</summary>
+    /// <summary>The <c>off</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
-    public sealed record Metered(MeteredEntitlementValue Value) : EntitlementValue
+    public sealed record Off(OffValue Value) : EntitlementValue
     {
         /// <inheritdoc/>
-        public override string Type => "METERED";
+        public override string Type => "off";
     }
 
-    /// <summary>Wraps <paramref name="value"/> in <see cref="Metered"/>.</summary>
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Off"/>.</summary>
     /// <param name="value">The fields of the variant.</param>
-    public static implicit operator EntitlementValue(MeteredEntitlementValue value) => new Metered(value);
+    public static implicit operator EntitlementValue(OffValue value) => new Off(value);
 
-    /// <summary>The <c>CONFIG</c> variant.</summary>
+    /// <summary>The <c>limit</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
-    public sealed record Config(ConfigEntitlementValue Value) : EntitlementValue
+    public sealed record Limit(LimitValue Value) : EntitlementValue
     {
         /// <inheritdoc/>
-        public override string Type => "CONFIG";
+        public override string Type => "limit";
     }
 
-    /// <summary>Wraps <paramref name="value"/> in <see cref="Config"/>.</summary>
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Limit"/>.</summary>
     /// <param name="value">The fields of the variant.</param>
-    public static implicit operator EntitlementValue(ConfigEntitlementValue value) => new Config(value);
+    public static implicit operator EntitlementValue(LimitValue value) => new Limit(value);
+
+    /// <summary>The <c>unlimited</c> variant.</summary>
+    /// <param name="Value">The fields of the variant.</param>
+    public sealed record Unlimited(UnlimitedValue Value) : EntitlementValue
+    {
+        /// <inheritdoc/>
+        public override string Type => "unlimited";
+    }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Unlimited"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator EntitlementValue(UnlimitedValue value) => new Unlimited(value);
+
+    /// <summary>The <c>number</c> variant.</summary>
+    /// <param name="Value">The fields of the variant.</param>
+    public sealed record Number(NumberValue Value) : EntitlementValue
+    {
+        /// <inheritdoc/>
+        public override string Type => "number";
+    }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Number"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator EntitlementValue(NumberValue value) => new Number(value);
+
+    /// <summary>The <c>text</c> variant.</summary>
+    /// <param name="Value">The fields of the variant.</param>
+    public sealed record Text(TextValue Value) : EntitlementValue
+    {
+        /// <inheritdoc/>
+        public override string Type => "text";
+    }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Text"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator EntitlementValue(TextValue value) => new Text(value);
+
+    /// <summary>The <c>json</c> variant.</summary>
+    /// <param name="Value">The fields of the variant.</param>
+    public sealed record Json(JsonValueModel Value) : EntitlementValue
+    {
+        /// <inheritdoc/>
+        public override string Type => "json";
+    }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Json"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator EntitlementValue(JsonValueModel value) => new Json(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
     /// <param name="Tag">The <c>type</c> of the variant.</param>
@@ -85,9 +139,13 @@ internal sealed class EntitlementValueConverter : JsonConverter<EntitlementValue
         var root = document.RootElement;
         return Json.Tag(root, "type") switch
         {
-            "BOOLEAN" => new EntitlementValue.Boolean(Json.Deserialize<BooleanEntitlementValue>(root, options)),
-            "METERED" => new EntitlementValue.Metered(Json.Deserialize<MeteredEntitlementValue>(root, options)),
-            "CONFIG" => new EntitlementValue.Config(Json.Deserialize<ConfigEntitlementValue>(root, options)),
+            "on" => new EntitlementValue.On(Json.Deserialize<OnValue>(root, options)),
+            "off" => new EntitlementValue.Off(Json.Deserialize<OffValue>(root, options)),
+            "limit" => new EntitlementValue.Limit(Json.Deserialize<LimitValue>(root, options)),
+            "unlimited" => new EntitlementValue.Unlimited(Json.Deserialize<UnlimitedValue>(root, options)),
+            "number" => new EntitlementValue.Number(Json.Deserialize<NumberValue>(root, options)),
+            "text" => new EntitlementValue.Text(Json.Deserialize<TextValue>(root, options)),
+            "json" => new EntitlementValue.Json(Json.Deserialize<JsonValueModel>(root, options)),
             var tag => new EntitlementValue.Unrecognized(tag ?? string.Empty, root.Clone()),
         };
     }
@@ -102,13 +160,25 @@ internal sealed class EntitlementValueConverter : JsonConverter<EntitlementValue
         var fields = new List<KeyValuePair<string, JsonNode?>>();
         switch (value)
         {
-            case EntitlementValue.Boolean variant:
+            case EntitlementValue.On variant:
                 fields.AddRange(Json.ToObject(variant.Value, options));
                 break;
-            case EntitlementValue.Metered variant:
+            case EntitlementValue.Off variant:
                 fields.AddRange(Json.ToObject(variant.Value, options));
                 break;
-            case EntitlementValue.Config variant:
+            case EntitlementValue.Limit variant:
+                fields.AddRange(Json.ToObject(variant.Value, options));
+                break;
+            case EntitlementValue.Unlimited variant:
+                fields.AddRange(Json.ToObject(variant.Value, options));
+                break;
+            case EntitlementValue.Number variant:
+                fields.AddRange(Json.ToObject(variant.Value, options));
+                break;
+            case EntitlementValue.Text variant:
+                fields.AddRange(Json.ToObject(variant.Value, options));
+                break;
+            case EntitlementValue.Json variant:
                 fields.AddRange(Json.ToObject(variant.Value, options));
                 break;
         }

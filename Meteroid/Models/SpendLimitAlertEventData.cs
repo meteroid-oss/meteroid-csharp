@@ -9,16 +9,19 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>SpendLimitAlertEventData</c> object.</summary>
+/// <summary>
+/// A customer's usage charges reached a percentage of a spend limit
+/// (<c>spend_limit.threshold_reached</c>), the limit itself (<c>spend_limit.reached</c>), or fell back under
+/// it (<c>spend_limit.cleared</c>). Amounts in minor units of <c>currency</c>. Meteroid never stops usage:
+/// <c>action</c> says what the limit's owner wants your product to do.
+/// </summary>
 public sealed partial record SpendLimitAlertEventData
 {
     /// <summary>The <c>action</c> property.</summary>
     [JsonPropertyName("action")]
-    public required WebhookOutSpendLimitAction Action { get; init; }
+    public required string Action { get; init; }
 
-    /// <summary>
-    /// The limit, in minor units of its currency.
-    /// </summary>
+    /// <summary>The <c>amount</c> property.</summary>
     [JsonPropertyName("amount")]
     public required long Amount { get; init; }
 
@@ -26,53 +29,44 @@ public sealed partial record SpendLimitAlertEventData
     [JsonPropertyName("as_of")]
     public required DateTimeOffset AsOf { get; init; }
 
-    /// <summary>
-    /// ISO 4217 code of the limit's currency.
-    /// </summary>
+    /// <summary>The <c>currency</c> property.</summary>
     [JsonPropertyName("currency")]
     public required string Currency { get; init; }
 
-    /// <summary>The <c>customer_alias</c> property.</summary>
-    [JsonPropertyName("customer_alias")]
-    public string? CustomerAlias { get; init; }
+    /// <summary>The <c>customer</c> property.</summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
-
-    /// <summary>
-    /// Always false: spend is computed from usage aggregated asynchronously.
-    /// </summary>
+    /// <summary>The <c>exact</c> property.</summary>
     [JsonPropertyName("exact")]
     public required bool Exact { get; init; }
 
     /// <summary>
-    /// When the earliest current billing period ends, resetting part or all of the spend.
+    /// When the earliest current billing period ends; absent without an active subscription.
     /// </summary>
     [JsonPropertyName("resets_at")]
     public DateOnly? ResetsAt { get; init; }
 
     /// <summary>The <c>set_by</c> property.</summary>
     [JsonPropertyName("set_by")]
-    public required WebhookOutSpendLimitSetBy SetBy { get; init; }
-
-    /// <summary>The <c>spend_limit_id</c> property.</summary>
-    [JsonPropertyName("spend_limit_id")]
-    public required string SpendLimitId { get; init; }
+    public required string SetBy { get; init; }
 
     /// <summary>
-    /// Percentage of the limit the notification is for; 100 is the limit itself, and on
-    /// <c>spend_limit.cleared</c> the limit the spend fell back under.
+    /// Usage charges of the current billing periods, usage not invoiced yet included.
     /// </summary>
-    [JsonPropertyName("threshold_pct")]
-    public required int ThresholdPct { get; init; }
+    [JsonPropertyName("spend")]
+    public required long Spend { get; init; }
+
+    /// <summary>The <c>spend_limit</c> property.</summary>
+    [JsonPropertyName("spend_limit")]
+    public required string SpendLimit { get; init; }
 
     /// <summary>
-    /// Usage charges of the current billing periods, in minor units, including usage not
-    /// invoiced yet.
+    /// The percent of the limit reached, <c>"100"</c> the limit itself.
     /// </summary>
-    [JsonPropertyName("used")]
-    public required long Used { get; init; }
+    [JsonPropertyName("threshold_percent")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public required decimal ThresholdPercent { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -87,14 +81,13 @@ public sealed partial record SpendLimitAlertEventData
         && global::Meteroid.Equality.Equal(Amount, other.Amount)
         && global::Meteroid.Equality.Equal(AsOf, other.AsOf)
         && global::Meteroid.Equality.Equal(Currency, other.Currency)
-        && global::Meteroid.Equality.Equal(CustomerAlias, other.CustomerAlias)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
         && global::Meteroid.Equality.Equal(Exact, other.Exact)
         && global::Meteroid.Equality.Equal(ResetsAt, other.ResetsAt)
         && global::Meteroid.Equality.Equal(SetBy, other.SetBy)
-        && global::Meteroid.Equality.Equal(SpendLimitId, other.SpendLimitId)
-        && global::Meteroid.Equality.Equal(ThresholdPct, other.ThresholdPct)
-        && global::Meteroid.Equality.Equal(Used, other.Used)
+        && global::Meteroid.Equality.Equal(Spend, other.Spend)
+        && global::Meteroid.Equality.Equal(SpendLimit, other.SpendLimit)
+        && global::Meteroid.Equality.Equal(ThresholdPercent, other.ThresholdPercent)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -105,14 +98,13 @@ public sealed partial record SpendLimitAlertEventData
         hash.Add(global::Meteroid.Equality.Hash(Amount));
         hash.Add(global::Meteroid.Equality.Hash(AsOf));
         hash.Add(global::Meteroid.Equality.Hash(Currency));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerAlias));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
         hash.Add(global::Meteroid.Equality.Hash(Exact));
         hash.Add(global::Meteroid.Equality.Hash(ResetsAt));
         hash.Add(global::Meteroid.Equality.Hash(SetBy));
-        hash.Add(global::Meteroid.Equality.Hash(SpendLimitId));
-        hash.Add(global::Meteroid.Equality.Hash(ThresholdPct));
-        hash.Add(global::Meteroid.Equality.Hash(Used));
+        hash.Add(global::Meteroid.Equality.Hash(Spend));
+        hash.Add(global::Meteroid.Equality.Hash(SpendLimit));
+        hash.Add(global::Meteroid.Equality.Hash(ThresholdPercent));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

@@ -5,41 +5,50 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// Why an invoice was issued: <c>recurring</c>, a period of a subscription; <c>one_off</c>, by hand or
+/// for a purchase; <c>adjustment</c>, what a subscription change billed at once (prorated seats, a
+/// plan or level change…); <c>usage_threshold</c>, usage billed early, past its threshold; <c>final</c>,
+/// what a subscription ended at once consumed after its period's own invoice.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<InvoiceType>))]
 public readonly partial record struct InvoiceType(string Value) : IStringEnum<InvoiceType>
 {
-    /// <summary><c>RECURRING</c></summary>
-    public static InvoiceType Recurring { get; } = new("RECURRING");
+    /// <summary><c>recurring</c></summary>
+    public static InvoiceType Recurring { get; } = new("recurring");
 
-    /// <summary><c>ONE_OFF</c></summary>
-    public static InvoiceType OneOff { get; } = new("ONE_OFF");
+    /// <summary><c>one_off</c></summary>
+    public static InvoiceType OneOff { get; } = new("one_off");
 
-    /// <summary><c>ADJUSTMENT</c></summary>
-    public static InvoiceType Adjustment { get; } = new("ADJUSTMENT");
+    /// <summary><c>adjustment</c></summary>
+    public static InvoiceType Adjustment { get; } = new("adjustment");
 
-    /// <summary><c>USAGE_THRESHOLD</c></summary>
-    public static InvoiceType UsageThreshold { get; } = new("USAGE_THRESHOLD");
+    /// <summary><c>usage_threshold</c></summary>
+    public static InvoiceType UsageThreshold { get; } = new("usage_threshold");
+
+    /// <summary><c>final</c></summary>
+    public static InvoiceType Final { get; } = new("final");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "RECURRING" or "ONE_OFF" or "ADJUSTMENT" or "USAGE_THRESHOLD";
+    public bool IsKnown => Value is "recurring" or "one_off" or "adjustment" or "usage_threshold" or "final";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>RECURRING</c></summary>
-        public const string Recurring = "RECURRING";
+        /// <summary><c>recurring</c></summary>
+        public const string Recurring = "recurring";
 
-        /// <summary><c>ONE_OFF</c></summary>
-        public const string OneOff = "ONE_OFF";
+        /// <summary><c>one_off</c></summary>
+        public const string OneOff = "one_off";
 
-        /// <summary><c>ADJUSTMENT</c></summary>
-        public const string Adjustment = "ADJUSTMENT";
+        /// <summary><c>adjustment</c></summary>
+        public const string Adjustment = "adjustment";
 
-        /// <summary><c>USAGE_THRESHOLD</c></summary>
-        public const string UsageThreshold = "USAGE_THRESHOLD";
+        /// <summary><c>usage_threshold</c></summary>
+        public const string UsageThreshold = "usage_threshold";
+
+        /// <summary><c>final</c></summary>
+        public const string Final = "final";
     }
 
     static InvoiceType IStringEnum<InvoiceType>.FromValue(string value) => new(value);

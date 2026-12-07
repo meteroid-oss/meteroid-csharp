@@ -10,35 +10,47 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A metric's usage over <c>[from, until)</c> that no subscription bills: only subscriptions for
-/// resources price the metric, and the usage is attributed to none of their resources.
+/// A stretch of a metric's usage no subscription bills.
 /// </summary>
 public sealed partial record UnattributedMetricUsage
 {
-    /// <summary>The <c>from</c> property.</summary>
+    /// <summary>
+    /// The stretch's start, inclusive.
+    /// </summary>
     [JsonPropertyName("from")]
     public required DateTimeOffset From { get; init; }
 
-    /// <summary>The <c>metric_code</c> property.</summary>
-    [JsonPropertyName("metric_code")]
-    public required string MetricCode { get; init; }
+    /// <summary>
+    /// The metric.
+    /// </summary>
+    [JsonPropertyName("metric")]
+    public required MetricRef Metric { get; init; }
 
-    /// <summary>The <c>metric_id</c> property.</summary>
-    [JsonPropertyName("metric_id")]
-    public required string MetricId { get; init; }
+    /// <summary>
+    /// The metric's name.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; init; }
 
-    /// <summary>The <c>metric_name</c> property.</summary>
-    [JsonPropertyName("metric_name")]
-    public required string MetricName { get; init; }
-
-    /// <summary>The <c>total_value</c> property.</summary>
-    [JsonPropertyName("total_value")]
+    /// <summary>
+    /// The usage no subscription bills, aggregated as the metric aggregates.
+    /// </summary>
+    [JsonPropertyName("quantity")]
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
-    public required decimal TotalValue { get; init; }
+    public required decimal Quantity { get; init; }
 
-    /// <summary>The <c>until</c> property.</summary>
-    [JsonPropertyName("until")]
-    public required DateTimeOffset Until { get; init; }
+    /// <summary>
+    /// The subscriptions for a resource pricing the metric then, none of whose resources the
+    /// usage is attributed to.
+    /// </summary>
+    [JsonPropertyName("subscriptions")]
+    public required IReadOnlyList<SubscriptionRef> Subscriptions { get; init; }
+
+    /// <summary>
+    /// The stretch's end, exclusive.
+    /// </summary>
+    [JsonPropertyName("to")]
+    public required DateTimeOffset To { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -50,11 +62,11 @@ public sealed partial record UnattributedMetricUsage
     public bool Equals(UnattributedMetricUsage? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(From, other.From)
-        && global::Meteroid.Equality.Equal(MetricCode, other.MetricCode)
-        && global::Meteroid.Equality.Equal(MetricId, other.MetricId)
-        && global::Meteroid.Equality.Equal(MetricName, other.MetricName)
-        && global::Meteroid.Equality.Equal(TotalValue, other.TotalValue)
-        && global::Meteroid.Equality.Equal(Until, other.Until)
+        && global::Meteroid.Equality.Equal(Metric, other.Metric)
+        && global::Meteroid.Equality.Equal(Name, other.Name)
+        && global::Meteroid.Equality.Equal(Quantity, other.Quantity)
+        && global::Meteroid.Equality.Equal(Subscriptions, other.Subscriptions)
+        && global::Meteroid.Equality.Equal(To, other.To)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -62,11 +74,11 @@ public sealed partial record UnattributedMetricUsage
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(From));
-        hash.Add(global::Meteroid.Equality.Hash(MetricCode));
-        hash.Add(global::Meteroid.Equality.Hash(MetricId));
-        hash.Add(global::Meteroid.Equality.Hash(MetricName));
-        hash.Add(global::Meteroid.Equality.Hash(TotalValue));
-        hash.Add(global::Meteroid.Equality.Hash(Until));
+        hash.Add(global::Meteroid.Equality.Hash(Metric));
+        hash.Add(global::Meteroid.Equality.Hash(Name));
+        hash.Add(global::Meteroid.Equality.Hash(Quantity));
+        hash.Add(global::Meteroid.Equality.Hash(Subscriptions));
+        hash.Add(global::Meteroid.Equality.Hash(To));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

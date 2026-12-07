@@ -18,25 +18,26 @@ public interface ICreditUnitsApi
     /// <summary>The same operations, returning the status and headers of the response with its body.</summary>
     ICreditUnitsApiWithRawResponse WithRawResponse { get; }
 
-    /// <summary>The <c>prices</c> operations.</summary>
-    ICreditUnitsPricesApi Prices { get; }
-
     /// <summary>
     /// List credit units
     /// </summary>
     /// <remarks>
-    /// The tenant's credit units (e.g. "Halyard credits"): denominations usage can be priced and
-    /// credit granted in, instead of money, each with its selling prices.
+    /// The tenant's credit units with their prices, newest first unless <c>order=asc</c>, paged by cursor;
+    /// archived ones only with <c>include_archived</c>.
     /// </remarks>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<CreditUnitListResponse> ListAsync(
+    /// <returns>Awaited, the first <see cref="CreditUnitsListPage"/>; enumerated with <c>await foreach</c>,
+    /// every item of every page, each page fetched as the enumeration reaches it.</returns>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    AsyncPager<CreditUnitsListPage, CreditUnit> ListAsync(
         CreditUnitsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -46,22 +47,25 @@ public interface ICreditUnitsApi
     /// Create a credit unit
     /// </summary>
     /// <remarks>
-    /// <c>code</c> and <c>precision</c> are immutable once created. Price usage in the unit with a plan fee's
-    /// <c>credit_unit</c>, grant it with a credit pack or a credit grant, and sell it with a top-up once
-    /// it has a <c>product_id</c> and a selling price.
+    /// Price usage in it with a charge's <c>credit_unit</c>, grant it with a credit pack, and sell it
+    /// once it has a <c>product</c> and a price. The unit is created with its product and prices at
+    /// once: a refused price creates nothing.
     /// </remarks>
-    /// <param name="creditUnitCreateRequest">The request body.</param>
+    /// <param name="createCreditUnit">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<CreditUnit> CreateAsync(
-        CreditUnitCreateRequest creditUnitCreateRequest,
+        CreateCreditUnit createCreditUnit,
+        CreditUnitsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -70,19 +74,20 @@ public interface ICreditUnitsApi
     /// Get a credit unit
     /// </summary>
     /// <remarks>
-    /// The unit with its active selling prices.
+    /// By id, or by code (matched upper-cased), with its price in each currency it is sold in.
     /// </remarks>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<CreditUnit> RetrieveAsync(
-        string id,
+        string idOrCode,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -91,25 +96,77 @@ public interface ICreditUnitsApi
     /// Update a credit unit
     /// </summary>
     /// <remarks>
-    /// Partial update: an absent field is left unchanged. <c>code</c> and <c>precision</c> are immutable and
-    /// cannot be changed here. Setting <c>archived: true</c> blocks the unit from new prices, packs and
-    /// grants; existing ones keep working.
+    /// A JSON merge patch; the code and the precision never change.
     /// </remarks>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="creditUnitUpdateRequest">The request body.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="updateCreditUnit">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<CreditUnit> UpdateAsync(
-        string id,
-        CreditUnitUpdateRequest creditUnitUpdateRequest,
+        string idOrCode,
+        UpdateCreditUnit updateCreditUnit,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Archive a credit unit
+    /// </summary>
+    /// <remarks>
+    /// No new price, pack or grant may use it; prices, packs and wallets in it keep working.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<CreditUnit> ArchiveAsync(
+        string idOrCode,
+        CreditUnitsArchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Unarchive a credit unit
+    /// </summary>
+    /// <remarks>
+    /// New prices, packs and grants may use it again. Refused (<c>403</c>) when credit pricing is not in
+    /// the organization's plan.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<CreditUnit> UnarchiveAsync(
+        string idOrCode,
+        CreditUnitsUnarchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -118,47 +175,70 @@ public interface ICreditUnitsApi
 /// <summary>The <c>credit_units</c> operations, returning the status and headers of the response with its body.</summary>
 public interface ICreditUnitsApiWithRawResponse
 {
-    /// <summary>The <c>prices</c> operations, returning the status and headers of the response with its body.</summary>
-    ICreditUnitsPricesApiWithRawResponse Prices { get; }
-
-    /// <summary><see cref="ICreditUnitsApi.ListAsync"/>, with the status and headers of the response.</summary>
+    /// <summary>The single request of a page of <see cref="ICreditUnitsApi.ListAsync"/>, with the status and headers of the response.</summary>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<CreditUnitListResponse>> ListAsync(
+    Task<ApiResponse<CreditUnitList>> ListAsync(
         CreditUnitsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="ICreditUnitsApi.CreateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="creditUnitCreateRequest">The request body.</param>
+    /// <param name="createCreditUnit">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<CreditUnit>> CreateAsync(
-        CreditUnitCreateRequest creditUnitCreateRequest,
+        CreateCreditUnit createCreditUnit,
+        CreditUnitsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="ICreditUnitsApi.RetrieveAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<CreditUnit>> RetrieveAsync(
-        string id,
+        string idOrCode,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="ICreditUnitsApi.UpdateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="id">The <c>id</c> path parameter.</param>
-    /// <param name="creditUnitUpdateRequest">The request body.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="updateCreditUnit">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<CreditUnit>> UpdateAsync(
-        string id,
-        CreditUnitUpdateRequest creditUnitUpdateRequest,
+        string idOrCode,
+        UpdateCreditUnit updateCreditUnit,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="ICreditUnitsApi.ArchiveAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<CreditUnit>> ArchiveAsync(
+        string idOrCode,
+        CreditUnitsArchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="ICreditUnitsApi.UnarchiveAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<CreditUnit>> UnarchiveAsync(
+        string idOrCode,
+        CreditUnitsUnarchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -170,7 +250,6 @@ public sealed partial class CreditUnitsApi : ICreditUnitsApi
     internal CreditUnitsApi(ApiTransport transport)
     {
         WithRawResponse = new(transport);
-        Prices = new(transport);
     }
 
     /// <inheritdoc cref="ICreditUnitsApi.WithRawResponse"/>
@@ -178,58 +257,89 @@ public sealed partial class CreditUnitsApi : ICreditUnitsApi
 
     ICreditUnitsApiWithRawResponse ICreditUnitsApi.WithRawResponse => WithRawResponse;
 
-    /// <inheritdoc cref="ICreditUnitsApi.Prices"/>
-    public CreditUnitsPricesApi Prices { get; }
-
-    ICreditUnitsPricesApi ICreditUnitsApi.Prices => Prices;
-
     /// <inheritdoc/>
-    public async Task<CreditUnitListResponse> ListAsync(
+    public AsyncPager<CreditUnitsListPage, CreditUnit> ListAsync(
         CreditUnitsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var response = await WithRawResponse
-            .ListAsync(options, requestOptions, cancellationToken)
-            .ConfigureAwait(false);
-        return response.Value;
+        return Paging.Cursor<CreditUnitsListPage, CreditUnitList, CreditUnit>(
+            options?.After,
+            (cursor, ct) => WithRawResponse.ListAsync((options ?? new()) with { After = cursor }, requestOptions, ct),
+            (body, items, next) => new(body, items, next),
+            body => body.Data,
+            body => body.HasMore,
+            (body, _) => body.NextCursor,
+            cancellationToken
+        );
     }
 
     /// <inheritdoc/>
     public async Task<CreditUnit> CreateAsync(
-        CreditUnitCreateRequest creditUnitCreateRequest,
+        CreateCreditUnit createCreditUnit,
+        CreditUnitsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .CreateAsync(creditUnitCreateRequest, requestOptions, cancellationToken)
+            .CreateAsync(createCreditUnit, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
     public async Task<CreditUnit> RetrieveAsync(
-        string id,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var response = await WithRawResponse.RetrieveAsync(id, requestOptions, cancellationToken).ConfigureAwait(false);
-        return response.Value;
-    }
-
-    /// <inheritdoc/>
-    public async Task<CreditUnit> UpdateAsync(
-        string id,
-        CreditUnitUpdateRequest creditUnitUpdateRequest,
+        string idOrCode,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .UpdateAsync(id, creditUnitUpdateRequest, requestOptions, cancellationToken)
+            .RetrieveAsync(idOrCode, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<CreditUnit> UpdateAsync(
+        string idOrCode,
+        UpdateCreditUnit updateCreditUnit,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .UpdateAsync(idOrCode, updateCreditUnit, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<CreditUnit> ArchiveAsync(
+        string idOrCode,
+        CreditUnitsArchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .ArchiveAsync(idOrCode, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<CreditUnit> UnarchiveAsync(
+        string idOrCode,
+        CreditUnitsUnarchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .UnarchiveAsync(idOrCode, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
@@ -243,34 +353,33 @@ public sealed class CreditUnitsApiWithRawResponse : ICreditUnitsApiWithRawRespon
     internal CreditUnitsApiWithRawResponse(ApiTransport transport)
     {
         _transport = transport;
-        Prices = new(transport);
     }
 
-    /// <inheritdoc cref="ICreditUnitsApiWithRawResponse.Prices"/>
-    public CreditUnitsPricesApiWithRawResponse Prices { get; }
-
-    ICreditUnitsPricesApiWithRawResponse ICreditUnitsApiWithRawResponse.Prices => Prices;
-
     /// <inheritdoc/>
-    public Task<ApiResponse<CreditUnitListResponse>> ListAsync(
+    public Task<ApiResponse<CreditUnitList>> ListAsync(
         CreditUnitsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var request = new ApiRequest(HttpMethod.Get, "/api/v1/credit-units", "credit_units.list");
+        var request = new ApiRequest(HttpMethod.Get, "/api/v2/credit-units", "credit_units.list");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         request.AddQuery("include_archived", options?.IncludeArchived);
+        request.AddQuery("limit", options?.Limit);
+        request.AddQuery("after", options?.After);
+        request.AddQuery("order", options?.Order);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.CreditUnitListResponse,
+            MeteroidJsonContext.Default.CreditUnitList,
             requestOptions,
             cancellationToken
         );
@@ -278,25 +387,28 @@ public sealed class CreditUnitsApiWithRawResponse : ICreditUnitsApiWithRawRespon
 
     /// <inheritdoc/>
     public Task<ApiResponse<CreditUnit>> CreateAsync(
-        CreditUnitCreateRequest creditUnitCreateRequest,
+        CreateCreditUnit createCreditUnit,
+        CreditUnitsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentNullException.ThrowIfNull(creditUnitCreateRequest);
+        ArgumentNullException.ThrowIfNull(createCreditUnit);
 
-        var request = new ApiRequest(HttpMethod.Post, "/api/v1/credit-units", "credit_units.create");
+        var request = new ApiRequest(HttpMethod.Post, "/api/v2/credit-units", "credit_units.create");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("409", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(creditUnitCreateRequest, MeteroidJsonContext.Default.CreditUnitCreateRequest);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(createCreditUnit, MeteroidJsonContext.Default.CreateCreditUnit);
         return _transport.SendJsonAsync(
             request,
             MeteroidJsonContext.Default.CreditUnit,
@@ -307,26 +419,27 @@ public sealed class CreditUnitsApiWithRawResponse : ICreditUnitsApiWithRawRespon
 
     /// <inheritdoc/>
     public Task<ApiResponse<CreditUnit>> RetrieveAsync(
-        string id,
+        string idOrCode,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(id);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
 
         var request = new ApiRequest(
             HttpMethod.Get,
-            $"/api/v1/credit-units/{Uri.EscapeDataString(id)}",
+            $"/api/v2/credit-units/{Uri.EscapeDataString(idOrCode)}",
             "credit_units.retrieve"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         return _transport.SendJsonAsync(
             request,
@@ -338,32 +451,33 @@ public sealed class CreditUnitsApiWithRawResponse : ICreditUnitsApiWithRawRespon
 
     /// <inheritdoc/>
     public Task<ApiResponse<CreditUnit>> UpdateAsync(
-        string id,
-        CreditUnitUpdateRequest creditUnitUpdateRequest,
+        string idOrCode,
+        UpdateCreditUnit updateCreditUnit,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(id);
-        ArgumentNullException.ThrowIfNull(creditUnitUpdateRequest);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
+        ArgumentNullException.ThrowIfNull(updateCreditUnit);
 
         var request = new ApiRequest(
             HttpMethod.Patch,
-            $"/api/v1/credit-units/{Uri.EscapeDataString(id)}",
+            $"/api/v2/credit-units/{Uri.EscapeDataString(idOrCode)}",
             "credit_units.update"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("409", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(creditUnitUpdateRequest, MeteroidJsonContext.Default.CreditUnitUpdateRequest);
+        request.SetJsonBody(updateCreditUnit, MeteroidJsonContext.Default.UpdateCreditUnit);
         return _transport.SendJsonAsync(
             request,
             MeteroidJsonContext.Default.CreditUnit,
@@ -371,4 +485,101 @@ public sealed class CreditUnitsApiWithRawResponse : ICreditUnitsApiWithRawRespon
             cancellationToken
         );
     }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<CreditUnit>> ArchiveAsync(
+        string idOrCode,
+        CreditUnitsArchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
+
+        var request = new ApiRequest(
+            HttpMethod.Post,
+            $"/api/v2/credit-units/{Uri.EscapeDataString(idOrCode)}/archive",
+            "credit_units.archive"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.CreditUnit,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<CreditUnit>> UnarchiveAsync(
+        string idOrCode,
+        CreditUnitsUnarchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
+
+        var request = new ApiRequest(
+            HttpMethod.Post,
+            $"/api/v2/credit-units/{Uri.EscapeDataString(idOrCode)}/unarchive",
+            "credit_units.unarchive"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.CreditUnit,
+            requestOptions,
+            cancellationToken
+        );
+    }
+}
+
+/// <summary>A page of <see cref="CreditUnitsApi.ListAsync"/>: its <see cref="CreditUnitList"/> body,
+/// whose properties it repeats, and the paging members.</summary>
+public sealed class CreditUnitsListPage : Page<CreditUnitsListPage, CreditUnitList, CreditUnit>
+{
+    /// <summary>A page of <paramref name="items"/> from <paramref name="body"/>, for fakes of the operation in tests.</summary>
+    /// <param name="body">The decoded response body.</param>
+    /// <param name="items">The items of the page.</param>
+    /// <param name="next">Fetches the next page; <c>null</c> on the last page.</param>
+    public CreditUnitsListPage(
+        CreditUnitList body,
+        IReadOnlyList<CreditUnit> items,
+        Func<CancellationToken, Task<CreditUnitsListPage>>? next = null
+    )
+        : base(body, items, next) { }
+
+    /// <inheritdoc cref="CreditUnitList.Data"/>
+    public IReadOnlyList<CreditUnit> Data => Body.Data;
+
+    /// <inheritdoc cref="CreditUnitList.HasMore"/>
+    public bool HasMore => Body.HasMore;
+
+    /// <inheritdoc cref="CreditUnitList.NextCursor"/>
+    public string? NextCursor => Body.NextCursor;
 }

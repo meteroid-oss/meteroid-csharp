@@ -12,7 +12,11 @@ namespace Meteroid;
 public sealed record InvoicesPaymentsCreateOptions
 {
     /// <summary>
-    /// Required; reuse it only to retry the same request
+    /// Makes a retry safe on operations whose <c>x-idempotency</c> is <c>required</c> (<c>400 idempotency_key_required</c> without it) or <c>optional</c>. Kept 24 hours.
+    /// - Same key and request: the first response is replayed (<c>Idempotent-Replayed: true</c>), or <c>409 idempotency_response_not_kept</c> if it was not kept (it held a secret, or was larger than 512 KB); read the resource by the problem's <c>id</c>.
+    /// - Same key, other request: <c>422 idempotency_key_reused</c>.
+    /// - First still running: <c>409 idempotency_request_in_progress</c>.
+    /// - First applied, response lost: <c>409 idempotency_response_lost</c>; read the resource.
     /// </summary>
     public required string IdempotencyKey { get; init; }
 }

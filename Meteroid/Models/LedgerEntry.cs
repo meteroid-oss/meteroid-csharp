@@ -10,54 +10,45 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One movement of a customer's credit.
+/// One movement of the customer's credit.
 /// </summary>
 public sealed partial record LedgerEntry
 {
     /// <summary>
-    /// Signed change to the credit on account, in minor units.
+    /// Signed change of the credit on account.
     /// </summary>
     [JsonPropertyName("amount")]
     public required long Amount { get; init; }
 
     /// <summary>
-    /// What the moved credit's grant pays: ALL any charge, USAGE only usage charges.
+    /// What the grant's credit pays.
     /// </summary>
     [JsonPropertyName("applies_to")]
-    public required CreditAppliesTo AppliesTo { get; init; }
+    public required AppliesTo AppliesTo { get; init; }
 
     /// <summary>
-    /// The credit on account after this entry, whatever it applies to.
+    /// The credit on account after it.
     /// </summary>
     [JsonPropertyName("balance_after")]
     public required long BalanceAfter { get; init; }
 
     /// <summary>
-    /// The share of its grant's cost this entry moved, signed like <c>amount</c>: for credit applied
-    /// to an invoice it is recognized revenue, for expired credit breakage, for a reversal a
-    /// refund. Absent when the grant has no cost.
+    /// The share of its grant's cost it moved, signed like <c>amount</c>.
     /// </summary>
     [JsonPropertyName("cost")]
-    public CreditCost? Cost { get; init; }
+    public Money? Cost { get; init; }
 
     /// <summary>
-    /// The grant the credit moved in or out of.
+    /// The credit note that gave the credit back or removed it.
     /// </summary>
-    [JsonPropertyName("credit_grant_id")]
-    public required string CreditGrantId { get; init; }
+    [JsonPropertyName("credit_note")]
+    public CreditNoteRef? CreditNote { get; init; }
 
     /// <summary>
-    /// The credit note that gave the credit back or took it back.
-    /// </summary>
-    [JsonPropertyName("credit_note_id")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required string? CreditNoteId { get; init; }
-
-    /// <summary>
-    /// The credit unit (its code) the amounts are in; absent for a currency.
+    /// The credit unit its amounts are in; absent for a currency.
     /// </summary>
     [JsonPropertyName("credit_unit")]
-    public string? CreditUnit { get; init; }
+    public CreditUnitRef? CreditUnit { get; init; }
 
     /// <summary>
     /// Decimal places of <c>credit_unit</c>: amounts are integers of 10^-precision credit.
@@ -66,38 +57,43 @@ public sealed partial record LedgerEntry
     public int? CreditUnitPrecision { get; init; }
 
     /// <summary>
-    /// Absent in a credit unit ledger.
+    /// The currency of its amounts (ISO 4217); absent for a credit unit ledger.
     /// </summary>
     [JsonPropertyName("currency")]
-    public Currency? Currency { get; init; }
+    public string? Currency { get; init; }
 
     /// <summary>
-    /// When the movement took effect; the ledger is ordered by it.
+    /// When the movement took effect: the ledger's order.
     /// </summary>
     [JsonPropertyName("effective_at")]
     public required DateTimeOffset EffectiveAt { get; init; }
 
     /// <summary>
-    /// The entry's id (<c>wle_…</c>).
+    /// The grant the credit moved in or out of.
+    /// </summary>
+    [JsonPropertyName("grant")]
+    public required string Grant { get; init; }
+
+    /// <summary>
+    /// The movement's id.
     /// </summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
     /// <summary>
-    /// The invoice the credit was applied to, bought on, or given back by.
+    /// The invoice the credit was applied to or given back by.
     /// </summary>
-    [JsonPropertyName("invoice_id")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required string? InvoiceId { get; init; }
+    [JsonPropertyName("invoice")]
+    public InvoiceRef? Invoice { get; init; }
 
     /// <summary>
-    /// Why the credit moved, as shown on the ledger.
+    /// Why the credit moved, as the ledger shows it.
     /// </summary>
     [JsonPropertyName("reason")]
     public required string Reason { get; init; }
 
     /// <summary>
-    /// When the movement was recorded.
+    /// When it was recorded.
     /// </summary>
     [JsonPropertyName("recorded_at")]
     public required DateTimeOffset RecordedAt { get; init; }
@@ -109,20 +105,16 @@ public sealed partial record LedgerEntry
     public string? Reference { get; init; }
 
     /// <summary>
-    /// Position within the currency's ledger in the order the movements took effect, from 1. A
-    /// movement recorded later with an earlier date shifts the positions after it: identify an
-    /// entry by its <c>id</c>.
+    /// Position in the wallet's ledger, from 1, in the order movements took effect.
     /// </summary>
     [JsonPropertyName("sequence")]
     public required long Sequence { get; init; }
 
     /// <summary>
-    /// The subscription the moved credit's grant belongs to; null when it pays any of the
-    /// customer's subscriptions.
+    /// The subscription the grant belongs to, when it belongs to one.
     /// </summary>
-    [JsonPropertyName("subscription_id")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required string? SubscriptionId { get; init; }
+    [JsonPropertyName("subscription")]
+    public SubscriptionRef? Subscription { get; init; }
 
     /// <summary>
     /// What moved the credit.
@@ -143,19 +135,19 @@ public sealed partial record LedgerEntry
         && global::Meteroid.Equality.Equal(AppliesTo, other.AppliesTo)
         && global::Meteroid.Equality.Equal(BalanceAfter, other.BalanceAfter)
         && global::Meteroid.Equality.Equal(Cost, other.Cost)
-        && global::Meteroid.Equality.Equal(CreditGrantId, other.CreditGrantId)
-        && global::Meteroid.Equality.Equal(CreditNoteId, other.CreditNoteId)
+        && global::Meteroid.Equality.Equal(CreditNote, other.CreditNote)
         && global::Meteroid.Equality.Equal(CreditUnit, other.CreditUnit)
         && global::Meteroid.Equality.Equal(CreditUnitPrecision, other.CreditUnitPrecision)
         && global::Meteroid.Equality.Equal(Currency, other.Currency)
         && global::Meteroid.Equality.Equal(EffectiveAt, other.EffectiveAt)
+        && global::Meteroid.Equality.Equal(Grant, other.Grant)
         && global::Meteroid.Equality.Equal(Id, other.Id)
-        && global::Meteroid.Equality.Equal(InvoiceId, other.InvoiceId)
+        && global::Meteroid.Equality.Equal(Invoice, other.Invoice)
         && global::Meteroid.Equality.Equal(Reason, other.Reason)
         && global::Meteroid.Equality.Equal(RecordedAt, other.RecordedAt)
         && global::Meteroid.Equality.Equal(Reference, other.Reference)
         && global::Meteroid.Equality.Equal(Sequence, other.Sequence)
-        && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
+        && global::Meteroid.Equality.Equal(Subscription, other.Subscription)
         && global::Meteroid.Equality.Equal(Type, other.Type)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
@@ -167,19 +159,19 @@ public sealed partial record LedgerEntry
         hash.Add(global::Meteroid.Equality.Hash(AppliesTo));
         hash.Add(global::Meteroid.Equality.Hash(BalanceAfter));
         hash.Add(global::Meteroid.Equality.Hash(Cost));
-        hash.Add(global::Meteroid.Equality.Hash(CreditGrantId));
-        hash.Add(global::Meteroid.Equality.Hash(CreditNoteId));
+        hash.Add(global::Meteroid.Equality.Hash(CreditNote));
         hash.Add(global::Meteroid.Equality.Hash(CreditUnit));
         hash.Add(global::Meteroid.Equality.Hash(CreditUnitPrecision));
         hash.Add(global::Meteroid.Equality.Hash(Currency));
         hash.Add(global::Meteroid.Equality.Hash(EffectiveAt));
+        hash.Add(global::Meteroid.Equality.Hash(Grant));
         hash.Add(global::Meteroid.Equality.Hash(Id));
-        hash.Add(global::Meteroid.Equality.Hash(InvoiceId));
+        hash.Add(global::Meteroid.Equality.Hash(Invoice));
         hash.Add(global::Meteroid.Equality.Hash(Reason));
         hash.Add(global::Meteroid.Equality.Hash(RecordedAt));
         hash.Add(global::Meteroid.Equality.Hash(Reference));
         hash.Add(global::Meteroid.Equality.Hash(Sequence));
-        hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
+        hash.Add(global::Meteroid.Equality.Hash(Subscription));
         hash.Add(global::Meteroid.Equality.Hash(Type));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();

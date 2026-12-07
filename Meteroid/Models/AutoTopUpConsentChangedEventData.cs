@@ -10,63 +10,54 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// The authorization of a wallet's automatic top-up was given, changed or withdrawn.
+/// An automatic top-up was turned on or off, or its terms changed.
 /// </summary>
 public sealed partial record AutoTopUpConsentChangedEventData
 {
-    /// <summary>
-    /// Who gave, changed or withdrew the authorization.
-    /// </summary>
+    /// <summary>The <c>actor</c> property.</summary>
     [JsonPropertyName("actor")]
-    public required Actor Actor { get; init; }
+    public required EventActor Actor { get; init; }
 
-    /// <summary>
-    /// When the authorization changed.
-    /// </summary>
+    /// <summary>The <c>changed_at</c> property.</summary>
     [JsonPropertyName("changed_at")]
     public required DateTimeOffset ChangedAt { get; init; }
 
-    /// <summary>
-    /// Identifies the terms authorized now, without disclosing payment details; absent when
-    /// withdrawn.
-    /// </summary>
+    /// <summary>The <c>configuration_revision</c> property.</summary>
     [JsonPropertyName("configuration_revision")]
     public string? ConfigurationRevision { get; init; }
 
-    /// <summary>
-    /// When that attestation was made.
-    /// </summary>
+    /// <summary>The <c>consent_attested_at</c> property.</summary>
     [JsonPropertyName("consent_attested_at")]
     public DateTimeOffset? ConsentAttestedAt { get; init; }
 
-    /// <summary>
-    /// Terms set by you rather than confirmed by the customer: who attested that the customer
-    /// agreed to automatic charges on them.
-    /// </summary>
+    /// <summary>The <c>consent_attested_by</c> property.</summary>
     [JsonPropertyName("consent_attested_by")]
-    public Actor? ConsentAttestedBy { get; init; }
+    public EventActor? ConsentAttestedBy { get; init; }
 
     /// <summary>
-    /// The wallet's currency (ISO 4217) or credit unit code.
+    /// The wallet's currency, or its credit unit's code.
     /// </summary>
     [JsonPropertyName("currency")]
     public required string Currency { get; init; }
 
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
+    /// <summary>The <c>customer</c> property.</summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
-    /// <summary>
-    /// Whether automatic top-up is authorized after this change.
-    /// </summary>
+    /// <summary>The <c>enabled</c> property.</summary>
     [JsonPropertyName("enabled")]
     public required bool Enabled { get; init; }
 
-    /// <summary>
-    /// Identifies the terms authorized before the change; absent when none were.
-    /// </summary>
+    /// <summary>The <c>previous_configuration_revision</c> property.</summary>
     [JsonPropertyName("previous_configuration_revision")]
     public string? PreviousConfigurationRevision { get; init; }
+
+    /// <summary>
+    /// The wallet, with its automatic top-up as changed, as <c>GET
+    /// /customers/{id}/wallets/{wallet}</c> reads it.
+    /// </summary>
+    [JsonPropertyName("wallet")]
+    public required Wallet Wallet { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -83,9 +74,10 @@ public sealed partial record AutoTopUpConsentChangedEventData
         && global::Meteroid.Equality.Equal(ConsentAttestedAt, other.ConsentAttestedAt)
         && global::Meteroid.Equality.Equal(ConsentAttestedBy, other.ConsentAttestedBy)
         && global::Meteroid.Equality.Equal(Currency, other.Currency)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
         && global::Meteroid.Equality.Equal(Enabled, other.Enabled)
         && global::Meteroid.Equality.Equal(PreviousConfigurationRevision, other.PreviousConfigurationRevision)
+        && global::Meteroid.Equality.Equal(Wallet, other.Wallet)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -98,9 +90,10 @@ public sealed partial record AutoTopUpConsentChangedEventData
         hash.Add(global::Meteroid.Equality.Hash(ConsentAttestedAt));
         hash.Add(global::Meteroid.Equality.Hash(ConsentAttestedBy));
         hash.Add(global::Meteroid.Equality.Hash(Currency));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
         hash.Add(global::Meteroid.Equality.Hash(Enabled));
         hash.Add(global::Meteroid.Equality.Hash(PreviousConfigurationRevision));
+        hash.Add(global::Meteroid.Equality.Hash(Wallet));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

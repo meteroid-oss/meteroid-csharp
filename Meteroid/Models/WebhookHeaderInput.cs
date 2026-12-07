@@ -10,20 +10,29 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A custom header to send with every delivery. A sensitive header is write-only:
-/// it is never returned, and on update sending it without a value keeps its value.
+/// A header to send with every delivery. A sensitive one is write-only; in a patch, one sent
+/// without a value keeps the value it has.
 /// </summary>
 public sealed partial record WebhookHeaderInput
 {
-    /// <summary>The <c>name</c> property.</summary>
+    /// <summary>
+    /// The header's name, unique ignoring case. Meteroid sets <c>webhook-*</c>, <c>svix-*</c>,
+    /// <c>proxy-*</c>, <c>content-type</c>, <c>user-agent</c> and the connection's headers (<c>host</c>,
+    /// <c>content-length</c>…): those are refused.
+    /// </summary>
     [JsonPropertyName("name")]
     public required string Name { get; init; }
 
-    /// <summary>The <c>sensitive</c> property.</summary>
+    /// <summary>
+    /// Write-only: its value is stored encrypted and never read back.
+    /// </summary>
     [JsonPropertyName("sensitive")]
     public bool? Sensitive { get; init; }
 
-    /// <summary>The <c>value</c> property.</summary>
+    /// <summary>
+    /// Its value, without a line break. Required, but on a sensitive header of a patch, where
+    /// leaving it out keeps the value it has.
+    /// </summary>
     [JsonPropertyName("value")]
     public string? Value { get; init; }
 

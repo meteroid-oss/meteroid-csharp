@@ -10,55 +10,36 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A wallet's balance fell below one of its low-balance thresholds.
+/// A wallet's balance (credit on account net of usage not invoiced yet) fell below one of its
+/// low-balance thresholds. Amounts in minor units of the wallet.
 /// </summary>
 public sealed partial record WalletBalanceLowEventData
 {
     /// <summary>
-    /// The balance when it fell below <c>threshold</c>, in minor units: the wallet's <c>balance</c>, all
-    /// its credit on account net of the unbilled usage it pays, including credit that belongs to
-    /// a subscription or is limited to usage or products. Sent once per crossing, for the lowest
-    /// threshold crossed; it re-arms once the balance is back at the threshold. Because that
-    /// credit counts here and not in <c>wallet.depleted</c>, a wallet can be depleted without this
-    /// event firing.
+    /// The balance that crossed the threshold.
     /// </summary>
     [JsonPropertyName("balance")]
     public required long Balance { get; init; }
 
-    /// <summary>
-    /// The credit unit (its code) the amounts are in; absent for a currency.
-    /// </summary>
-    [JsonPropertyName("credit_unit")]
-    public string? CreditUnit { get; init; }
+    /// <summary>The <c>customer</c> property.</summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
     /// <summary>
-    /// Decimal places of <c>credit_unit</c>: amounts are integers of 10^-precision credit.
-    /// </summary>
-    [JsonPropertyName("credit_unit_precision")]
-    public int? CreditUnitPrecision { get; init; }
-
-    /// <summary>
-    /// Absent when the amounts are in a credit unit.
-    /// </summary>
-    [JsonPropertyName("currency")]
-    public string? Currency { get; init; }
-
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
-
-    /// <summary>
-    /// The part of <c>balance</c> that pays any charge of any subscription: what automatic top-ups
-    /// refill and <c>wallet.depleted</c> watches. Absent on events recorded before it was reported.
+    /// The balance any subscription can use, when only part of <c>balance</c> is.
     /// </summary>
     [JsonPropertyName("shared_balance")]
     public long? SharedBalance { get; init; }
 
-    /// <summary>
-    /// The low-balance threshold crossed, in the same minor units.
-    /// </summary>
+    /// <summary>The <c>threshold</c> property.</summary>
     [JsonPropertyName("threshold")]
     public required long Threshold { get; init; }
+
+    /// <summary>
+    /// The wallet, as <c>GET /customers/{id}/wallets/{wallet}</c> reads it.
+    /// </summary>
+    [JsonPropertyName("wallet")]
+    public required Wallet Wallet { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -70,12 +51,10 @@ public sealed partial record WalletBalanceLowEventData
     public bool Equals(WalletBalanceLowEventData? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(Balance, other.Balance)
-        && global::Meteroid.Equality.Equal(CreditUnit, other.CreditUnit)
-        && global::Meteroid.Equality.Equal(CreditUnitPrecision, other.CreditUnitPrecision)
-        && global::Meteroid.Equality.Equal(Currency, other.Currency)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
         && global::Meteroid.Equality.Equal(SharedBalance, other.SharedBalance)
         && global::Meteroid.Equality.Equal(Threshold, other.Threshold)
+        && global::Meteroid.Equality.Equal(Wallet, other.Wallet)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -83,12 +62,10 @@ public sealed partial record WalletBalanceLowEventData
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(Balance));
-        hash.Add(global::Meteroid.Equality.Hash(CreditUnit));
-        hash.Add(global::Meteroid.Equality.Hash(CreditUnitPrecision));
-        hash.Add(global::Meteroid.Equality.Hash(Currency));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
         hash.Add(global::Meteroid.Equality.Hash(SharedBalance));
         hash.Add(global::Meteroid.Equality.Hash(Threshold));
+        hash.Add(global::Meteroid.Equality.Hash(Wallet));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

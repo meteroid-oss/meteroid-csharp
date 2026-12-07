@@ -11,36 +11,34 @@ namespace Meteroid;
 /// <summary>Query and header parameters of <see cref="PlansApi.ListAsync"/>.</summary>
 public sealed record PlansListOptions
 {
-    /// <summary>The <c>product_family_id</c> query parameter.</summary>
-    public string? ProductFamilyId { get; init; }
+    /// <summary>
+    /// Only the plans of this family, by code or id.
+    /// </summary>
+    public string? Family { get; init; }
 
     /// <summary>
-    /// Search by plan name
+    /// Only the plans in one of these statuses (repeat the parameter for several); left out,
+    /// every plan but the archived ones.
     /// </summary>
-    public string? Search { get; init; }
+    public List<PlanStatus>? Status { get; init; }
 
     /// <summary>
-    /// Filter by plan status (can be repeated)
+    /// The archived plans too; refused with <c>status</c>, which lists <c>archived</c> itself.
     /// </summary>
-    public List<PlanStatusEnum>? Status { get; init; }
+    public bool? IncludeArchived { get; init; }
 
     /// <summary>
-    /// Filter by plan type (can be repeated)
+    /// How many items, 1 to 100; 20 by default.
     /// </summary>
-    public List<PlanTypeEnum>? PlanType { get; init; }
+    public int? Limit { get; init; }
 
     /// <summary>
-    /// Sort order. Format: <c>column.direction</c>. Allowed columns: <c>name</c>, <c>status</c>, <c>plan_type</c>, <c>created_at</c>. Direction: <c>asc</c> or <c>desc</c>. Default: <c>created_at.desc</c>.
+    /// The <c>next_cursor</c> of the previous page; omit it for the first page. Send it back as is, with the same filters and <c>order</c>: pages never repeat or skip an item as the list changes. A cursor from another list is refused (<c>422 validation_failed</c>, <c>invalid</c> at <c>after</c>).
     /// </summary>
-    public string? OrderBy { get; init; }
+    public string? After { get; init; }
 
     /// <summary>
-    /// Page number (0-indexed)
+    /// <c>desc</c>, newest first (the default), or <c>asc</c>, oldest first.
     /// </summary>
-    public int? Page { get; init; }
-
-    /// <summary>
-    /// Number of items per page
-    /// </summary>
-    public int? PerPage { get; init; }
+    public Order? Order { get; init; }
 }

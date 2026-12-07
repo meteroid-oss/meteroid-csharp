@@ -10,48 +10,45 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A subscription's trial ends soon.
+/// A subscription's trial ends within 7 days, once per trial end (at its start when it is
+/// shorter).
 /// </summary>
 public sealed partial record TrialEndingEventData
 {
     /// <summary>
     /// When billing starts, the trial converting at its end; absent when its end cancels the
-    /// subscription or waits for a decision.
+    /// subscription, switches plan or waits for a decision.
     /// </summary>
-    [JsonPropertyName("billing_starts_on")]
-    public DateOnly? BillingStartsOn { get; init; }
+    [JsonPropertyName("billing_start_date")]
+    public DateOnly? BillingStartDate { get; init; }
 
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
+    /// <summary>The <c>customer</c> property.</summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
     /// <summary>
-    /// Whether the trial billed nothing: always for a trial started now.
+    /// The trial's end, exclusive.
     /// </summary>
-    [JsonPropertyName("free")]
-    public required bool Free { get; init; }
+    [JsonPropertyName("end_date")]
+    public required DateOnly EndDate { get; init; }
+
+    /// <summary>
+    /// What the trial's end is estimated to charge first, when it converts.
+    /// </summary>
+    [JsonPropertyName("first_charge_estimate")]
+    public FirstChargeEstimate? FirstChargeEstimate { get; init; }
 
     /// <summary>
     /// Whether the subscription has a payment method it is charged or invoiced with.
     /// </summary>
     [JsonPropertyName("has_payment_method")]
-    public bool? HasPaymentMethod { get; init; }
-
-    /// <summary>The <c>subscription_id</c> property.</summary>
-    [JsonPropertyName("subscription_id")]
-    public required string SubscriptionId { get; init; }
+    public required bool HasPaymentMethod { get; init; }
 
     /// <summary>
-    /// The trial's end, exclusive.
+    /// The subscription, as <c>GET /subscriptions/{id}</c> reads it.
     /// </summary>
-    [JsonPropertyName("trial_end")]
-    public required DateOnly TrialEnd { get; init; }
-
-    /// <summary>
-    /// The trial offer it was redeemed from.
-    /// </summary>
-    [JsonPropertyName("trial_offer_id")]
-    public string? TrialOfferId { get; init; }
+    [JsonPropertyName("subscription")]
+    public required Subscription Subscription { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -62,26 +59,24 @@ public sealed partial record TrialEndingEventData
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(TrialEndingEventData? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(BillingStartsOn, other.BillingStartsOn)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
-        && global::Meteroid.Equality.Equal(Free, other.Free)
+        && global::Meteroid.Equality.Equal(BillingStartDate, other.BillingStartDate)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
+        && global::Meteroid.Equality.Equal(EndDate, other.EndDate)
+        && global::Meteroid.Equality.Equal(FirstChargeEstimate, other.FirstChargeEstimate)
         && global::Meteroid.Equality.Equal(HasPaymentMethod, other.HasPaymentMethod)
-        && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
-        && global::Meteroid.Equality.Equal(TrialEnd, other.TrialEnd)
-        && global::Meteroid.Equality.Equal(TrialOfferId, other.TrialOfferId)
+        && global::Meteroid.Equality.Equal(Subscription, other.Subscription)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(BillingStartsOn));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
-        hash.Add(global::Meteroid.Equality.Hash(Free));
+        hash.Add(global::Meteroid.Equality.Hash(BillingStartDate));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
+        hash.Add(global::Meteroid.Equality.Hash(EndDate));
+        hash.Add(global::Meteroid.Equality.Hash(FirstChargeEstimate));
         hash.Add(global::Meteroid.Equality.Hash(HasPaymentMethod));
-        hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
-        hash.Add(global::Meteroid.Equality.Hash(TrialEnd));
-        hash.Add(global::Meteroid.Equality.Hash(TrialOfferId));
+        hash.Add(global::Meteroid.Equality.Hash(Subscription));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

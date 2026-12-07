@@ -11,9 +11,35 @@ namespace Meteroid;
 /// <summary>Query and header parameters of <see cref="CheckoutSessionsApi.ListAsync"/>.</summary>
 public sealed record CheckoutSessionsListOptions
 {
-    /// <summary>The <c>customer_id</c> query parameter.</summary>
-    public string? CustomerId { get; init; }
+    /// <summary>
+    /// How many items, 1 to 100; 20 by default.
+    /// </summary>
+    public int? Limit { get; init; }
 
-    /// <summary>The <c>status</c> query parameter.</summary>
-    public CheckoutSessionStatus? Status { get; init; }
+    /// <summary>
+    /// The <c>next_cursor</c> of the previous page; omit it for the first page. Send it back as is, with the same filters and <c>order</c>: pages never repeat or skip an item as the list changes. A cursor from another list is refused (<c>422 validation_failed</c>, <c>invalid</c> at <c>after</c>).
+    /// </summary>
+    public string? After { get; init; }
+
+    /// <summary>
+    /// <c>desc</c>, newest first (the default), or <c>asc</c>, oldest first.
+    /// </summary>
+    public Order? Order { get; init; }
+
+    /// <summary>
+    /// The customer's id, or its external id.
+    /// </summary>
+    public string? Customer { get; init; }
+
+    /// <summary>
+    /// Only the sessions of this subscription, by id or external id: the one an <c>on_checkout</c>
+    /// subscription was created with, or one that created it.
+    /// </summary>
+    public string? Subscription { get; init; }
+
+    /// <summary>
+    /// Only the sessions in one of these statuses: repeat the parameter for several
+    /// (<c>?status=created&amp;status=awaiting_payment</c>).
+    /// </summary>
+    public List<CheckoutStatus>? Status { get; init; }
 }

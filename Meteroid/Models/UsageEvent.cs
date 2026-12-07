@@ -9,34 +9,41 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>UsageEvent</c> object.</summary>
+/// <summary>
+/// A usage event a metric read, as metering keeps it.
+/// </summary>
 public sealed partial record UsageEvent
 {
     /// <summary>
-    /// The event's cost at the price in force, unrounded. Present for per-unit and matrix pricing
-    /// only: absent for tiered, volume, package and capacity pricing, whose price depends on the
-    /// whole period's usage, and for a metric whose unit conversion rounds.
+    /// Per-unit prices and rates by dimension only: absent for prices depending on the whole
+    /// period's usage, and for a metric whose unit conversion rounds.
     /// </summary>
     [JsonPropertyName("cost")]
-    public UsageCost? Cost { get; init; }
+    public EventCost? Cost { get; init; }
 
-    /// <summary>The <c>id</c> property.</summary>
+    /// <summary>
+    /// The id the event was ingested with.
+    /// </summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
-    /// <summary>The <c>properties</c> property.</summary>
+    /// <summary>
+    /// Its properties, each value as text.
+    /// </summary>
     [JsonPropertyName("properties")]
     public required IReadOnlyDictionary<string, string> Properties { get; init; }
 
     /// <summary>
-    /// Billed units the event adds. Absent when the metric's aggregation cannot be split per
-    /// event, or when the event does not count towards the metric.
+    /// The billed units it adds; absent when the aggregation cannot be split per event, or the
+    /// event does not count.
     /// </summary>
     [JsonPropertyName("quantity")]
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public decimal? Quantity { get; init; }
 
-    /// <summary>The <c>timestamp</c> property.</summary>
+    /// <summary>
+    /// When it happened: the <c>timestamp</c> it was ingested with.
+    /// </summary>
     [JsonPropertyName("timestamp")]
     public required DateTimeOffset Timestamp { get; init; }
 

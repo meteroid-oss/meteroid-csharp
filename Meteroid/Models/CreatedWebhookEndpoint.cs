@@ -10,75 +10,108 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// The signing secret is returned in full here and never again outside the reveal
-/// and rotate endpoints.
+/// The endpoint created, with its signing secret: read it again with <c>GET …/secret</c>.
 /// </summary>
 public sealed partial record CreatedWebhookEndpoint
 {
     /// <summary>
-    /// Failures since the last success, reset to 0 on any 2xx.
+    /// The API version its payloads are rendered at: the <c>Meteroid-Version</c> it was created at,
+    /// or the one a patch set: v2's envelopes, whose <c>data</c> reads as the resource's v2 GET.
+    /// Absent on an endpoint created through v1 (or the dashboard before it pinned versions),
+    /// which keeps v1's payloads. A pinned endpoint never changes shape: only a patch moves it.
+    /// </summary>
+    [JsonPropertyName("api_version")]
+    public string? ApiVersion { get; init; }
+
+    /// <summary>
+    /// Archived (<c>POST …/archive</c>): it receives nothing more, and is read only in that answer.
+    /// </summary>
+    [JsonPropertyName("archived")]
+    public required bool Archived { get; init; }
+
+    /// <summary>
+    /// When it was archived; absent on a live endpoint.
+    /// </summary>
+    [JsonPropertyName("archived_at")]
+    public DateTimeOffset? ArchivedAt { get; init; }
+
+    /// <summary>
+    /// Failures since the last success; 0 again on any 2xx.
     /// </summary>
     [JsonPropertyName("consecutive_failures")]
     public required int ConsecutiveFailures { get; init; }
 
-    /// <summary>The <c>created_at</c> property.</summary>
+    /// <summary>
+    /// When it was created.
+    /// </summary>
     [JsonPropertyName("created_at")]
     public required DateTimeOffset CreatedAt { get; init; }
 
-    /// <summary>The <c>description</c> property.</summary>
+    /// <summary>
+    /// What the endpoint is for, as the tenant wrote it.
+    /// </summary>
     [JsonPropertyName("description")]
     public string? Description { get; init; }
 
-    /// <summary>The <c>disabled</c> property.</summary>
+    /// <summary>
+    /// A disabled endpoint receives nothing: its deliveries are cancelled.
+    /// </summary>
     [JsonPropertyName("disabled")]
     public required bool Disabled { get; init; }
 
-    /// <summary>The <c>disabled_reason</c> property.</summary>
+    /// <summary>
+    /// Why it is disabled; absent while it is enabled.
+    /// </summary>
     [JsonPropertyName("disabled_reason")]
-    public WebhookEndpointDisabledReason? DisabledReason { get; init; }
+    public DisabledReason? DisabledReason { get; init; }
 
     /// <summary>
-    /// Subscribed event types. Empty means every event type of the endpoint's API version (API v1's on v1 payloads, every type on
-    /// API v2's) except Beta ones, which are sent only to endpoints that list them.
+    /// The event types it receives, as a payload's <c>type</c> names them (<c>invoice.paid</c>). Empty:
+    /// every event type of its <c>api_version</c> but the beta ones, sent only to endpoints naming
+    /// them; with no <c>api_version</c> (API v1's payloads), API v1's event types.
     /// </summary>
     [JsonPropertyName("event_types")]
-    public required IReadOnlyList<string> EventTypes { get; init; }
+    public required IReadOnlyList<EventType> EventTypes { get; init; }
 
     /// <summary>
-    /// Custom headers sent with every delivery.
+    /// The headers sent with every delivery, beside the signature's.
     /// </summary>
     [JsonPropertyName("headers")]
     public required IReadOnlyList<WebhookHeader> Headers { get; init; }
 
-    /// <summary>The <c>id</c> property.</summary>
+    /// <summary>
+    /// The endpoint's id, <c>whe_…</c>.
+    /// </summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
-    /// <summary>The <c>last_failure_at</c> property.</summary>
+    /// <summary>
+    /// When a delivery to it last failed.
+    /// </summary>
     [JsonPropertyName("last_failure_at")]
     public DateTimeOffset? LastFailureAt { get; init; }
 
-    /// <summary>The <c>last_success_at</c> property.</summary>
+    /// <summary>
+    /// When it last answered a delivery with a 2xx.
+    /// </summary>
     [JsonPropertyName("last_success_at")]
     public DateTimeOffset? LastSuccessAt { get; init; }
 
     /// <summary>
-    /// How many deliveries this endpoint may have in flight at once. Read-only; it is
-    /// set from the tenant's environment when the endpoint is created.
+    /// Deliveries in flight at once, at most; set from the tenant's environment.
     /// </summary>
     [JsonPropertyName("max_in_flight")]
     public required int MaxInFlight { get; init; }
 
     /// <summary>
-    /// A sensitive header still waits for its value; the endpoint cannot be enabled
-    /// until it is set.
+    /// A sensitive header waits for its value: the endpoint cannot be enabled before.
     /// </summary>
     [JsonPropertyName("needs_setup")]
     public required bool NeedsSetup { get; init; }
 
     /// <summary>
-    /// The endpoint was unreachable several times in a row: nothing is sent before
-    /// this time, then it is retried one delivery at a time until it answers again.
+    /// Unreachable several times in a row: nothing is sent before then, then one delivery at a
+    /// time until it answers.
     /// </summary>
     [JsonPropertyName("paused_until")]
     public DateTimeOffset? PausedUntil { get; init; }
@@ -89,15 +122,21 @@ public sealed partial record CreatedWebhookEndpoint
     [JsonPropertyName("rate_limit_per_sec")]
     public int? RateLimitPerSec { get; init; }
 
-    /// <summary>The <c>updated_at</c> property.</summary>
+    /// <summary>
+    /// When it last changed; absent if it never did.
+    /// </summary>
     [JsonPropertyName("updated_at")]
     public DateTimeOffset? UpdatedAt { get; init; }
 
-    /// <summary>The <c>url</c> property.</summary>
+    /// <summary>
+    /// The HTTPS URL deliveries are POSTed to.
+    /// </summary>
     [JsonPropertyName("url")]
     public required string Url { get; init; }
 
-    /// <summary>The <c>secret</c> property.</summary>
+    /// <summary>
+    /// The signing secret, <c>whsec_</c> and the base64 of 24 random bytes, as <c>WebhookSecret</c>'s.
+    /// </summary>
     [JsonPropertyName("secret")]
     public required string Secret { get; init; }
 
@@ -110,6 +149,9 @@ public sealed partial record CreatedWebhookEndpoint
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(CreatedWebhookEndpoint? other) =>
         other is not null
+        && global::Meteroid.Equality.Equal(ApiVersion, other.ApiVersion)
+        && global::Meteroid.Equality.Equal(Archived, other.Archived)
+        && global::Meteroid.Equality.Equal(ArchivedAt, other.ArchivedAt)
         && global::Meteroid.Equality.Equal(ConsecutiveFailures, other.ConsecutiveFailures)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
         && global::Meteroid.Equality.Equal(Description, other.Description)
@@ -133,6 +175,9 @@ public sealed partial record CreatedWebhookEndpoint
     public override int GetHashCode()
     {
         var hash = new HashCode();
+        hash.Add(global::Meteroid.Equality.Hash(ApiVersion));
+        hash.Add(global::Meteroid.Equality.Hash(Archived));
+        hash.Add(global::Meteroid.Equality.Hash(ArchivedAt));
         hash.Add(global::Meteroid.Equality.Hash(ConsecutiveFailures));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
         hash.Add(global::Meteroid.Equality.Hash(Description));

@@ -5,29 +5,30 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// <c>fixed</c> buys <c>amount</c> each time the balance falls to the threshold; <c>to_target</c> buys back up
+/// to <c>target</c>.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<AutoTopUpMethod>))]
 public readonly partial record struct AutoTopUpMethod(string Value) : IStringEnum<AutoTopUpMethod>
 {
-    /// <summary><c>FIXED</c></summary>
-    public static AutoTopUpMethod Fixed { get; } = new("FIXED");
+    /// <summary><c>fixed</c></summary>
+    public static AutoTopUpMethod Fixed { get; } = new("fixed");
 
-    /// <summary><c>TO_TARGET</c></summary>
-    public static AutoTopUpMethod ToTarget { get; } = new("TO_TARGET");
+    /// <summary><c>to_target</c></summary>
+    public static AutoTopUpMethod ToTarget { get; } = new("to_target");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "FIXED" or "TO_TARGET";
+    public bool IsKnown => Value is "fixed" or "to_target";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>FIXED</c></summary>
-        public const string Fixed = "FIXED";
+        /// <summary><c>fixed</c></summary>
+        public const string Fixed = "fixed";
 
-        /// <summary><c>TO_TARGET</c></summary>
-        public const string ToTarget = "TO_TARGET";
+        /// <summary><c>to_target</c></summary>
+        public const string ToTarget = "to_target";
     }
 
     static AutoTopUpMethod IStringEnum<AutoTopUpMethod>.FromValue(string value) => new(value);

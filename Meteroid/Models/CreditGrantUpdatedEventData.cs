@@ -10,67 +10,38 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A credit grant not in effect yet was dated again (the trial its offer counts from moved): its
-/// dates now. No credit moved.
+/// A grant not in effect yet was dated again, as the trial its offer counts from moved; no credit
+/// moved.
 /// </summary>
 public sealed partial record CreditGrantUpdatedEventData
 {
     /// <summary>
-    /// The products whose charges the grant pays; empty when it pays every product.
+    /// The grant, as <c>GET /customers/{id_or_external_id}/credit-grants/{id}</c> reads it.
     /// </summary>
-    [JsonPropertyName("applicable_product_ids")]
-    public required IReadOnlyList<string> ApplicableProductIds { get; init; }
+    [JsonPropertyName("credit_grant")]
+    public required CustomerCreditGrant CreditGrant { get; init; }
+
+    /// <summary>The <c>customer</c> property.</summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
     /// <summary>
-    /// What the grant pays: ALL any charge, USAGE only usage charges.
-    /// </summary>
-    [JsonPropertyName("applies_to")]
-    public required CreditAppliesTo AppliesTo { get; init; }
-
-    /// <summary>The <c>credit_grant_id</c> property.</summary>
-    [JsonPropertyName("credit_grant_id")]
-    public required string CreditGrantId { get; init; }
-
-    /// <summary>
-    /// The credit unit (its code) the grant is in; absent for a currency.
-    /// </summary>
-    [JsonPropertyName("credit_unit")]
-    public string? CreditUnit { get; init; }
-
-    /// <summary>
-    /// Decimal places of <c>credit_unit</c>.
-    /// </summary>
-    [JsonPropertyName("credit_unit_precision")]
-    public int? CreditUnitPrecision { get; init; }
-
-    /// <summary>
-    /// Absent when the grant is in a credit unit.
-    /// </summary>
-    [JsonPropertyName("currency")]
-    public string? Currency { get; init; }
-
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
-
-    /// <summary>
-    /// When the grant's credit becomes usable.
+    /// When its credit becomes usable, as dated again.
     /// </summary>
     [JsonPropertyName("effective_at")]
     public required DateTimeOffset EffectiveAt { get; init; }
 
     /// <summary>
-    /// When its credit expires; null when it never does.
+    /// When its credit expires, as dated again; absent when it never does.
     /// </summary>
     [JsonPropertyName("expires_at")]
     public DateTimeOffset? ExpiresAt { get; init; }
 
     /// <summary>
-    /// The subscription the grant belongs to: it pays only that subscription's charges. Null when
-    /// it pays any of the customer's subscriptions.
+    /// The wallet, as <c>GET /customers/{id}/wallets/{wallet}</c> reads it.
     /// </summary>
-    [JsonPropertyName("subscription_id")]
-    public string? SubscriptionId { get; init; }
+    [JsonPropertyName("wallet")]
+    public required Wallet Wallet { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -81,32 +52,22 @@ public sealed partial record CreditGrantUpdatedEventData
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(CreditGrantUpdatedEventData? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(ApplicableProductIds, other.ApplicableProductIds)
-        && global::Meteroid.Equality.Equal(AppliesTo, other.AppliesTo)
-        && global::Meteroid.Equality.Equal(CreditGrantId, other.CreditGrantId)
-        && global::Meteroid.Equality.Equal(CreditUnit, other.CreditUnit)
-        && global::Meteroid.Equality.Equal(CreditUnitPrecision, other.CreditUnitPrecision)
-        && global::Meteroid.Equality.Equal(Currency, other.Currency)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
+        && global::Meteroid.Equality.Equal(CreditGrant, other.CreditGrant)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
         && global::Meteroid.Equality.Equal(EffectiveAt, other.EffectiveAt)
         && global::Meteroid.Equality.Equal(ExpiresAt, other.ExpiresAt)
-        && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
+        && global::Meteroid.Equality.Equal(Wallet, other.Wallet)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(ApplicableProductIds));
-        hash.Add(global::Meteroid.Equality.Hash(AppliesTo));
-        hash.Add(global::Meteroid.Equality.Hash(CreditGrantId));
-        hash.Add(global::Meteroid.Equality.Hash(CreditUnit));
-        hash.Add(global::Meteroid.Equality.Hash(CreditUnitPrecision));
-        hash.Add(global::Meteroid.Equality.Hash(Currency));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
+        hash.Add(global::Meteroid.Equality.Hash(CreditGrant));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
         hash.Add(global::Meteroid.Equality.Hash(EffectiveAt));
         hash.Add(global::Meteroid.Equality.Hash(ExpiresAt));
-        hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
+        hash.Add(global::Meteroid.Equality.Hash(Wallet));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

@@ -12,39 +12,41 @@ namespace Meteroid.Models;
 /// <summary>
 /// A self-serve checkout was paid but its subscription could not be created (its resource was
 /// sold meanwhile, or is no longer the customer's): the payment is kept as the customer's credit
-/// and the checkout is cancelled.
+/// and the session is cancelled.
 /// </summary>
 public sealed partial record CheckoutPaymentKeptAsCreditEventData
 {
     /// <summary>
-    /// Credited to the customer, in the currency's minor units.
+    /// Credited to the customer, in minor units of <c>currency</c>.
     /// </summary>
     [JsonPropertyName("amount")]
     public required long Amount { get; init; }
 
-    /// <summary>The <c>checkout_session_id</c> property.</summary>
-    [JsonPropertyName("checkout_session_id")]
-    public required string CheckoutSessionId { get; init; }
+    /// <summary>
+    /// The checkout session, cancelled, as <c>GET /checkout-sessions/{id}</c> reads it.
+    /// </summary>
+    [JsonPropertyName("checkout_session")]
+    public required CheckoutSession CheckoutSession { get; init; }
 
     /// <summary>The <c>currency</c> property.</summary>
     [JsonPropertyName("currency")]
     public required string Currency { get; init; }
 
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
+    /// <summary>The <c>customer</c> property.</summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
     /// <summary>
     /// The payment kept as credit.
     /// </summary>
-    [JsonPropertyName("payment_id")]
-    public required string PaymentId { get; init; }
+    [JsonPropertyName("payment")]
+    public required string Payment { get; init; }
 
     /// <summary>
-    /// The plan version the checkout sold.
+    /// The plan the session sold, with its version.
     /// </summary>
-    [JsonPropertyName("plan_version_id")]
-    public string? PlanVersionId { get; init; }
+    [JsonPropertyName("plan")]
+    public PlanRef? Plan { get; init; }
 
     /// <summary>
     /// Why the subscription was refused.
@@ -55,8 +57,8 @@ public sealed partial record CheckoutPaymentKeptAsCreditEventData
     /// <summary>
     /// The resource the subscription was for; absent for the whole customer.
     /// </summary>
-    [JsonPropertyName("resource_id")]
-    public string? ResourceId { get; init; }
+    [JsonPropertyName("resource")]
+    public ResourceRef? Resource { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -68,13 +70,13 @@ public sealed partial record CheckoutPaymentKeptAsCreditEventData
     public bool Equals(CheckoutPaymentKeptAsCreditEventData? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(Amount, other.Amount)
-        && global::Meteroid.Equality.Equal(CheckoutSessionId, other.CheckoutSessionId)
+        && global::Meteroid.Equality.Equal(CheckoutSession, other.CheckoutSession)
         && global::Meteroid.Equality.Equal(Currency, other.Currency)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
-        && global::Meteroid.Equality.Equal(PaymentId, other.PaymentId)
-        && global::Meteroid.Equality.Equal(PlanVersionId, other.PlanVersionId)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
+        && global::Meteroid.Equality.Equal(Payment, other.Payment)
+        && global::Meteroid.Equality.Equal(Plan, other.Plan)
         && global::Meteroid.Equality.Equal(Reason, other.Reason)
-        && global::Meteroid.Equality.Equal(ResourceId, other.ResourceId)
+        && global::Meteroid.Equality.Equal(Resource, other.Resource)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -82,13 +84,13 @@ public sealed partial record CheckoutPaymentKeptAsCreditEventData
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(Amount));
-        hash.Add(global::Meteroid.Equality.Hash(CheckoutSessionId));
+        hash.Add(global::Meteroid.Equality.Hash(CheckoutSession));
         hash.Add(global::Meteroid.Equality.Hash(Currency));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
-        hash.Add(global::Meteroid.Equality.Hash(PaymentId));
-        hash.Add(global::Meteroid.Equality.Hash(PlanVersionId));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
+        hash.Add(global::Meteroid.Equality.Hash(Payment));
+        hash.Add(global::Meteroid.Equality.Hash(Plan));
         hash.Add(global::Meteroid.Equality.Hash(Reason));
-        hash.Add(global::Meteroid.Equality.Hash(ResourceId));
+        hash.Add(global::Meteroid.Equality.Hash(Resource));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

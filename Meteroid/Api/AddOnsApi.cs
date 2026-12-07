@@ -18,20 +18,25 @@ public interface IAddOnsApi
     /// <summary>The same operations, returning the status and headers of the response with its body.</summary>
     IAddOnsApiWithRawResponse WithRawResponse { get; }
 
-    /// <summary>The <c>entitlements</c> operations.</summary>
-    IAddOnsEntitlementsApi Entitlements { get; }
-
     /// <summary>
     /// List add-ons
     /// </summary>
+    /// <remarks>
+    /// The tenant's add-ons newest first unless <c>order=asc</c>, paged by cursor, each with its charge and
+    /// what it grants. Archived ones are left out unless <c>include_archived</c>.
+    /// </remarks>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>Awaited, the first <see cref="AddOnsListPage"/>; enumerated with <c>await foreach</c>,
     /// every item of every page, each page fetched as the enumeration reaches it.</returns>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     AsyncPager<AddOnsListPage, AddOn> ListAsync(
         AddOnsListOptions? options = null,
         RequestOptions? requestOptions = null,
@@ -41,31 +46,48 @@ public interface IAddOnsApi
     /// <summary>
     /// Create an add-on
     /// </summary>
-    /// <param name="createAddOnRequest">The request body.</param>
+    /// <remarks>
+    /// A priced charge of an existing product, sold beside plans whose versions offer it. Its
+    /// prices are per currency and cadence, each <c>*</c> (an add-on has no options); a charge without a
+    /// quantity, a preset or a price is refused.
+    /// </remarks>
+    /// <param name="createAddOn">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<AddOn> CreateAsync(
-        CreateAddOnRequest createAddOnRequest,
+        CreateAddOn createAddOn,
+        AddOnsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Get add-on details
+    /// Get an add-on
     /// </summary>
-    /// <param name="addonId">The <c>addon_id</c> path parameter.</param>
+    /// <remarks>
+    /// By id or code, archived or not, with its charge and what it grants.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<AddOn> RetrieveAsync(
-        string addonId,
+        string idOrCode,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -73,18 +95,25 @@ public interface IAddOnsApi
     /// <summary>
     /// Update an add-on
     /// </summary>
-    /// <param name="addonId">The <c>addon_id</c> path parameter.</param>
-    /// <param name="updateAddOnRequest">The request body.</param>
+    /// <remarks>
+    /// A JSON merge patch of its live fields; <c>prices</c> replaces every price of its charge. How the
+    /// charge bills its product is fixed once created.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="updateAddOn">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<AddOn> UpdateAsync(
-        string addonId,
-        UpdateAddOnRequest updateAddOnRequest,
+        string idOrCode,
+        UpdateAddOn updateAddOn,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -92,15 +121,25 @@ public interface IAddOnsApi
     /// <summary>
     /// Archive an add-on
     /// </summary>
-    /// <param name="addonId">The <c>addon_id</c> path parameter.</param>
+    /// <remarks>
+    /// No longer sold; the subscriptions holding it keep it.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task ArchiveAsync(
-        string addonId,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<AddOn> ArchiveAsync(
+        string idOrCode,
+        AddOnsArchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -108,15 +147,25 @@ public interface IAddOnsApi
     /// <summary>
     /// Unarchive an add-on
     /// </summary>
-    /// <param name="addonId">The <c>addon_id</c> path parameter.</param>
+    /// <remarks>
+    /// Sold again. Unarchiving a live add-on changes nothing.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task UnarchiveAsync(
-        string addonId,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<AddOn> UnarchiveAsync(
+        string idOrCode,
+        AddOnsUnarchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -125,67 +174,70 @@ public interface IAddOnsApi
 /// <summary>The <c>add_ons</c> operations, returning the status and headers of the response with its body.</summary>
 public interface IAddOnsApiWithRawResponse
 {
-    /// <summary>The <c>entitlements</c> operations, returning the status and headers of the response with its body.</summary>
-    IAddOnsEntitlementsApiWithRawResponse Entitlements { get; }
-
     /// <summary>The single request of a page of <see cref="IAddOnsApi.ListAsync"/>, with the status and headers of the response.</summary>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<AddOnListResponse>> ListAsync(
+    Task<ApiResponse<AddOnList>> ListAsync(
         AddOnsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IAddOnsApi.CreateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="createAddOnRequest">The request body.</param>
+    /// <param name="createAddOn">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<AddOn>> CreateAsync(
-        CreateAddOnRequest createAddOnRequest,
+        CreateAddOn createAddOn,
+        AddOnsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IAddOnsApi.RetrieveAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="addonId">The <c>addon_id</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<AddOn>> RetrieveAsync(
-        string addonId,
+        string idOrCode,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IAddOnsApi.UpdateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="addonId">The <c>addon_id</c> path parameter.</param>
-    /// <param name="updateAddOnRequest">The request body.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="updateAddOn">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<AddOn>> UpdateAsync(
-        string addonId,
-        UpdateAddOnRequest updateAddOnRequest,
+        string idOrCode,
+        UpdateAddOn updateAddOn,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IAddOnsApi.ArchiveAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="addonId">The <c>addon_id</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse> ArchiveAsync(
-        string addonId,
+    Task<ApiResponse<AddOn>> ArchiveAsync(
+        string idOrCode,
+        AddOnsArchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IAddOnsApi.UnarchiveAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="addonId">The <c>addon_id</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse> UnarchiveAsync(
-        string addonId,
+    Task<ApiResponse<AddOn>> UnarchiveAsync(
+        string idOrCode,
+        AddOnsUnarchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -197,18 +249,12 @@ public sealed partial class AddOnsApi : IAddOnsApi
     internal AddOnsApi(ApiTransport transport)
     {
         WithRawResponse = new(transport);
-        Entitlements = new(transport);
     }
 
     /// <inheritdoc cref="IAddOnsApi.WithRawResponse"/>
     public AddOnsApiWithRawResponse WithRawResponse { get; }
 
     IAddOnsApiWithRawResponse IAddOnsApi.WithRawResponse => WithRawResponse;
-
-    /// <inheritdoc cref="IAddOnsApi.Entitlements"/>
-    public AddOnsEntitlementsApi Entitlements { get; }
-
-    IAddOnsEntitlementsApi IAddOnsApi.Entitlements => Entitlements;
 
     /// <inheritdoc/>
     public AsyncPager<AddOnsListPage, AddOn> ListAsync(
@@ -217,72 +263,85 @@ public sealed partial class AddOnsApi : IAddOnsApi
         CancellationToken cancellationToken = default
     )
     {
-        return Paging.Numbered<AddOnsListPage, AddOnListResponse, AddOn>(
-            options?.Page ?? 0,
-            0,
-            pages: true,
-            (param, ct) => WithRawResponse.ListAsync((options ?? new()) with { Page = (int)param }, requestOptions, ct),
+        return Paging.Cursor<AddOnsListPage, AddOnList, AddOn>(
+            options?.After,
+            (cursor, ct) => WithRawResponse.ListAsync((options ?? new()) with { After = cursor }, requestOptions, ct),
             (body, items, next) => new(body, items, next),
             body => body.Data,
-            null,
-            body => (long?)body.PaginationMeta?.TotalPages,
+            body => body.HasMore,
+            (body, _) => body.NextCursor,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
     public async Task<AddOn> CreateAsync(
-        CreateAddOnRequest createAddOnRequest,
+        CreateAddOn createAddOn,
+        AddOnsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .CreateAsync(createAddOnRequest, requestOptions, cancellationToken)
+            .CreateAsync(createAddOn, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
     public async Task<AddOn> RetrieveAsync(
-        string addonId,
+        string idOrCode,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .RetrieveAsync(addonId, requestOptions, cancellationToken)
+            .RetrieveAsync(idOrCode, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
     public async Task<AddOn> UpdateAsync(
-        string addonId,
-        UpdateAddOnRequest updateAddOnRequest,
+        string idOrCode,
+        UpdateAddOn updateAddOn,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .UpdateAsync(addonId, updateAddOnRequest, requestOptions, cancellationToken)
+            .UpdateAsync(idOrCode, updateAddOn, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public Task ArchiveAsync(
-        string addonId,
+    public async Task<AddOn> ArchiveAsync(
+        string idOrCode,
+        AddOnsArchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
-    ) => WithRawResponse.ArchiveAsync(addonId, requestOptions, cancellationToken);
+    )
+    {
+        var response = await WithRawResponse
+            .ArchiveAsync(idOrCode, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
 
     /// <inheritdoc/>
-    public Task UnarchiveAsync(
-        string addonId,
+    public async Task<AddOn> UnarchiveAsync(
+        string idOrCode,
+        AddOnsUnarchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
-    ) => WithRawResponse.UnarchiveAsync(addonId, requestOptions, cancellationToken);
+    )
+    {
+        var response = await WithRawResponse
+            .UnarchiveAsync(idOrCode, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
 }
 
 /// <summary>The <c>add_ons</c> operations, returning the status and headers of the response with its body.</summary>
@@ -293,37 +352,33 @@ public sealed class AddOnsApiWithRawResponse : IAddOnsApiWithRawResponse
     internal AddOnsApiWithRawResponse(ApiTransport transport)
     {
         _transport = transport;
-        Entitlements = new(transport);
     }
 
-    /// <inheritdoc cref="IAddOnsApiWithRawResponse.Entitlements"/>
-    public AddOnsEntitlementsApiWithRawResponse Entitlements { get; }
-
-    IAddOnsEntitlementsApiWithRawResponse IAddOnsApiWithRawResponse.Entitlements => Entitlements;
-
     /// <inheritdoc/>
-    public Task<ApiResponse<AddOnListResponse>> ListAsync(
+    public Task<ApiResponse<AddOnList>> ListAsync(
         AddOnsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var request = new ApiRequest(HttpMethod.Get, "/api/v1/addons", "add_ons.list");
+        var request = new ApiRequest(HttpMethod.Get, "/api/v2/add-ons", "add_ons.list");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.AddQuery("search", options?.Search);
-        request.AddQuery("currency", options?.Currency);
         request.AddQuery("include_archived", options?.IncludeArchived);
-        request.AddQuery("order_by", options?.OrderBy);
-        request.AddQuery("page", options?.Page);
-        request.AddQuery("per_page", options?.PerPage);
+        request.AddQuery("limit", options?.Limit);
+        request.AddQuery("after", options?.After);
+        request.AddQuery("order", options?.Order);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.AddOnListResponse,
+            MeteroidJsonContext.Default.AddOnList,
             requestOptions,
             cancellationToken
         );
@@ -331,144 +386,173 @@ public sealed class AddOnsApiWithRawResponse : IAddOnsApiWithRawResponse
 
     /// <inheritdoc/>
     public Task<ApiResponse<AddOn>> CreateAsync(
-        CreateAddOnRequest createAddOnRequest,
+        CreateAddOn createAddOn,
+        AddOnsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentNullException.ThrowIfNull(createAddOnRequest);
+        ArgumentNullException.ThrowIfNull(createAddOn);
 
-        var request = new ApiRequest(HttpMethod.Post, "/api/v1/addons", "add_ons.create");
+        var request = new ApiRequest(HttpMethod.Post, "/api/v2/add-ons", "add_ons.create");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(createAddOnRequest, MeteroidJsonContext.Default.CreateAddOnRequest);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(createAddOn, MeteroidJsonContext.Default.CreateAddOn);
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.AddOn, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
     public Task<ApiResponse<AddOn>> RetrieveAsync(
-        string addonId,
+        string idOrCode,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(addonId);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
 
         var request = new ApiRequest(
             HttpMethod.Get,
-            $"/api/v1/addons/{Uri.EscapeDataString(addonId)}",
+            $"/api/v2/add-ons/{Uri.EscapeDataString(idOrCode)}",
             "add_ons.retrieve"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.AddOn, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
     public Task<ApiResponse<AddOn>> UpdateAsync(
-        string addonId,
-        UpdateAddOnRequest updateAddOnRequest,
+        string idOrCode,
+        UpdateAddOn updateAddOn,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(addonId);
-        ArgumentNullException.ThrowIfNull(updateAddOnRequest);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
+        ArgumentNullException.ThrowIfNull(updateAddOn);
 
         var request = new ApiRequest(
             HttpMethod.Patch,
-            $"/api/v1/addons/{Uri.EscapeDataString(addonId)}",
+            $"/api/v2/add-ons/{Uri.EscapeDataString(idOrCode)}",
             "add_ons.update"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(updateAddOnRequest, MeteroidJsonContext.Default.UpdateAddOnRequest);
+        request.SetJsonBody(updateAddOn, MeteroidJsonContext.Default.UpdateAddOn);
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.AddOn, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse> ArchiveAsync(
-        string addonId,
+    public Task<ApiResponse<AddOn>> ArchiveAsync(
+        string idOrCode,
+        AddOnsArchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(addonId);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v1/addons/{Uri.EscapeDataString(addonId)}/archive",
+            $"/api/v2/add-ons/{Uri.EscapeDataString(idOrCode)}/archive",
             "add_ons.archive"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        return _transport.SendAsync(request, requestOptions, cancellationToken);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.AddOn, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse> UnarchiveAsync(
-        string addonId,
+    public Task<ApiResponse<AddOn>> UnarchiveAsync(
+        string idOrCode,
+        AddOnsUnarchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(addonId);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v1/addons/{Uri.EscapeDataString(addonId)}/unarchive",
+            $"/api/v2/add-ons/{Uri.EscapeDataString(idOrCode)}/unarchive",
             "add_ons.unarchive"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        return _transport.SendAsync(request, requestOptions, cancellationToken);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.AddOn, requestOptions, cancellationToken);
     }
 }
 
-/// <summary>A page of <see cref="AddOnsApi.ListAsync"/>: its <see cref="AddOnListResponse"/> body,
+/// <summary>A page of <see cref="AddOnsApi.ListAsync"/>: its <see cref="AddOnList"/> body,
 /// whose properties it repeats, and the paging members.</summary>
-public sealed class AddOnsListPage : Page<AddOnsListPage, AddOnListResponse, AddOn>
+public sealed class AddOnsListPage : Page<AddOnsListPage, AddOnList, AddOn>
 {
     /// <summary>A page of <paramref name="items"/> from <paramref name="body"/>, for fakes of the operation in tests.</summary>
     /// <param name="body">The decoded response body.</param>
     /// <param name="items">The items of the page.</param>
     /// <param name="next">Fetches the next page; <c>null</c> on the last page.</param>
     public AddOnsListPage(
-        AddOnListResponse body,
+        AddOnList body,
         IReadOnlyList<AddOn> items,
         Func<CancellationToken, Task<AddOnsListPage>>? next = null
     )
         : base(body, items, next) { }
 
-    /// <inheritdoc cref="AddOnListResponse.Data"/>
+    /// <inheritdoc cref="AddOnList.Data"/>
     public IReadOnlyList<AddOn> Data => Body.Data;
 
-    /// <inheritdoc cref="AddOnListResponse.PaginationMeta"/>
-    public PaginationResponse PaginationMeta => Body.PaginationMeta;
+    /// <inheritdoc cref="AddOnList.HasMore"/>
+    public bool HasMore => Body.HasMore;
+
+    /// <inheritdoc cref="AddOnList.NextCursor"/>
+    public string? NextCursor => Body.NextCursor;
 }

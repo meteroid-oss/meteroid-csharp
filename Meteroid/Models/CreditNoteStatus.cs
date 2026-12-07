@@ -5,35 +5,36 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// Where a credit note is: <c>draft</c>, not issued yet, its credit not applied; <c>finalized</c>, issued,
+/// its credit applied as its <c>type</c> says; <c>voided</c>, cancelled.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<CreditNoteStatus>))]
 public readonly partial record struct CreditNoteStatus(string Value) : IStringEnum<CreditNoteStatus>
 {
-    /// <summary><c>DRAFT</c></summary>
-    public static CreditNoteStatus Draft { get; } = new("DRAFT");
+    /// <summary><c>draft</c></summary>
+    public static CreditNoteStatus Draft { get; } = new("draft");
 
-    /// <summary><c>FINALIZED</c></summary>
-    public static CreditNoteStatus Finalized { get; } = new("FINALIZED");
+    /// <summary><c>finalized</c></summary>
+    public static CreditNoteStatus Finalized { get; } = new("finalized");
 
-    /// <summary><c>VOIDED</c></summary>
-    public static CreditNoteStatus Voided { get; } = new("VOIDED");
+    /// <summary><c>voided</c></summary>
+    public static CreditNoteStatus Voided { get; } = new("voided");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "DRAFT" or "FINALIZED" or "VOIDED";
+    public bool IsKnown => Value is "draft" or "finalized" or "voided";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>DRAFT</c></summary>
-        public const string Draft = "DRAFT";
+        /// <summary><c>draft</c></summary>
+        public const string Draft = "draft";
 
-        /// <summary><c>FINALIZED</c></summary>
-        public const string Finalized = "FINALIZED";
+        /// <summary><c>finalized</c></summary>
+        public const string Finalized = "finalized";
 
-        /// <summary><c>VOIDED</c></summary>
-        public const string Voided = "VOIDED";
+        /// <summary><c>voided</c></summary>
+        public const string Voided = "voided";
     }
 
     static CreditNoteStatus IStringEnum<CreditNoteStatus>.FromValue(string value) => new(value);

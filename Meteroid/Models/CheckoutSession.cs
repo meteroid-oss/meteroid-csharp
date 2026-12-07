@@ -9,54 +9,91 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>CheckoutSession</c> object.</summary>
+/// <summary>
+/// A hosted checkout: the customer pays on <c>url</c>, which creates (or changes) the subscription.
+/// The quantities, levels and charges asked are the page's and the subscription's, not read back
+/// here; a list item carries no <c>url</c> (read it on the session).
+/// </summary>
 public sealed partial record CheckoutSession
 {
-    /// <summary>The <c>billing_day_anchor</c> property.</summary>
+    /// <summary>
+    /// The add-ons bought with it.
+    /// </summary>
+    [JsonPropertyName("add_ons")]
+    public required IReadOnlyList<CheckoutAddOn> AddOns { get; init; }
+
+    /// <summary>
+    /// What the subscription bills each period once its trial ends; read on a single session
+    /// with a trial.
+    /// </summary>
+    [JsonPropertyName("after_trial")]
+    public AfterTrial? AfterTrial { get; init; }
+
+    /// <summary>
+    /// The day of the month periods start on; the start date's when absent.
+    /// </summary>
     [JsonPropertyName("billing_day_anchor")]
     public int? BillingDayAnchor { get; init; }
 
-    /// <summary>The <c>billing_start_date</c> property.</summary>
-    [JsonPropertyName("billing_start_date")]
-    public DateOnly? BillingStartDate { get; init; }
-
-    /// <summary>The <c>cancel_url</c> property.</summary>
+    /// <summary>
+    /// Where the customer may leave to without paying.
+    /// </summary>
     [JsonPropertyName("cancel_url")]
     public string? CancelUrl { get; init; }
 
-    /// <summary>The <c>checkout_type</c> property.</summary>
-    [JsonPropertyName("checkout_type")]
-    public required CheckoutType CheckoutType { get; init; }
-
-    /// <summary>The <c>checkout_url</c> property.</summary>
-    [JsonPropertyName("checkout_url")]
-    public string? CheckoutUrl { get; init; }
-
-    /// <summary>The <c>completed_at</c> property.</summary>
+    /// <summary>
+    /// When it was paid.
+    /// </summary>
     [JsonPropertyName("completed_at")]
     public DateTimeOffset? CompletedAt { get; init; }
 
-    /// <summary>The <c>coupon_code</c> property.</summary>
-    [JsonPropertyName("coupon_code")]
-    public string? CouponCode { get; init; }
+    /// <summary>
+    /// A coupon deleted since the session was created is left out.
+    /// </summary>
+    [JsonPropertyName("coupons")]
+    public required IReadOnlyList<CouponRef> Coupons { get; init; }
 
-    /// <summary>The <c>created_at</c> property.</summary>
+    /// <summary>
+    /// When it was created.
+    /// </summary>
     [JsonPropertyName("created_at")]
     public required DateTimeOffset CreatedAt { get; init; }
 
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
+    /// <summary>
+    /// The customer checking out.
+    /// </summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
     /// <summary>
-    /// When the session expires. None means the session never expires.
+    /// The day the subscription stops renewing; it renews until cancelled when absent.
+    /// </summary>
+    [JsonPropertyName("end_date")]
+    public DateOnly? EndDate { get; init; }
+
+    /// <summary>
+    /// Absent: it never expires.
     /// </summary>
     [JsonPropertyName("expires_at")]
     public DateTimeOffset? ExpiresAt { get; init; }
 
-    /// <summary>The <c>id</c> property.</summary>
+    /// <summary>
+    /// The session's id.
+    /// </summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
+
+    /// <summary>
+    /// The invoicing terms of the subscription it creates.
+    /// </summary>
+    [JsonPropertyName("invoicing")]
+    public required CheckoutInvoicing Invoicing { get; init; }
+
+    /// <summary>
+    /// The integrator's own key-value data, as sent.
+    /// </summary>
+    [JsonPropertyName("metadata")]
+    public IReadOnlyDictionary<string, JsonNode>? Metadata { get; init; }
 
     /// <summary>
     /// With <c>metric_not_attributed</c>: the codes of the metrics it prices that are not attributed
@@ -65,50 +102,72 @@ public sealed partial record CheckoutSession
     [JsonPropertyName("metrics_not_attributed")]
     public IReadOnlyList<string>? MetricsNotAttributed { get; init; }
 
-    /// <summary>The <c>net_terms</c> property.</summary>
-    [JsonPropertyName("net_terms")]
-    public int? NetTerms { get; init; }
+    /// <summary>
+    /// What the subscription it creates is given beside its plan, as asked; absent when left out
+    /// (the plan's start offer, nothing when the customer already had it).
+    /// </summary>
+    [JsonPropertyName("offer")]
+    public SubscriptionOfferInput? Offer { get; init; }
 
     /// <summary>
-    /// The alias of the plan option bought.
+    /// The plan bought, with its version and option.
     /// </summary>
-    [JsonPropertyName("option")]
-    public string? Option { get; init; }
-
-    /// <summary>The <c>payment_methods_config</c> property.</summary>
-    [JsonPropertyName("payment_methods_config")]
-    public PaymentMethodsConfig? PaymentMethodsConfig { get; init; }
-
-    /// <summary>The <c>plan_version_id</c> property.</summary>
-    [JsonPropertyName("plan_version_id")]
-    public required string PlanVersionId { get; init; }
+    [JsonPropertyName("plan")]
+    public required PlanRef Plan { get; init; }
 
     /// <summary>
-    /// The stored resource the subscription is for; absent for the customer.
+    /// The resource the subscription is for; none: the whole customer.
     /// </summary>
-    [JsonPropertyName("resource_id")]
-    public string? ResourceId { get; init; }
+    [JsonPropertyName("resource")]
+    public ResourceRef? Resource { get; init; }
 
-    /// <summary>The <c>status</c> property.</summary>
+    /// <summary>
+    /// When billing starts; the day it is paid when absent.
+    /// </summary>
+    [JsonPropertyName("start_date")]
+    public DateOnly? StartDate { get; init; }
+
+    /// <summary>
+    /// Where it stands.
+    /// </summary>
     [JsonPropertyName("status")]
-    public required CheckoutSessionStatus Status { get; init; }
+    public required CheckoutStatus Status { get; init; }
 
-    /// <summary>The <c>subscription_id</c> property.</summary>
-    [JsonPropertyName("subscription_id")]
-    public string? SubscriptionId { get; init; }
+    /// <summary>
+    /// The subscription created (or changed) by the checkout.
+    /// </summary>
+    [JsonPropertyName("subscription")]
+    public SubscriptionRef? Subscription { get; init; }
 
-    /// <summary>The <c>success_url</c> property.</summary>
+    /// <summary>
+    /// Where the customer is sent once paid, <c>checkout_session_id</c> appended.
+    /// </summary>
     [JsonPropertyName("success_url")]
     public string? SuccessUrl { get; init; }
 
-    /// <summary>The <c>trial_duration_days</c> property.</summary>
-    [JsonPropertyName("trial_duration_days")]
-    public int? TrialDurationDays { get; init; }
+    /// <summary>
+    /// The trial the subscription it creates asks for, as sent, its plans by code; absent when
+    /// left out (the chosen offer's).
+    /// </summary>
+    [JsonPropertyName("trial")]
+    public SubscriptionTrialInput? Trial { get; init; }
+
+    /// <summary>
+    /// What it buys.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required CheckoutKind Type { get; init; }
+
+    /// <summary>
+    /// The hosted page, while the customer can pay.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string? Url { get; init; }
 
     /// <summary>
     /// On creation, what its subscription would be accepted with: <c>plan_sold_for_mismatch</c> (the
     /// plan is sold for another target), <c>metric_not_attributed</c> (its resource would never bill
-    /// some metrics it prices, listed in <c>metrics_not_attributed</c>).
+    /// some metrics it prices).
     /// </summary>
     [JsonPropertyName("warnings")]
     public IReadOnlyList<string>? Warnings { get; init; }
@@ -122,27 +181,30 @@ public sealed partial record CheckoutSession
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(CheckoutSession? other) =>
         other is not null
+        && global::Meteroid.Equality.Equal(AddOns, other.AddOns)
+        && global::Meteroid.Equality.Equal(AfterTrial, other.AfterTrial)
         && global::Meteroid.Equality.Equal(BillingDayAnchor, other.BillingDayAnchor)
-        && global::Meteroid.Equality.Equal(BillingStartDate, other.BillingStartDate)
         && global::Meteroid.Equality.Equal(CancelUrl, other.CancelUrl)
-        && global::Meteroid.Equality.Equal(CheckoutType, other.CheckoutType)
-        && global::Meteroid.Equality.Equal(CheckoutUrl, other.CheckoutUrl)
         && global::Meteroid.Equality.Equal(CompletedAt, other.CompletedAt)
-        && global::Meteroid.Equality.Equal(CouponCode, other.CouponCode)
+        && global::Meteroid.Equality.Equal(Coupons, other.Coupons)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
+        && global::Meteroid.Equality.Equal(EndDate, other.EndDate)
         && global::Meteroid.Equality.Equal(ExpiresAt, other.ExpiresAt)
         && global::Meteroid.Equality.Equal(Id, other.Id)
+        && global::Meteroid.Equality.Equal(Invoicing, other.Invoicing)
+        && global::Meteroid.Equality.Equal(Metadata, other.Metadata)
         && global::Meteroid.Equality.Equal(MetricsNotAttributed, other.MetricsNotAttributed)
-        && global::Meteroid.Equality.Equal(NetTerms, other.NetTerms)
-        && global::Meteroid.Equality.Equal(Option, other.Option)
-        && global::Meteroid.Equality.Equal(PaymentMethodsConfig, other.PaymentMethodsConfig)
-        && global::Meteroid.Equality.Equal(PlanVersionId, other.PlanVersionId)
-        && global::Meteroid.Equality.Equal(ResourceId, other.ResourceId)
+        && global::Meteroid.Equality.Equal(Offer, other.Offer)
+        && global::Meteroid.Equality.Equal(Plan, other.Plan)
+        && global::Meteroid.Equality.Equal(Resource, other.Resource)
+        && global::Meteroid.Equality.Equal(StartDate, other.StartDate)
         && global::Meteroid.Equality.Equal(Status, other.Status)
-        && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
+        && global::Meteroid.Equality.Equal(Subscription, other.Subscription)
         && global::Meteroid.Equality.Equal(SuccessUrl, other.SuccessUrl)
-        && global::Meteroid.Equality.Equal(TrialDurationDays, other.TrialDurationDays)
+        && global::Meteroid.Equality.Equal(Trial, other.Trial)
+        && global::Meteroid.Equality.Equal(Type, other.Type)
+        && global::Meteroid.Equality.Equal(Url, other.Url)
         && global::Meteroid.Equality.Equal(Warnings, other.Warnings)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
@@ -150,27 +212,30 @@ public sealed partial record CheckoutSession
     public override int GetHashCode()
     {
         var hash = new HashCode();
+        hash.Add(global::Meteroid.Equality.Hash(AddOns));
+        hash.Add(global::Meteroid.Equality.Hash(AfterTrial));
         hash.Add(global::Meteroid.Equality.Hash(BillingDayAnchor));
-        hash.Add(global::Meteroid.Equality.Hash(BillingStartDate));
         hash.Add(global::Meteroid.Equality.Hash(CancelUrl));
-        hash.Add(global::Meteroid.Equality.Hash(CheckoutType));
-        hash.Add(global::Meteroid.Equality.Hash(CheckoutUrl));
         hash.Add(global::Meteroid.Equality.Hash(CompletedAt));
-        hash.Add(global::Meteroid.Equality.Hash(CouponCode));
+        hash.Add(global::Meteroid.Equality.Hash(Coupons));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
+        hash.Add(global::Meteroid.Equality.Hash(EndDate));
         hash.Add(global::Meteroid.Equality.Hash(ExpiresAt));
         hash.Add(global::Meteroid.Equality.Hash(Id));
+        hash.Add(global::Meteroid.Equality.Hash(Invoicing));
+        hash.Add(global::Meteroid.Equality.Hash(Metadata));
         hash.Add(global::Meteroid.Equality.Hash(MetricsNotAttributed));
-        hash.Add(global::Meteroid.Equality.Hash(NetTerms));
-        hash.Add(global::Meteroid.Equality.Hash(Option));
-        hash.Add(global::Meteroid.Equality.Hash(PaymentMethodsConfig));
-        hash.Add(global::Meteroid.Equality.Hash(PlanVersionId));
-        hash.Add(global::Meteroid.Equality.Hash(ResourceId));
+        hash.Add(global::Meteroid.Equality.Hash(Offer));
+        hash.Add(global::Meteroid.Equality.Hash(Plan));
+        hash.Add(global::Meteroid.Equality.Hash(Resource));
+        hash.Add(global::Meteroid.Equality.Hash(StartDate));
         hash.Add(global::Meteroid.Equality.Hash(Status));
-        hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
+        hash.Add(global::Meteroid.Equality.Hash(Subscription));
         hash.Add(global::Meteroid.Equality.Hash(SuccessUrl));
-        hash.Add(global::Meteroid.Equality.Hash(TrialDurationDays));
+        hash.Add(global::Meteroid.Equality.Hash(Trial));
+        hash.Add(global::Meteroid.Equality.Hash(Type));
+        hash.Add(global::Meteroid.Equality.Hash(Url));
         hash.Add(global::Meteroid.Equality.Hash(Warnings));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();

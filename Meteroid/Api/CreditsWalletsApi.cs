@@ -19,63 +19,85 @@ public interface ICreditsWalletsApi
     ICreditsWalletsApiWithRawResponse WithRawResponse { get; }
 
     /// <summary>
-    /// List wallets
+    /// List a customer's wallets
     /// </summary>
     /// <remarks>
-    /// A customer's credit per currency and credit unit: the credit on account, the usage not
-    /// invoiced yet and the balance left after it, with the wallet's alerts and automatic top-up. The
-    /// customer's own currency comes first, even when empty. With <c>subscription_id</c>, each wallet
-    /// counts only the credit that subscription can use.
+    /// The customer's credit per currency and credit unit: on account, upcoming, its balance after the
+    /// usage not invoiced yet, with each wallet's alerts and automatic top-up. Credit pays usage from
+    /// when it takes effect: usage of a period that ended before it, back-billed later, stays due
+    /// (back-billed fixed fees are paid).
     /// </remarks>
-    /// <param name="idOrAlias">The <c>id_or_alias</c> path parameter.</param>
-    /// <param name="options">The query and header parameters.</param>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<WalletListResponse> ListAsync(
-        string idOrAlias,
-        CreditsWalletsListOptions? options = null,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<WalletList> ListAsync(
+        string idOrExternalId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Check wallet access
+    /// Check a customer's wallet
     /// </summary>
     /// <remarks>
     /// <para>
     /// Plan feature.
     /// </para>
     /// <para>
-    /// Whether the customer's prepaid credit in a currency or credit unit still covers them, net of
-    /// usage not invoiced yet. Denies only when the wallet blocks usage once its credit is used up;
-    /// otherwise access stays allowed and <c>exhausted</c> signals the empty balance on its own. With
-    /// <c>subscription_id</c>, only the credit that subscription can use counts: pass it when the
-    /// customer has several subscriptions, since one subscription's credit cannot pay another's
-    /// usage. The balance follows usage within a few seconds near zero or a threshold, within a
-    /// minute otherwise, and the answer is cached for one second: use it to gate consumption, not
-    /// to bill.
+    /// Whether the customer's prepaid credit still covers them, net of uninvoiced usage. Refuses
+    /// only when usage stops at zero credit; otherwise <c>exhausted</c> flags an empty balance. Pass
+    /// <c>subscription</c> if the customer has several: credit is per subscription. Lags usage by up to
+    /// a minute (seconds near zero) and is cached a second: gate access with it, never bill from it.
     /// </para>
     /// </remarks>
-    /// <param name="idOrAlias">The <c>id_or_alias</c> path parameter.</param>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<WalletCheck> CheckAsync(
-        string idOrAlias,
+        string idOrExternalId,
         CreditsWalletsCheckOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Get a customer's wallet
+    /// </summary>
+    /// <remarks>
+    /// The customer's credit in one currency or credit unit, as its wallets list it. The customer's
+    /// own currency always has one, even empty; another currency or credit unit has one once credit
+    /// was granted, bought or configured in it.
+    /// </remarks>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="wallet">The <c>wallet</c> path parameter.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Wallet> RetrieveAsync(
+        string idOrExternalId,
+        string wallet,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -84,31 +106,28 @@ public interface ICreditsWalletsApi
     /// Configure a wallet
     /// </summary>
     /// <remarks>
-    /// Settings of a customer's wallet in one currency or credit unit: whether usage is refused
-    /// once its credit is used up, the balances that fire <c>wallet.balance_low</c>, and its automatic
-    /// top-up. Opens the wallet if it does not exist yet. Partial update: omit a field to leave it
-    /// unchanged.
+    /// A merge patch of the settings of the customer's wallet in a currency or a credit unit: whether
+    /// usage stops once its credit is used up, the balances alerting, its automatic top-up and agreed
+    /// price per credit. Opens the wallet when it does not exist yet.
     /// </remarks>
-    /// <param name="idOrAlias">The <c>id_or_alias</c> path parameter.</param>
-    /// <param name="currency">The <c>currency</c> path parameter.</param>
-    /// <param name="patchWalletRequest">The request body.</param>
-    /// <param name="options">The query and header parameters.</param>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="wallet">The <c>wallet</c> path parameter.</param>
+    /// <param name="updateWallet">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<Wallet> UpdateAsync(
-        string idOrAlias,
-        string currency,
-        PatchWalletRequest patchWalletRequest,
-        CreditsWalletsUpdateOptions options,
+        string idOrExternalId,
+        string wallet,
+        UpdateWallet updateWallet,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -118,41 +137,49 @@ public interface ICreditsWalletsApi
 public interface ICreditsWalletsApiWithRawResponse
 {
     /// <summary><see cref="ICreditsWalletsApi.ListAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="idOrAlias">The <c>id_or_alias</c> path parameter.</param>
-    /// <param name="options">The query and header parameters.</param>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<WalletListResponse>> ListAsync(
-        string idOrAlias,
-        CreditsWalletsListOptions? options = null,
+    Task<ApiResponse<WalletList>> ListAsync(
+        string idOrExternalId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="ICreditsWalletsApi.CheckAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="idOrAlias">The <c>id_or_alias</c> path parameter.</param>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<WalletCheck>> CheckAsync(
-        string idOrAlias,
+        string idOrExternalId,
         CreditsWalletsCheckOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
+    /// <summary><see cref="ICreditsWalletsApi.RetrieveAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="wallet">The <c>wallet</c> path parameter.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<Wallet>> RetrieveAsync(
+        string idOrExternalId,
+        string wallet,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary><see cref="ICreditsWalletsApi.UpdateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="idOrAlias">The <c>id_or_alias</c> path parameter.</param>
-    /// <param name="currency">The <c>currency</c> path parameter.</param>
-    /// <param name="patchWalletRequest">The request body.</param>
-    /// <param name="options">The query and header parameters.</param>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="wallet">The <c>wallet</c> path parameter.</param>
+    /// <param name="updateWallet">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<Wallet>> UpdateAsync(
-        string idOrAlias,
-        string currency,
-        PatchWalletRequest patchWalletRequest,
-        CreditsWalletsUpdateOptions options,
+        string idOrExternalId,
+        string wallet,
+        UpdateWallet updateWallet,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -172,45 +199,57 @@ public sealed partial class CreditsWalletsApi : ICreditsWalletsApi
     ICreditsWalletsApiWithRawResponse ICreditsWalletsApi.WithRawResponse => WithRawResponse;
 
     /// <inheritdoc/>
-    public async Task<WalletListResponse> ListAsync(
-        string idOrAlias,
-        CreditsWalletsListOptions? options = null,
+    public async Task<WalletList> ListAsync(
+        string idOrExternalId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .ListAsync(idOrAlias, options, requestOptions, cancellationToken)
+            .ListAsync(idOrExternalId, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
     public async Task<WalletCheck> CheckAsync(
-        string idOrAlias,
+        string idOrExternalId,
         CreditsWalletsCheckOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .CheckAsync(idOrAlias, options, requestOptions, cancellationToken)
+            .CheckAsync(idOrExternalId, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<Wallet> RetrieveAsync(
+        string idOrExternalId,
+        string wallet,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .RetrieveAsync(idOrExternalId, wallet, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
     public async Task<Wallet> UpdateAsync(
-        string idOrAlias,
-        string currency,
-        PatchWalletRequest patchWalletRequest,
-        CreditsWalletsUpdateOptions options,
+        string idOrExternalId,
+        string wallet,
+        UpdateWallet updateWallet,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .UpdateAsync(idOrAlias, currency, patchWalletRequest, options, requestOptions, cancellationToken)
+            .UpdateAsync(idOrExternalId, wallet, updateWallet, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
@@ -227,34 +266,32 @@ public sealed class CreditsWalletsApiWithRawResponse : ICreditsWalletsApiWithRaw
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<WalletListResponse>> ListAsync(
-        string idOrAlias,
-        CreditsWalletsListOptions? options = null,
+    public Task<ApiResponse<WalletList>> ListAsync(
+        string idOrExternalId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(idOrAlias);
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
 
         var request = new ApiRequest(
             HttpMethod.Get,
-            $"/api/v1/customers/{Uri.EscapeDataString(idOrAlias)}/wallets",
+            $"/api/v2/customers/{Uri.EscapeDataString(idOrExternalId)}/wallets",
             "credits_wallets.list"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.AddQuery("subscription_id", options?.SubscriptionId);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.WalletListResponse,
+            MeteroidJsonContext.Default.WalletList,
             requestOptions,
             cancellationToken
         );
@@ -262,32 +299,34 @@ public sealed class CreditsWalletsApiWithRawResponse : ICreditsWalletsApiWithRaw
 
     /// <inheritdoc/>
     public Task<ApiResponse<WalletCheck>> CheckAsync(
-        string idOrAlias,
+        string idOrExternalId,
         CreditsWalletsCheckOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(idOrAlias);
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
 
         var request = new ApiRequest(
             HttpMethod.Get,
-            $"/api/v1/customers/{Uri.EscapeDataString(idOrAlias)}/wallets/check",
+            $"/api/v2/customers/{Uri.EscapeDataString(idOrExternalId)}/wallets/check",
             "credits_wallets.check"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         request.AddQuery("currency", options?.Currency);
         request.AddQuery("credit_unit", options?.CreditUnit);
-        request.AddQuery("product_id", options?.ProductId);
-        request.AddQuery("subscription_id", options?.SubscriptionId);
+        request.AddQuery("product", options?.Product);
+        request.AddQuery("subscription", options?.Subscription);
         return _transport.SendJsonAsync(
             request,
             MeteroidJsonContext.Default.WalletCheck,
@@ -297,39 +336,65 @@ public sealed class CreditsWalletsApiWithRawResponse : ICreditsWalletsApiWithRaw
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<Wallet>> UpdateAsync(
-        string idOrAlias,
-        string currency,
-        PatchWalletRequest patchWalletRequest,
-        CreditsWalletsUpdateOptions options,
+    public Task<ApiResponse<Wallet>> RetrieveAsync(
+        string idOrExternalId,
+        string wallet,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(idOrAlias);
-        ArgumentException.ThrowIfNullOrEmpty(currency);
-        ArgumentNullException.ThrowIfNull(patchWalletRequest);
-        ArgumentNullException.ThrowIfNull(options);
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
+        ArgumentException.ThrowIfNullOrEmpty(wallet);
+
+        var request = new ApiRequest(
+            HttpMethod.Get,
+            $"/api/v2/customers/{Uri.EscapeDataString(idOrExternalId)}/wallets/{Uri.EscapeDataString(wallet)}",
+            "credits_wallets.retrieve"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Wallet, requestOptions, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<Wallet>> UpdateAsync(
+        string idOrExternalId,
+        string wallet,
+        UpdateWallet updateWallet,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
+        ArgumentException.ThrowIfNullOrEmpty(wallet);
+        ArgumentNullException.ThrowIfNull(updateWallet);
 
         var request = new ApiRequest(
             HttpMethod.Patch,
-            $"/api/v1/customers/{Uri.EscapeDataString(idOrAlias)}/wallets/{Uri.EscapeDataString(currency)}",
+            $"/api/v2/customers/{Uri.EscapeDataString(idOrExternalId)}/wallets/{Uri.EscapeDataString(wallet)}",
             "credits_wallets.update"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("409", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetHeader("Idempotency-Key", options.IdempotencyKey);
-        request.SetJsonBody(patchWalletRequest, MeteroidJsonContext.Default.PatchWalletRequest);
+        request.SetJsonBody(updateWallet, MeteroidJsonContext.Default.UpdateWallet);
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Wallet, requestOptions, cancellationToken);
     }
 }

@@ -22,16 +22,27 @@ public interface ILicensesApi
     /// List licenses
     /// </summary>
     /// <remarks>
+    /// <para>
     /// Plan feature.
+    /// </para>
+    /// <para>
+    /// Newest first unless <c>order=asc</c>, paged in SQL. Revoked licenses are left out unless asked.
+    /// </para>
     /// </remarks>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<LicenseListResponse> ListAsync(
+    /// <returns>Awaited, the first <see cref="LicensesListPage"/>; enumerated with <c>await foreach</c>,
+    /// every item of every page, each page fetched as the enumeration reaches it.</returns>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    AsyncPager<LicensesListPage, License> ListAsync(
         LicensesListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -45,23 +56,28 @@ public interface ILicensesApi
     /// Plan feature.
     /// </para>
     /// <para>
-    /// Issues a license to a customer, optionally tied to one of its subscriptions. Online, the
-    /// license is pending until their installation activates it with the returned one-time code.
-    /// Offline, it is returned signed at once, for an installation that can't reach the server.
+    /// To a customer, tied to one of its subscriptions or not. Online, it is pending until the
+    /// installation activates it with the answered code; offline, it is answered signed; ephemeral,
+    /// its reusable code is answered. The code or the signed license is answered this once: a retry
+    /// under the same <c>Idempotency-Key</c> issues no other license and answers neither.
     /// </para>
     /// </remarks>
-    /// <param name="issueLicenseRequest">The request body.</param>
+    /// <param name="createLicense">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<IssueLicenseResponse> CreateAsync(
-        IssueLicenseRequest issueLicenseRequest,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<IssuedLicenseResponse> CreateAsync(
+        CreateLicense createLicense,
+        LicensesCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -70,17 +86,26 @@ public interface ILicensesApi
     /// Get a license
     /// </summary>
     /// <remarks>
+    /// <para>
     /// Plan feature.
+    /// </para>
+    /// <para>
+    /// By id, revoked ones included, without its activation code: read it with <c>GET
+    /// …/activation-code</c>.
+    /// </para>
     /// </remarks>
-    /// <param name="licenseId">The <c>license_id</c> path parameter.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<License> RetrieveAsync(
-        string licenseId,
+        string id,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -93,48 +118,57 @@ public interface ILicensesApi
     /// Plan feature.
     /// </para>
     /// <para>
-    /// Available until the license is activated or revoked; for an ephemeral license, until revoked.
+    /// Until the license is activated or revoked; an ephemeral license's, until it is revoked.
     /// </para>
     /// </remarks>
-    /// <param name="licenseId">The <c>license_id</c> path parameter.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<LicenseActivationCode> RetrieveActivationCodeAsync(
-        string licenseId,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<ActivationCode> RetrieveActivationCodeAsync(
+        string id,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Issue an offline license
+    /// Sign an offline license
     /// </summary>
     /// <remarks>
     /// <para>
     /// Plan feature.
     /// </para>
     /// <para>
-    /// Signs a long-lived license for an air-gapped installation from an existing license, e.g. to
-    /// renew an offline license before it expires. Given an instance id, binds the license to it.
+    /// A long-lived license for an air-gapped installation, signed from an existing license (to
+    /// renew an offline license before it expires, say). Given an installation id, the license is
+    /// bound to it; a license bound already is signed for its installation only. Answered this
+    /// once: a retry under the same <c>Idempotency-Key</c> answers no signed license; sign another.
     /// </para>
     /// </remarks>
-    /// <param name="licenseId">The <c>license_id</c> path parameter.</param>
-    /// <param name="issueOfflineLicenseRequest">The request body.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="signOfflineLicense">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<OfflineLicense> OfflineAsync(
-        string licenseId,
-        IssueOfflineLicenseRequest issueOfflineLicenseRequest,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<OfflineLicense> SignOfflineAsync(
+        string id,
+        SignOfflineLicense signOfflineLicense,
+        LicensesSignOfflineOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -143,19 +177,33 @@ public interface ILicensesApi
     /// Revoke a license
     /// </summary>
     /// <remarks>
+    /// <para>
     /// Plan feature.
+    /// </para>
+    /// <para>
+    /// It is not renewed again; with <c>immediately</c>, the installation drops it on its next refresh.
+    /// Revoking a revoked license changes nothing, but to stop at once one left to run out. The body
+    /// is optional.
+    /// </para>
     /// </remarks>
-    /// <param name="licenseId">The <c>license_id</c> path parameter.</param>
-    /// <param name="revokeLicenseRequest">The request body.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="revokeLicense">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<License> RevokeAsync(
-        string licenseId,
-        RevokeLicenseRequest revokeLicenseRequest,
+        string id,
+        RevokeLicense revokeLicense,
+        LicensesRevokeOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -173,11 +221,13 @@ public interface ILicensesApi
     /// </remarks>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<LicenseSigningKeysResponse> ListLicensingSigningKeysAsync(
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<SigningKeys> ListSigningKeysAsync(
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -186,74 +236,80 @@ public interface ILicensesApi
 /// <summary>The <c>licenses</c> operations, returning the status and headers of the response with its body.</summary>
 public interface ILicensesApiWithRawResponse
 {
-    /// <summary><see cref="ILicensesApi.ListAsync"/>, with the status and headers of the response.</summary>
+    /// <summary>The single request of a page of <see cref="ILicensesApi.ListAsync"/>, with the status and headers of the response.</summary>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<LicenseListResponse>> ListAsync(
+    Task<ApiResponse<LicenseList>> ListAsync(
         LicensesListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="ILicensesApi.CreateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="issueLicenseRequest">The request body.</param>
+    /// <param name="createLicense">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<IssueLicenseResponse>> CreateAsync(
-        IssueLicenseRequest issueLicenseRequest,
+    Task<ApiResponse<IssuedLicenseResponse>> CreateAsync(
+        CreateLicense createLicense,
+        LicensesCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="ILicensesApi.RetrieveAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="licenseId">The <c>license_id</c> path parameter.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<License>> RetrieveAsync(
-        string licenseId,
+        string id,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="ILicensesApi.RetrieveActivationCodeAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="licenseId">The <c>license_id</c> path parameter.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<LicenseActivationCode>> RetrieveActivationCodeAsync(
-        string licenseId,
+    Task<ApiResponse<ActivationCode>> RetrieveActivationCodeAsync(
+        string id,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary><see cref="ILicensesApi.OfflineAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="licenseId">The <c>license_id</c> path parameter.</param>
-    /// <param name="issueOfflineLicenseRequest">The request body.</param>
+    /// <summary><see cref="ILicensesApi.SignOfflineAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="signOfflineLicense">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<OfflineLicense>> OfflineAsync(
-        string licenseId,
-        IssueOfflineLicenseRequest issueOfflineLicenseRequest,
+    Task<ApiResponse<OfflineLicense>> SignOfflineAsync(
+        string id,
+        SignOfflineLicense signOfflineLicense,
+        LicensesSignOfflineOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="ILicensesApi.RevokeAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="licenseId">The <c>license_id</c> path parameter.</param>
-    /// <param name="revokeLicenseRequest">The request body.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="revokeLicense">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<License>> RevokeAsync(
-        string licenseId,
-        RevokeLicenseRequest revokeLicenseRequest,
+        string id,
+        RevokeLicense revokeLicense,
+        LicensesRevokeOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary><see cref="ILicensesApi.ListLicensingSigningKeysAsync"/>, with the status and headers of the response.</summary>
+    /// <summary><see cref="ILicensesApi.ListSigningKeysAsync"/>, with the status and headers of the response.</summary>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<LicenseSigningKeysResponse>> ListLicensingSigningKeysAsync(
+    Task<ApiResponse<SigningKeys>> ListSigningKeysAsync(
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -273,93 +329,99 @@ public sealed partial class LicensesApi : ILicensesApi
     ILicensesApiWithRawResponse ILicensesApi.WithRawResponse => WithRawResponse;
 
     /// <inheritdoc/>
-    public async Task<LicenseListResponse> ListAsync(
+    public AsyncPager<LicensesListPage, License> ListAsync(
         LicensesListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var response = await WithRawResponse
-            .ListAsync(options, requestOptions, cancellationToken)
-            .ConfigureAwait(false);
-        return response.Value;
+        return Paging.Cursor<LicensesListPage, LicenseList, License>(
+            options?.After,
+            (cursor, ct) => WithRawResponse.ListAsync((options ?? new()) with { After = cursor }, requestOptions, ct),
+            (body, items, next) => new(body, items, next),
+            body => body.Data,
+            body => body.HasMore,
+            (body, _) => body.NextCursor,
+            cancellationToken
+        );
     }
 
     /// <inheritdoc/>
-    public async Task<IssueLicenseResponse> CreateAsync(
-        IssueLicenseRequest issueLicenseRequest,
+    public async Task<IssuedLicenseResponse> CreateAsync(
+        CreateLicense createLicense,
+        LicensesCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .CreateAsync(issueLicenseRequest, requestOptions, cancellationToken)
+            .CreateAsync(createLicense, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
     public async Task<License> RetrieveAsync(
-        string licenseId,
+        string id,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse.RetrieveAsync(id, requestOptions, cancellationToken).ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<ActivationCode> RetrieveActivationCodeAsync(
+        string id,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .RetrieveAsync(licenseId, requestOptions, cancellationToken)
+            .RetrieveActivationCodeAsync(id, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public async Task<LicenseActivationCode> RetrieveActivationCodeAsync(
-        string licenseId,
+    public async Task<OfflineLicense> SignOfflineAsync(
+        string id,
+        SignOfflineLicense signOfflineLicense,
+        LicensesSignOfflineOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .RetrieveActivationCodeAsync(licenseId, requestOptions, cancellationToken)
-            .ConfigureAwait(false);
-        return response.Value;
-    }
-
-    /// <inheritdoc/>
-    public async Task<OfflineLicense> OfflineAsync(
-        string licenseId,
-        IssueOfflineLicenseRequest issueOfflineLicenseRequest,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var response = await WithRawResponse
-            .OfflineAsync(licenseId, issueOfflineLicenseRequest, requestOptions, cancellationToken)
+            .SignOfflineAsync(id, signOfflineLicense, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
     public async Task<License> RevokeAsync(
-        string licenseId,
-        RevokeLicenseRequest revokeLicenseRequest,
+        string id,
+        RevokeLicense revokeLicense,
+        LicensesRevokeOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .RevokeAsync(licenseId, revokeLicenseRequest, requestOptions, cancellationToken)
+            .RevokeAsync(id, revokeLicense, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public async Task<LicenseSigningKeysResponse> ListLicensingSigningKeysAsync(
+    public async Task<SigningKeys> ListSigningKeysAsync(
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .ListLicensingSigningKeysAsync(requestOptions, cancellationToken)
+            .ListSigningKeysAsync(requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
@@ -376,55 +438,66 @@ public sealed class LicensesApiWithRawResponse : ILicensesApiWithRawResponse
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<LicenseListResponse>> ListAsync(
+    public Task<ApiResponse<LicenseList>> ListAsync(
         LicensesListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var request = new ApiRequest(HttpMethod.Get, "/api/v1/licenses", "licenses.list");
+        var request = new ApiRequest(HttpMethod.Get, "/api/v2/licenses", "licenses.list");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.AddQuery("customer_id", options?.CustomerId);
-        request.AddQuery("subscription_id", options?.SubscriptionId);
-        request.AddQuery("include_revoked", options?.IncludeRevoked);
+        request.AddQuery("customer", options?.Customer);
+        request.AddQuery("subscription", options?.Subscription);
+        request.AddQuery("status", options?.Status);
+        request.AddQuery("limit", options?.Limit);
+        request.AddQuery("after", options?.After);
+        request.AddQuery("order", options?.Order);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.LicenseListResponse,
+            MeteroidJsonContext.Default.LicenseList,
             requestOptions,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<IssueLicenseResponse>> CreateAsync(
-        IssueLicenseRequest issueLicenseRequest,
+    public Task<ApiResponse<IssuedLicenseResponse>> CreateAsync(
+        CreateLicense createLicense,
+        LicensesCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentNullException.ThrowIfNull(issueLicenseRequest);
+        ArgumentNullException.ThrowIfNull(createLicense);
 
-        var request = new ApiRequest(HttpMethod.Post, "/api/v1/licenses", "licenses.create");
+        var request = new ApiRequest(HttpMethod.Post, "/api/v2/licenses", "licenses.create");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("409", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(issueLicenseRequest, MeteroidJsonContext.Default.IssueLicenseRequest);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(createLicense, MeteroidJsonContext.Default.CreateLicense);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.IssueLicenseResponse,
+            MeteroidJsonContext.Default.IssuedLicenseResponse,
             requestOptions,
             cancellationToken
         );
@@ -432,24 +505,27 @@ public sealed class LicensesApiWithRawResponse : ILicensesApiWithRawResponse
 
     /// <inheritdoc/>
     public Task<ApiResponse<License>> RetrieveAsync(
-        string licenseId,
+        string id,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(licenseId);
+        ArgumentException.ThrowIfNullOrEmpty(id);
 
         var request = new ApiRequest(
             HttpMethod.Get,
-            $"/api/v1/licenses/{Uri.EscapeDataString(licenseId)}",
+            $"/api/v2/licenses/{Uri.EscapeDataString(id)}",
             "licenses.retrieve"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         return _transport.SendJsonAsync(
             request,
@@ -460,61 +536,68 @@ public sealed class LicensesApiWithRawResponse : ILicensesApiWithRawResponse
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<LicenseActivationCode>> RetrieveActivationCodeAsync(
-        string licenseId,
+    public Task<ApiResponse<ActivationCode>> RetrieveActivationCodeAsync(
+        string id,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(licenseId);
+        ArgumentException.ThrowIfNullOrEmpty(id);
 
         var request = new ApiRequest(
             HttpMethod.Get,
-            $"/api/v1/licenses/{Uri.EscapeDataString(licenseId)}/activation-code",
+            $"/api/v2/licenses/{Uri.EscapeDataString(id)}/activation-code",
             "licenses.retrieve_activation_code"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.LicenseActivationCode,
+            MeteroidJsonContext.Default.ActivationCode,
             requestOptions,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<OfflineLicense>> OfflineAsync(
-        string licenseId,
-        IssueOfflineLicenseRequest issueOfflineLicenseRequest,
+    public Task<ApiResponse<OfflineLicense>> SignOfflineAsync(
+        string id,
+        SignOfflineLicense signOfflineLicense,
+        LicensesSignOfflineOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(licenseId);
-        ArgumentNullException.ThrowIfNull(issueOfflineLicenseRequest);
+        ArgumentException.ThrowIfNullOrEmpty(id);
+        ArgumentNullException.ThrowIfNull(signOfflineLicense);
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v1/licenses/{Uri.EscapeDataString(licenseId)}/offline",
-            "licenses.offline"
+            $"/api/v2/licenses/{Uri.EscapeDataString(id)}/offline",
+            "licenses.sign_offline"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("409", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(issueOfflineLicenseRequest, MeteroidJsonContext.Default.IssueOfflineLicenseRequest);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(signOfflineLicense, MeteroidJsonContext.Default.SignOfflineLicense);
         return _transport.SendJsonAsync(
             request,
             MeteroidJsonContext.Default.OfflineLicense,
@@ -525,28 +608,35 @@ public sealed class LicensesApiWithRawResponse : ILicensesApiWithRawResponse
 
     /// <inheritdoc/>
     public Task<ApiResponse<License>> RevokeAsync(
-        string licenseId,
-        RevokeLicenseRequest revokeLicenseRequest,
+        string id,
+        RevokeLicense revokeLicense,
+        LicensesRevokeOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(licenseId);
-        ArgumentNullException.ThrowIfNull(revokeLicenseRequest);
+        ArgumentException.ThrowIfNullOrEmpty(id);
+        ArgumentNullException.ThrowIfNull(revokeLicense);
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v1/licenses/{Uri.EscapeDataString(licenseId)}/revoke",
+            $"/api/v2/licenses/{Uri.EscapeDataString(id)}/revoke",
             "licenses.revoke"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(revokeLicenseRequest, MeteroidJsonContext.Default.RevokeLicenseRequest);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(revokeLicense, MeteroidJsonContext.Default.RevokeLicense);
         return _transport.SendJsonAsync(
             request,
             MeteroidJsonContext.Default.License,
@@ -556,28 +646,51 @@ public sealed class LicensesApiWithRawResponse : ILicensesApiWithRawResponse
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<LicenseSigningKeysResponse>> ListLicensingSigningKeysAsync(
+    public Task<ApiResponse<SigningKeys>> ListSigningKeysAsync(
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var request = new ApiRequest(
-            HttpMethod.Get,
-            "/api/v1/licensing/signing-keys",
-            "licenses.list_licensing_signing_keys"
-        );
+        var request = new ApiRequest(HttpMethod.Get, "/api/v2/licensing/signing-keys", "licenses.list_signing_keys");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.LicenseSigningKeysResponse,
+            MeteroidJsonContext.Default.SigningKeys,
             requestOptions,
             cancellationToken
         );
     }
+}
+
+/// <summary>A page of <see cref="LicensesApi.ListAsync"/>: its <see cref="LicenseList"/> body,
+/// whose properties it repeats, and the paging members.</summary>
+public sealed class LicensesListPage : Page<LicensesListPage, LicenseList, License>
+{
+    /// <summary>A page of <paramref name="items"/> from <paramref name="body"/>, for fakes of the operation in tests.</summary>
+    /// <param name="body">The decoded response body.</param>
+    /// <param name="items">The items of the page.</param>
+    /// <param name="next">Fetches the next page; <c>null</c> on the last page.</param>
+    public LicensesListPage(
+        LicenseList body,
+        IReadOnlyList<License> items,
+        Func<CancellationToken, Task<LicensesListPage>>? next = null
+    )
+        : base(body, items, next) { }
+
+    /// <inheritdoc cref="LicenseList.Data"/>
+    public IReadOnlyList<License> Data => Body.Data;
+
+    /// <inheritdoc cref="LicenseList.HasMore"/>
+    public bool HasMore => Body.HasMore;
+
+    /// <inheritdoc cref="LicenseList.NextCursor"/>
+    public string? NextCursor => Body.NextCursor;
 }

@@ -9,26 +9,22 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>FeatureRef</c> object.</summary>
+/// <summary>
+/// A feature named by another resource.
+/// </summary>
 public sealed partial record FeatureRef
 {
     /// <summary>
-    /// Unique key used to reference this feature in your code. Cannot be changed after creation.
+    /// Its code; its id when the code cannot be read.
     /// </summary>
     [JsonPropertyName("code")]
     public required string Code { get; init; }
 
-    /// <summary>The <c>id</c> property.</summary>
+    /// <summary>
+    /// Its id.
+    /// </summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
-
-    /// <summary>The <c>name</c> property.</summary>
-    [JsonPropertyName("name")]
-    public required string Name { get; init; }
-
-    /// <summary>The <c>product</c> property.</summary>
-    [JsonPropertyName("product")]
-    public EntitlementProductRef? Product { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -41,8 +37,6 @@ public sealed partial record FeatureRef
         other is not null
         && global::Meteroid.Equality.Equal(Code, other.Code)
         && global::Meteroid.Equality.Equal(Id, other.Id)
-        && global::Meteroid.Equality.Equal(Name, other.Name)
-        && global::Meteroid.Equality.Equal(Product, other.Product)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -51,8 +45,6 @@ public sealed partial record FeatureRef
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(Code));
         hash.Add(global::Meteroid.Equality.Hash(Id));
-        hash.Add(global::Meteroid.Equality.Hash(Name));
-        hash.Add(global::Meteroid.Equality.Hash(Product));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

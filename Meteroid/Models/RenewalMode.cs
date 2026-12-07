@@ -5,35 +5,35 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// What the date of a renewal notice is.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<RenewalMode>))]
 public readonly partial record struct RenewalMode(string Value) : IStringEnum<RenewalMode>
 {
-    /// <summary><c>RENEWING</c></summary>
-    public static RenewalMode Renewing { get; } = new("RENEWING");
+    /// <summary><c>renewing</c></summary>
+    public static RenewalMode Renewing { get; } = new("renewing");
 
-    /// <summary><c>ENDING</c></summary>
-    public static RenewalMode Ending { get; } = new("ENDING");
+    /// <summary><c>ending</c></summary>
+    public static RenewalMode Ending { get; } = new("ending");
 
-    /// <summary><c>CANCELLING</c></summary>
-    public static RenewalMode Cancelling { get; } = new("CANCELLING");
+    /// <summary><c>cancelling</c></summary>
+    public static RenewalMode Cancelling { get; } = new("cancelling");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "RENEWING" or "ENDING" or "CANCELLING";
+    public bool IsKnown => Value is "renewing" or "ending" or "cancelling";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>RENEWING</c></summary>
-        public const string Renewing = "RENEWING";
+        /// <summary><c>renewing</c></summary>
+        public const string Renewing = "renewing";
 
-        /// <summary><c>ENDING</c></summary>
-        public const string Ending = "ENDING";
+        /// <summary><c>ending</c></summary>
+        public const string Ending = "ending";
 
-        /// <summary><c>CANCELLING</c></summary>
-        public const string Cancelling = "CANCELLING";
+        /// <summary><c>cancelling</c></summary>
+        public const string Cancelling = "cancelling";
     }
 
     static RenewalMode IStringEnum<RenewalMode>.FromValue(string value) => new(value);

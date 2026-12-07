@@ -18,59 +18,28 @@ public interface IPlansApi
     /// <summary>The same operations, returning the status and headers of the response with its body.</summary>
     IPlansApiWithRawResponse WithRawResponse { get; }
 
-    /// <summary>The <c>versions</c> operations.</summary>
-    IPlansVersionsApi Versions { get; }
-
-    /// <summary>
-    /// List plan version entitlements
-    /// </summary>
-    /// <param name="planVersionId">The <c>plan_version_id</c> path parameter.</param>
-    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
-    /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<ResolvedEntitlementListResponse> ListPlanVersionEntitlementsAsync(
-        string planVersionId,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// Create plan version entitlements
-    /// </summary>
-    /// <remarks>
-    /// Entitlements already present on this plan version are skipped.
-    /// </remarks>
-    /// <param name="planVersionId">The <c>plan_version_id</c> path parameter.</param>
-    /// <param name="createEntitlementsRequest">The request body.</param>
-    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
-    /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<EntitlementListResponse> CreatePlanVersionEntitlementAsync(
-        string planVersionId,
-        CreateEntitlementsRequest createEntitlementsRequest,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    );
+    /// <summary>The <c>draft</c> operations.</summary>
+    IPlansDraftApi Draft { get; }
 
     /// <summary>
     /// List plans
     /// </summary>
+    /// <remarks>
+    /// The tenant's plans newest first unless <c>order=asc</c>, paged by cursor, each without its versions
+    /// (read one with <c>GET /plans/{id_or_code}</c>). Archived plans are left out unless <c>status=archived</c>.
+    /// </remarks>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>Awaited, the first <see cref="PlansListPage"/>; enumerated with <c>await foreach</c>,
     /// every item of every page, each page fetched as the enumeration reaches it.</returns>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     AsyncPager<PlansListPage, Plan> ListAsync(
         PlansListOptions? options = null,
         RequestOptions? requestOptions = null,
@@ -81,93 +50,77 @@ public interface IPlansApi
     /// Create a plan
     /// </summary>
     /// <remarks>
-    /// Create a new plan with components and pricing. Set <c>status</c> to <c>ACTIVE</c> to
-    /// publish immediately, or <c>DRAFT</c> to stage for review.
+    /// The plan with its first version, a draft, in one transaction. Publish it with
+    /// <c>POST /api/v2/plans/{id_or_code}/draft/publish</c>.
     /// </remarks>
-    /// <param name="createPlanRequest">The request body.</param>
+    /// <param name="createPlan">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<Plan> CreateAsync(
-        CreatePlanRequest createPlanRequest,
+        CreatePlan createPlan,
+        PlansCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Get plan details
+    /// Get a plan
     /// </summary>
     /// <remarks>
-    /// Retrieve a specific plan. Use <c>?version=draft</c> for the draft version,
-    /// <c>?version=2</c> for a specific version number, or omit for the active version.
+    /// The plan's live fields with one of its versions: the active one by default (the draft of a
+    /// plan never published), <c>?version=draft</c>, or <c>?version=&lt;number&gt;</c>.
     /// </remarks>
-    /// <param name="planId">The <c>plan_id</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<Plan> RetrieveAsync(
-        string planId,
+        string idOrCode,
         PlansRetrieveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Replace a plan
+    /// Update a plan
     /// </summary>
     /// <remarks>
-    /// Full replacement of a plan's version. On a draft plan, updates in-place.
-    /// On a published plan, creates a new version. Set <c>status</c> to <c>DRAFT</c> to
-    /// stage as a new draft without publishing. A usage or capacity component priced in a credit
-    /// unit must be sent with its <c>credit_unit</c>, or the request is refused: omitting it would bill
-    /// its credits as money.
+    /// A JSON merge patch of its live fields: name, description, what it is sold for, listing and
+    /// start offer, written together or not at all. Versions are written through the draft, the status by <c>…/archive</c> and <c>…/unarchive</c>.
     /// </remarks>
-    /// <param name="planId">The <c>plan_id</c> path parameter.</param>
-    /// <param name="replacePlanRequest">The request body.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="updatePlan">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<Plan> ReplaceAsync(
-        string planId,
-        ReplacePlanRequest replacePlanRequest,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// Update plan metadata
-    /// </summary>
-    /// <remarks>
-    /// Partially update plan-level fields (name, description, self_service_rank, sold for).
-    /// Does not modify version-level configuration or components.
-    /// </remarks>
-    /// <param name="planId">The <c>plan_id</c> path parameter.</param>
-    /// <param name="patchPlanRequest">The request body.</param>
-    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
-    /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<Plan> UpdateAsync(
-        string planId,
-        PatchPlanRequest patchPlanRequest,
+        string idOrCode,
+        UpdatePlan updatePlan,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -175,35 +128,25 @@ public interface IPlansApi
     /// <summary>
     /// Archive a plan
     /// </summary>
-    /// <param name="planId">The <c>plan_id</c> path parameter.</param>
-    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
-    /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task ArchiveAsync(
-        string planId,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// Publish a draft plan version
-    /// </summary>
     /// <remarks>
-    /// Publishes the current draft version, making it the active version.
+    /// No longer sold, and off the self-serve ladder; its subscriptions keep it.
     /// </remarks>
-    /// <param name="planId">The <c>plan_id</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<Plan> PublishAsync(
-        string planId,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Plan> ArchiveAsync(
+        string idOrCode,
+        PlansArchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -211,15 +154,53 @@ public interface IPlansApi
     /// <summary>
     /// Unarchive a plan
     /// </summary>
-    /// <param name="planId">The <c>plan_id</c> path parameter.</param>
+    /// <remarks>
+    /// Sold again; it does not return to the self-serve ladder by itself.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task UnarchiveAsync(
-        string planId,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Plan> UnarchiveAsync(
+        string idOrCode,
+        PlansUnarchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// List a plan's versions
+    /// </summary>
+    /// <remarks>
+    /// Every version of the plan, newest first unless <c>order=asc</c>, paged by cursor: the published
+    /// ones and the draft, each without its charges.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>Awaited, the first <see cref="PlansListVersionsPage"/>; enumerated with <c>await foreach</c>,
+    /// every item of every page, each page fetched as the enumeration reaches it.</returns>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    AsyncPager<PlansListVersionsPage, PlanVersionSummary> ListVersionsAsync(
+        string idOrCode,
+        PlansListVersionsOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -228,113 +209,87 @@ public interface IPlansApi
 /// <summary>The <c>plans</c> operations, returning the status and headers of the response with its body.</summary>
 public interface IPlansApiWithRawResponse
 {
-    /// <summary>The <c>versions</c> operations, returning the status and headers of the response with its body.</summary>
-    IPlansVersionsApiWithRawResponse Versions { get; }
-
-    /// <summary><see cref="IPlansApi.ListPlanVersionEntitlementsAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="planVersionId">The <c>plan_version_id</c> path parameter.</param>
-    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
-    /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<ResolvedEntitlementListResponse>> ListPlanVersionEntitlementsAsync(
-        string planVersionId,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary><see cref="IPlansApi.CreatePlanVersionEntitlementAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="planVersionId">The <c>plan_version_id</c> path parameter.</param>
-    /// <param name="createEntitlementsRequest">The request body.</param>
-    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
-    /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<EntitlementListResponse>> CreatePlanVersionEntitlementAsync(
-        string planVersionId,
-        CreateEntitlementsRequest createEntitlementsRequest,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    );
+    /// <summary>The <c>draft</c> operations, returning the status and headers of the response with its body.</summary>
+    IPlansDraftApiWithRawResponse Draft { get; }
 
     /// <summary>The single request of a page of <see cref="IPlansApi.ListAsync"/>, with the status and headers of the response.</summary>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<PlanListResponse>> ListAsync(
+    Task<ApiResponse<PlanList>> ListAsync(
         PlansListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IPlansApi.CreateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="createPlanRequest">The request body.</param>
+    /// <param name="createPlan">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<Plan>> CreateAsync(
-        CreatePlanRequest createPlanRequest,
+        CreatePlan createPlan,
+        PlansCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IPlansApi.RetrieveAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="planId">The <c>plan_id</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<Plan>> RetrieveAsync(
-        string planId,
+        string idOrCode,
         PlansRetrieveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary><see cref="IPlansApi.ReplaceAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="planId">The <c>plan_id</c> path parameter.</param>
-    /// <param name="replacePlanRequest">The request body.</param>
-    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
-    /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<Plan>> ReplaceAsync(
-        string planId,
-        ReplacePlanRequest replacePlanRequest,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    );
-
     /// <summary><see cref="IPlansApi.UpdateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="planId">The <c>plan_id</c> path parameter.</param>
-    /// <param name="patchPlanRequest">The request body.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="updatePlan">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<Plan>> UpdateAsync(
-        string planId,
-        PatchPlanRequest patchPlanRequest,
+        string idOrCode,
+        UpdatePlan updatePlan,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IPlansApi.ArchiveAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="planId">The <c>plan_id</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse> ArchiveAsync(
-        string planId,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary><see cref="IPlansApi.PublishAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="planId">The <c>plan_id</c> path parameter.</param>
-    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
-    /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<Plan>> PublishAsync(
-        string planId,
+    Task<ApiResponse<Plan>> ArchiveAsync(
+        string idOrCode,
+        PlansArchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IPlansApi.UnarchiveAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="planId">The <c>plan_id</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse> UnarchiveAsync(
-        string planId,
+    Task<ApiResponse<Plan>> UnarchiveAsync(
+        string idOrCode,
+        PlansUnarchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The single request of a page of <see cref="IPlansApi.ListVersionsAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<PlanVersionList>> ListVersionsAsync(
+        string idOrCode,
+        PlansListVersionsOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -346,7 +301,7 @@ public sealed partial class PlansApi : IPlansApi
     internal PlansApi(ApiTransport transport)
     {
         WithRawResponse = new(transport);
-        Versions = new(transport);
+        Draft = new(transport);
     }
 
     /// <inheritdoc cref="IPlansApi.WithRawResponse"/>
@@ -354,42 +309,10 @@ public sealed partial class PlansApi : IPlansApi
 
     IPlansApiWithRawResponse IPlansApi.WithRawResponse => WithRawResponse;
 
-    /// <inheritdoc cref="IPlansApi.Versions"/>
-    public PlansVersionsApi Versions { get; }
+    /// <inheritdoc cref="IPlansApi.Draft"/>
+    public PlansDraftApi Draft { get; }
 
-    IPlansVersionsApi IPlansApi.Versions => Versions;
-
-    /// <inheritdoc/>
-    public async Task<ResolvedEntitlementListResponse> ListPlanVersionEntitlementsAsync(
-        string planVersionId,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var response = await WithRawResponse
-            .ListPlanVersionEntitlementsAsync(planVersionId, requestOptions, cancellationToken)
-            .ConfigureAwait(false);
-        return response.Value;
-    }
-
-    /// <inheritdoc/>
-    public async Task<EntitlementListResponse> CreatePlanVersionEntitlementAsync(
-        string planVersionId,
-        CreateEntitlementsRequest createEntitlementsRequest,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var response = await WithRawResponse
-            .CreatePlanVersionEntitlementAsync(
-                planVersionId,
-                createEntitlementsRequest,
-                requestOptions,
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return response.Value;
-    }
+    IPlansDraftApi IPlansApi.Draft => Draft;
 
     /// <inheritdoc/>
     public AsyncPager<PlansListPage, Plan> ListAsync(
@@ -398,100 +321,115 @@ public sealed partial class PlansApi : IPlansApi
         CancellationToken cancellationToken = default
     )
     {
-        return Paging.Numbered<PlansListPage, PlanListResponse, Plan>(
-            options?.Page ?? 0,
-            0,
-            pages: true,
-            (param, ct) => WithRawResponse.ListAsync((options ?? new()) with { Page = (int)param }, requestOptions, ct),
+        return Paging.Cursor<PlansListPage, PlanList, Plan>(
+            options?.After,
+            (cursor, ct) => WithRawResponse.ListAsync((options ?? new()) with { After = cursor }, requestOptions, ct),
             (body, items, next) => new(body, items, next),
             body => body.Data,
-            null,
-            body => (long?)body.PaginationMeta?.TotalPages,
+            body => body.HasMore,
+            (body, _) => body.NextCursor,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
     public async Task<Plan> CreateAsync(
-        CreatePlanRequest createPlanRequest,
+        CreatePlan createPlan,
+        PlansCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .CreateAsync(createPlanRequest, requestOptions, cancellationToken)
+            .CreateAsync(createPlan, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
     public async Task<Plan> RetrieveAsync(
-        string planId,
+        string idOrCode,
         PlansRetrieveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .RetrieveAsync(planId, options, requestOptions, cancellationToken)
-            .ConfigureAwait(false);
-        return response.Value;
-    }
-
-    /// <inheritdoc/>
-    public async Task<Plan> ReplaceAsync(
-        string planId,
-        ReplacePlanRequest replacePlanRequest,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var response = await WithRawResponse
-            .ReplaceAsync(planId, replacePlanRequest, requestOptions, cancellationToken)
+            .RetrieveAsync(idOrCode, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
     public async Task<Plan> UpdateAsync(
-        string planId,
-        PatchPlanRequest patchPlanRequest,
+        string idOrCode,
+        UpdatePlan updatePlan,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .UpdateAsync(planId, patchPlanRequest, requestOptions, cancellationToken)
+            .UpdateAsync(idOrCode, updatePlan, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public Task ArchiveAsync(
-        string planId,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    ) => WithRawResponse.ArchiveAsync(planId, requestOptions, cancellationToken);
-
-    /// <inheritdoc/>
-    public async Task<Plan> PublishAsync(
-        string planId,
+    public async Task<Plan> ArchiveAsync(
+        string idOrCode,
+        PlansArchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .PublishAsync(planId, requestOptions, cancellationToken)
+            .ArchiveAsync(idOrCode, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public Task UnarchiveAsync(
-        string planId,
+    public async Task<Plan> UnarchiveAsync(
+        string idOrCode,
+        PlansUnarchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
-    ) => WithRawResponse.UnarchiveAsync(planId, requestOptions, cancellationToken);
+    )
+    {
+        var response = await WithRawResponse
+            .UnarchiveAsync(idOrCode, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public AsyncPager<PlansListVersionsPage, PlanVersionSummary> ListVersionsAsync(
+        string idOrCode,
+        PlansListVersionsOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
+        return Paging.Cursor<PlansListVersionsPage, PlanVersionList, PlanVersionSummary>(
+            options?.After,
+            (cursor, ct) =>
+                WithRawResponse.ListVersionsAsync(
+                    idOrCode,
+                    (options ?? new()) with
+                    {
+                        After = cursor,
+                    },
+                    requestOptions,
+                    ct
+                ),
+            (body, items, next) => new(body, items, next),
+            body => body.Data,
+            body => body.HasMore,
+            (body, _) => body.NextCursor,
+            cancellationToken
+        );
+    }
 }
 
 /// <summary>The <c>plans</c> operations, returning the status and headers of the response with its body.</summary>
@@ -502,101 +440,41 @@ public sealed class PlansApiWithRawResponse : IPlansApiWithRawResponse
     internal PlansApiWithRawResponse(ApiTransport transport)
     {
         _transport = transport;
-        Versions = new(transport);
+        Draft = new(transport);
     }
 
-    /// <inheritdoc cref="IPlansApiWithRawResponse.Versions"/>
-    public PlansVersionsApiWithRawResponse Versions { get; }
+    /// <inheritdoc cref="IPlansApiWithRawResponse.Draft"/>
+    public PlansDraftApiWithRawResponse Draft { get; }
 
-    IPlansVersionsApiWithRawResponse IPlansApiWithRawResponse.Versions => Versions;
-
-    /// <inheritdoc/>
-    public Task<ApiResponse<ResolvedEntitlementListResponse>> ListPlanVersionEntitlementsAsync(
-        string planVersionId,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrEmpty(planVersionId);
-
-        var request = new ApiRequest(
-            HttpMethod.Get,
-            $"/api/v1/plan-versions/{Uri.EscapeDataString(planVersionId)}/entitlements",
-            "plans.list_plan_version_entitlements"
-        );
-        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
-        {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
-        };
-        return _transport.SendJsonAsync(
-            request,
-            MeteroidJsonContext.Default.ResolvedEntitlementListResponse,
-            requestOptions,
-            cancellationToken
-        );
-    }
+    IPlansDraftApiWithRawResponse IPlansApiWithRawResponse.Draft => Draft;
 
     /// <inheritdoc/>
-    public Task<ApiResponse<EntitlementListResponse>> CreatePlanVersionEntitlementAsync(
-        string planVersionId,
-        CreateEntitlementsRequest createEntitlementsRequest,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrEmpty(planVersionId);
-        ArgumentNullException.ThrowIfNull(createEntitlementsRequest);
-
-        var request = new ApiRequest(
-            HttpMethod.Post,
-            $"/api/v1/plan-versions/{Uri.EscapeDataString(planVersionId)}/entitlements",
-            "plans.create_plan_version_entitlement"
-        );
-        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
-        {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("409", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
-        };
-        request.SetJsonBody(createEntitlementsRequest, MeteroidJsonContext.Default.CreateEntitlementsRequest);
-        return _transport.SendJsonAsync(
-            request,
-            MeteroidJsonContext.Default.EntitlementListResponse,
-            requestOptions,
-            cancellationToken
-        );
-    }
-
-    /// <inheritdoc/>
-    public Task<ApiResponse<PlanListResponse>> ListAsync(
+    public Task<ApiResponse<PlanList>> ListAsync(
         PlansListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var request = new ApiRequest(HttpMethod.Get, "/api/v1/plans", "plans.list");
+        var request = new ApiRequest(HttpMethod.Get, "/api/v2/plans", "plans.list");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.AddQuery("product_family_id", options?.ProductFamilyId);
-        request.AddQuery("search", options?.Search);
+        request.AddQuery("family", options?.Family);
         request.AddQuery("status", options?.Status);
-        request.AddQuery("plan_type", options?.PlanType);
-        request.AddQuery("order_by", options?.OrderBy);
-        request.AddQuery("page", options?.Page);
-        request.AddQuery("per_page", options?.PerPage);
+        request.AddQuery("include_archived", options?.IncludeArchived);
+        request.AddQuery("limit", options?.Limit);
+        request.AddQuery("after", options?.After);
+        request.AddQuery("order", options?.Order);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.PlanListResponse,
+            MeteroidJsonContext.Default.PlanList,
             requestOptions,
             cancellationToken
         );
@@ -604,191 +482,239 @@ public sealed class PlansApiWithRawResponse : IPlansApiWithRawResponse
 
     /// <inheritdoc/>
     public Task<ApiResponse<Plan>> CreateAsync(
-        CreatePlanRequest createPlanRequest,
+        CreatePlan createPlan,
+        PlansCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentNullException.ThrowIfNull(createPlanRequest);
+        ArgumentNullException.ThrowIfNull(createPlan);
 
-        var request = new ApiRequest(HttpMethod.Post, "/api/v1/plans", "plans.create");
+        var request = new ApiRequest(HttpMethod.Post, "/api/v2/plans", "plans.create");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("409", MeteroidJsonContext.Default.RestErrorResponse),
-            new("422", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(createPlanRequest, MeteroidJsonContext.Default.CreatePlanRequest);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(createPlan, MeteroidJsonContext.Default.CreatePlan);
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Plan, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
     public Task<ApiResponse<Plan>> RetrieveAsync(
-        string planId,
+        string idOrCode,
         PlansRetrieveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(planId);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
 
-        var request = new ApiRequest(HttpMethod.Get, $"/api/v1/plans/{Uri.EscapeDataString(planId)}", "plans.retrieve");
+        var request = new ApiRequest(
+            HttpMethod.Get,
+            $"/api/v2/plans/{Uri.EscapeDataString(idOrCode)}",
+            "plans.retrieve"
+        );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         request.AddQuery("version", options?.Version);
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Plan, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<Plan>> ReplaceAsync(
-        string planId,
-        ReplacePlanRequest replacePlanRequest,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrEmpty(planId);
-        ArgumentNullException.ThrowIfNull(replacePlanRequest);
-
-        var request = new ApiRequest(HttpMethod.Put, $"/api/v1/plans/{Uri.EscapeDataString(planId)}", "plans.replace");
-        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
-        {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("422", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
-        };
-        request.SetJsonBody(replacePlanRequest, MeteroidJsonContext.Default.ReplacePlanRequest);
-        return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Plan, requestOptions, cancellationToken);
-    }
-
-    /// <inheritdoc/>
     public Task<ApiResponse<Plan>> UpdateAsync(
-        string planId,
-        PatchPlanRequest patchPlanRequest,
+        string idOrCode,
+        UpdatePlan updatePlan,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(planId);
-        ArgumentNullException.ThrowIfNull(patchPlanRequest);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
+        ArgumentNullException.ThrowIfNull(updatePlan);
 
-        var request = new ApiRequest(HttpMethod.Patch, $"/api/v1/plans/{Uri.EscapeDataString(planId)}", "plans.update");
+        var request = new ApiRequest(
+            HttpMethod.Patch,
+            $"/api/v2/plans/{Uri.EscapeDataString(idOrCode)}",
+            "plans.update"
+        );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(patchPlanRequest, MeteroidJsonContext.Default.PatchPlanRequest);
+        request.SetJsonBody(updatePlan, MeteroidJsonContext.Default.UpdatePlan);
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Plan, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse> ArchiveAsync(
-        string planId,
+    public Task<ApiResponse<Plan>> ArchiveAsync(
+        string idOrCode,
+        PlansArchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(planId);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v1/plans/{Uri.EscapeDataString(planId)}/archive",
+            $"/api/v2/plans/{Uri.EscapeDataString(idOrCode)}/archive",
             "plans.archive"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        return _transport.SendAsync(request, requestOptions, cancellationToken);
-    }
-
-    /// <inheritdoc/>
-    public Task<ApiResponse<Plan>> PublishAsync(
-        string planId,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrEmpty(planId);
-
-        var request = new ApiRequest(
-            HttpMethod.Post,
-            $"/api/v1/plans/{Uri.EscapeDataString(planId)}/publish",
-            "plans.publish"
-        );
-        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
-        {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("409", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
-        };
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
         return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Plan, requestOptions, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse> UnarchiveAsync(
-        string planId,
+    public Task<ApiResponse<Plan>> UnarchiveAsync(
+        string idOrCode,
+        PlansUnarchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(planId);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v1/plans/{Uri.EscapeDataString(planId)}/unarchive",
+            $"/api/v2/plans/{Uri.EscapeDataString(idOrCode)}/unarchive",
             "plans.unarchive"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        return _transport.SendAsync(request, requestOptions, cancellationToken);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        return _transport.SendJsonAsync(request, MeteroidJsonContext.Default.Plan, requestOptions, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<PlanVersionList>> ListVersionsAsync(
+        string idOrCode,
+        PlansListVersionsOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
+
+        var request = new ApiRequest(
+            HttpMethod.Get,
+            $"/api/v2/plans/{Uri.EscapeDataString(idOrCode)}/versions",
+            "plans.list_versions"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.AddQuery("limit", options?.Limit);
+        request.AddQuery("after", options?.After);
+        request.AddQuery("order", options?.Order);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.PlanVersionList,
+            requestOptions,
+            cancellationToken
+        );
     }
 }
 
-/// <summary>A page of <see cref="PlansApi.ListAsync"/>: its <see cref="PlanListResponse"/> body,
+/// <summary>A page of <see cref="PlansApi.ListAsync"/>: its <see cref="PlanList"/> body,
 /// whose properties it repeats, and the paging members.</summary>
-public sealed class PlansListPage : Page<PlansListPage, PlanListResponse, Plan>
+public sealed class PlansListPage : Page<PlansListPage, PlanList, Plan>
 {
     /// <summary>A page of <paramref name="items"/> from <paramref name="body"/>, for fakes of the operation in tests.</summary>
     /// <param name="body">The decoded response body.</param>
     /// <param name="items">The items of the page.</param>
     /// <param name="next">Fetches the next page; <c>null</c> on the last page.</param>
     public PlansListPage(
-        PlanListResponse body,
+        PlanList body,
         IReadOnlyList<Plan> items,
         Func<CancellationToken, Task<PlansListPage>>? next = null
     )
         : base(body, items, next) { }
 
-    /// <inheritdoc cref="PlanListResponse.Data"/>
+    /// <inheritdoc cref="PlanList.Data"/>
     public IReadOnlyList<Plan> Data => Body.Data;
 
-    /// <inheritdoc cref="PlanListResponse.PaginationMeta"/>
-    public PaginationResponse PaginationMeta => Body.PaginationMeta;
+    /// <inheritdoc cref="PlanList.HasMore"/>
+    public bool HasMore => Body.HasMore;
+
+    /// <inheritdoc cref="PlanList.NextCursor"/>
+    public string? NextCursor => Body.NextCursor;
+}
+
+/// <summary>A page of <see cref="PlansApi.ListVersionsAsync"/>: its <see cref="PlanVersionList"/> body,
+/// whose properties it repeats, and the paging members.</summary>
+public sealed class PlansListVersionsPage : Page<PlansListVersionsPage, PlanVersionList, PlanVersionSummary>
+{
+    /// <summary>A page of <paramref name="items"/> from <paramref name="body"/>, for fakes of the operation in tests.</summary>
+    /// <param name="body">The decoded response body.</param>
+    /// <param name="items">The items of the page.</param>
+    /// <param name="next">Fetches the next page; <c>null</c> on the last page.</param>
+    public PlansListVersionsPage(
+        PlanVersionList body,
+        IReadOnlyList<PlanVersionSummary> items,
+        Func<CancellationToken, Task<PlansListVersionsPage>>? next = null
+    )
+        : base(body, items, next) { }
+
+    /// <inheritdoc cref="PlanVersionList.Data"/>
+    public IReadOnlyList<PlanVersionSummary> Data => Body.Data;
+
+    /// <inheritdoc cref="PlanVersionList.HasMore"/>
+    public bool HasMore => Body.HasMore;
+
+    /// <inheritdoc cref="PlanVersionList.NextCursor"/>
+    public string? NextCursor => Body.NextCursor;
 }

@@ -9,7 +9,10 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>LevelExplain</c> object.</summary>
+/// <summary>
+/// How a level's value was made: each row's part, the subscriptions that could decide it, the
+/// counts your app reported, and a limit counted from credits' balance.
+/// </summary>
 public sealed partial record LevelExplain
 {
     /// <summary>The <c>app_counts</c> property.</summary>
@@ -22,7 +25,7 @@ public sealed partial record LevelExplain
 
     /// <summary>The <c>contributions</c> property.</summary>
     [JsonPropertyName("contributions")]
-    public required IReadOnlyList<EntitlementContribution> Contributions { get; init; }
+    public required IReadOnlyList<Contribution> Contributions { get; init; }
 
     /// <summary>The <c>credit_balance</c> property.</summary>
     [JsonPropertyName("credit_balance")]

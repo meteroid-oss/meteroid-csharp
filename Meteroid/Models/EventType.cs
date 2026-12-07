@@ -189,6 +189,12 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
     /// <summary><c>credit_grant.updated</c></summary>
     public static EventType CreditGrantUpdated { get; } = new("credit_grant.updated");
 
+    /// <summary><c>entitlement.usage_threshold_reached</c></summary>
+    public static EventType EntitlementUsageThresholdReached { get; } = new("entitlement.usage_threshold_reached");
+
+    /// <summary><c>entitlement.limit_reached</c></summary>
+    public static EventType EntitlementLimitReached { get; } = new("entitlement.limit_reached");
+
     /// <summary><c>spend_limit.threshold_reached</c></summary>
     public static EventType SpendLimitThresholdReached { get; } = new("spend_limit.threshold_reached");
 
@@ -208,8 +214,11 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
     /// <summary><c>retention.contact_requested</c></summary>
     public static EventType RetentionContactRequested { get; } = new("retention.contact_requested");
 
-    /// <summary><c>sql.scheduled_run.completed</c></summary>
-    public static EventType SqlScheduledRunCompleted { get; } = new("sql.scheduled_run.completed");
+    /// <summary><c>feature_request.created</c></summary>
+    public static EventType FeatureRequestCreated { get; } = new("feature_request.created");
+
+    /// <summary><c>feature_request.resolved</c></summary>
+    public static EventType FeatureRequestResolved { get; } = new("feature_request.resolved");
 
     /// <summary><c>alert.triggered</c></summary>
     public static EventType AlertTriggered { get; } = new("alert.triggered");
@@ -217,17 +226,14 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
     /// <summary><c>subscription.renewal_upcoming</c></summary>
     public static EventType SubscriptionRenewalUpcoming { get; } = new("subscription.renewal_upcoming");
 
+    /// <summary><c>entitlement.override_ending_soon</c></summary>
+    public static EventType EntitlementOverrideEndingSoon { get; } = new("entitlement.override_ending_soon");
+
+    /// <summary><c>entitlement.override_ended</c></summary>
+    public static EventType EntitlementOverrideEnded { get; } = new("entitlement.override_ended");
+
     /// <summary><c>subscription.trial_ending_soon</c></summary>
     public static EventType SubscriptionTrialEndingSoon { get; } = new("subscription.trial_ending_soon");
-
-    /// <summary><c>workflow_run.started</c></summary>
-    public static EventType WorkflowRunStarted { get; } = new("workflow_run.started");
-
-    /// <summary><c>workflow_run.succeeded</c></summary>
-    public static EventType WorkflowRunSucceeded { get; } = new("workflow_run.succeeded");
-
-    /// <summary><c>workflow_run.failed</c></summary>
-    public static EventType WorkflowRunFailed { get; } = new("workflow_run.failed");
 
     /// <summary><c>customer_signal.raised</c></summary>
     public static EventType CustomerSignalRaised { get; } = new("customer_signal.raised");
@@ -318,19 +324,21 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
                 or "wallet.auto_top_up_cap_reached"
                 or "credit_grant.expired"
                 or "credit_grant.updated"
+                or "entitlement.usage_threshold_reached"
+                or "entitlement.limit_reached"
                 or "spend_limit.threshold_reached"
                 or "spend_limit.reached"
                 or "spend_limit.cleared"
                 or "checkout_session.payment_kept_as_credit"
                 or "retention.session_completed"
                 or "retention.contact_requested"
-                or "sql.scheduled_run.completed"
+                or "feature_request.created"
+                or "feature_request.resolved"
                 or "alert.triggered"
                 or "subscription.renewal_upcoming"
+                or "entitlement.override_ending_soon"
+                or "entitlement.override_ended"
                 or "subscription.trial_ending_soon"
-                or "workflow_run.started"
-                or "workflow_run.succeeded"
-                or "workflow_run.failed"
                 or "customer_signal.raised"
                 or "customer_signal.escalated"
                 or "customer_signal.resolved"
@@ -521,6 +529,12 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
         /// <summary><c>credit_grant.updated</c></summary>
         public const string CreditGrantUpdated = "credit_grant.updated";
 
+        /// <summary><c>entitlement.usage_threshold_reached</c></summary>
+        public const string EntitlementUsageThresholdReached = "entitlement.usage_threshold_reached";
+
+        /// <summary><c>entitlement.limit_reached</c></summary>
+        public const string EntitlementLimitReached = "entitlement.limit_reached";
+
         /// <summary><c>spend_limit.threshold_reached</c></summary>
         public const string SpendLimitThresholdReached = "spend_limit.threshold_reached";
 
@@ -539,8 +553,11 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
         /// <summary><c>retention.contact_requested</c></summary>
         public const string RetentionContactRequested = "retention.contact_requested";
 
-        /// <summary><c>sql.scheduled_run.completed</c></summary>
-        public const string SqlScheduledRunCompleted = "sql.scheduled_run.completed";
+        /// <summary><c>feature_request.created</c></summary>
+        public const string FeatureRequestCreated = "feature_request.created";
+
+        /// <summary><c>feature_request.resolved</c></summary>
+        public const string FeatureRequestResolved = "feature_request.resolved";
 
         /// <summary><c>alert.triggered</c></summary>
         public const string AlertTriggered = "alert.triggered";
@@ -548,17 +565,14 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
         /// <summary><c>subscription.renewal_upcoming</c></summary>
         public const string SubscriptionRenewalUpcoming = "subscription.renewal_upcoming";
 
+        /// <summary><c>entitlement.override_ending_soon</c></summary>
+        public const string EntitlementOverrideEndingSoon = "entitlement.override_ending_soon";
+
+        /// <summary><c>entitlement.override_ended</c></summary>
+        public const string EntitlementOverrideEnded = "entitlement.override_ended";
+
         /// <summary><c>subscription.trial_ending_soon</c></summary>
         public const string SubscriptionTrialEndingSoon = "subscription.trial_ending_soon";
-
-        /// <summary><c>workflow_run.started</c></summary>
-        public const string WorkflowRunStarted = "workflow_run.started";
-
-        /// <summary><c>workflow_run.succeeded</c></summary>
-        public const string WorkflowRunSucceeded = "workflow_run.succeeded";
-
-        /// <summary><c>workflow_run.failed</c></summary>
-        public const string WorkflowRunFailed = "workflow_run.failed";
 
         /// <summary><c>customer_signal.raised</c></summary>
         public const string CustomerSignalRaised = "customer_signal.raised";

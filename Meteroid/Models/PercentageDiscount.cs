@@ -9,16 +9,23 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>PercentageDiscount</c> object.</summary>
+/// <summary>
+/// A percentage off each invoice it discounts.
+/// </summary>
 public sealed partial record PercentageDiscount
 {
-    /// <summary>The <c>percentage</c> property.</summary>
-    [JsonPropertyName("percentage")]
-    public required string Percentage { get; init; }
+    /// <summary>
+    /// Above 0, at most 100: <c>"20"</c> is 20%.
+    /// </summary>
+    [JsonPropertyName("percent")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public required decimal Percent { get; init; }
 
-    /// <summary>The <c>type</c> property.</summary>
+    /// <summary>
+    /// <c>percentage</c>: names this variant of <c>CouponDiscount</c>.
+    /// </summary>
     [JsonPropertyName("type")]
-    public string Type { get; init; } = "PERCENTAGE";
+    public string Type { get; init; } = "percentage";
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -29,7 +36,7 @@ public sealed partial record PercentageDiscount
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(PercentageDiscount? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(Percentage, other.Percentage)
+        && global::Meteroid.Equality.Equal(Percent, other.Percent)
         && global::Meteroid.Equality.Equal(Type, other.Type)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
@@ -37,7 +44,7 @@ public sealed partial record PercentageDiscount
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(Percentage));
+        hash.Add(global::Meteroid.Equality.Hash(Percent));
         hash.Add(global::Meteroid.Equality.Hash(Type));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();

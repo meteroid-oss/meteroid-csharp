@@ -9,25 +9,30 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>DimensionRate</c> object.</summary>
+/// <summary>
+/// A rate of a dimension rates price: the usage whose dimensions match <c>key</c>, at <c>unit_price</c>.
+/// </summary>
 public sealed partial record DimensionRate
 {
     /// <summary>
-    /// A pattern per dimension: a value, a prefix ending in <c>*</c>, or <c>*</c>.
+    /// A pattern per dimension, in the order of the price's <c>dimensions</c>: a value, a prefix
+    /// ending in <c>*</c>, or <c>*</c>. Two rates never share a key.
     /// </summary>
     [JsonPropertyName("key")]
     public required IReadOnlyList<string> Key { get; init; }
 
-    /// <summary>The <c>label</c> property.</summary>
+    /// <summary>
+    /// A name for the rate, kept with it.
+    /// </summary>
     [JsonPropertyName("label")]
     public string? Label { get; init; }
 
     /// <summary>
-    /// Per <c>unit_size</c> units.
+    /// Per <c>unit_size</c> units, a decimal string in the currency's major unit.
     /// </summary>
-    [JsonPropertyName("rate")]
+    [JsonPropertyName("unit_price")]
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
-    public required decimal Rate { get; init; }
+    public required decimal UnitPrice { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -40,7 +45,7 @@ public sealed partial record DimensionRate
         other is not null
         && global::Meteroid.Equality.Equal(Key, other.Key)
         && global::Meteroid.Equality.Equal(Label, other.Label)
-        && global::Meteroid.Equality.Equal(Rate, other.Rate)
+        && global::Meteroid.Equality.Equal(UnitPrice, other.UnitPrice)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -49,7 +54,7 @@ public sealed partial record DimensionRate
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(Key));
         hash.Add(global::Meteroid.Equality.Hash(Label));
-        hash.Add(global::Meteroid.Equality.Hash(Rate));
+        hash.Add(global::Meteroid.Equality.Hash(UnitPrice));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

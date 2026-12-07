@@ -18,145 +18,350 @@ public interface ISubscriptionsApi
     /// <summary>The same operations, returning the status and headers of the response with its body.</summary>
     ISubscriptionsApiWithRawResponse WithRawResponse { get; }
 
+    /// <summary>The <c>amendments</c> operations.</summary>
+    ISubscriptionsAmendmentsApi Amendments { get; }
+
+    /// <summary>The <c>coupons</c> operations.</summary>
+    ISubscriptionsCouponsApi Coupons { get; }
+
+    /// <summary>The <c>levels</c> operations.</summary>
+    ISubscriptionsLevelsApi Levels { get; }
+
+    /// <summary>The <c>phases</c> operations.</summary>
+    ISubscriptionsPhasesApi Phases { get; }
+
+    /// <summary>The <c>plan_change</c> operations.</summary>
+    ISubscriptionsPlanChangeApi PlanChange { get; }
+
+    /// <summary>The <c>quantities</c> operations.</summary>
+    ISubscriptionsQuantitiesApi Quantities { get; }
+
+    /// <summary>The <c>schedule</c> operations.</summary>
+    ISubscriptionsScheduleApi Schedule { get; }
+
+    /// <summary>The <c>trial</c> operations.</summary>
+    ISubscriptionsTrialApi Trial { get; }
+
     /// <summary>
-    /// List subscriptions with optional filtering by customer or plan.
+    /// List subscriptions
     /// </summary>
+    /// <remarks>
+    /// The tenant's subscriptions, newest first unless <c>order=asc</c>, paged by cursor, without what is
+    /// read on a single one (charges, quantities, add-ons, coupons, schedule).
+    /// </remarks>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>Awaited, the first <see cref="SubscriptionsListPage"/>; enumerated with <c>await foreach</c>,
     /// every item of every page, each page fetched as the enumeration reaches it.</returns>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    AsyncPager<SubscriptionsListPage, Subscription> ListAsync(
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    AsyncPager<SubscriptionsListPage, SubscriptionSummary> ListAsync(
         SubscriptionsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Create subscription
+    /// Create a subscription
     /// </summary>
     /// <remarks>
-    /// Create a new subscription for a customer with a specific plan.
+    /// Puts a customer on a plan. It is sold in the customer's currency when the plan sells it, else
+    /// in the plan's; a <c>currency</c> sent must match. A refused offer or coupon answers its code
+    /// (<c>already_redeemed</c>, <c>not_redeemable</c>, <c>not_eligible</c>, <c>not_applicable</c>…) at <c>/offer</c> or
+    /// <c>/coupons/*</c>. A retry with the same <c>Idempotency-Key</c> never creates a second subscription.
     /// </remarks>
-    /// <param name="subscriptionCreateRequest">The request body.</param>
+    /// <param name="createSubscription">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<SubscriptionDetails> CreateAsync(
-        SubscriptionCreateRequest subscriptionCreateRequest,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Subscription> CreateAsync(
+        CreateSubscription createSubscription,
+        SubscriptionsCreateOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Get subscription details
+    /// Get a subscription
     /// </summary>
     /// <remarks>
-    /// Retrieve detailed information about a subscription including price components and schedules.
+    /// By id, or by the external id it was created with.
     /// </remarks>
-    /// <param name="subscriptionId">The <c>subscription_id</c> path parameter.</param>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<SubscriptionDetails> RetrieveAsync(
-        string subscriptionId,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Subscription> RetrieveAsync(
+        string idOrExternalId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Update subscription settings like payment configuration, billing options, etc.
-    /// </summary>
-    /// <param name="subscriptionId">The <c>subscription_id</c> path parameter.</param>
-    /// <param name="subscriptionUpdateRequest">The request body.</param>
-    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
-    /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<SubscriptionUpdateResponse> UpdateAsync(
-        string subscriptionId,
-        SubscriptionUpdateRequest subscriptionUpdateRequest,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// Cancel subscription
+    /// Update a subscription
     /// </summary>
     /// <remarks>
-    /// Cancel a subscription either immediately or at the end of the billing period.
+    /// A JSON merge patch: a field left out is unchanged, <c>null</c> clears it. <c>custom_properties</c>
+    /// merge; <c>entitlement_overrides</c> is replaced whole; the resource changes only before
+    /// activation. An end date inside a billed period is a cancellation on that date. A refused
+    /// patch changes nothing. Change the plan, charges and seats through the change endpoints.
     /// </remarks>
-    /// <param name="subscriptionId">The <c>subscription_id</c> path parameter.</param>
-    /// <param name="cancelSubscriptionRequest">The request body.</param>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="updateSubscription">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<CancelSubscriptionResponse> CancelAsync(
-        string subscriptionId,
-        CancelSubscriptionRequest cancelSubscriptionRequest,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Subscription> UpdateAsync(
+        string idOrExternalId,
+        UpdateSubscription updateSubscription,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// List subscription entitlements
-    /// </summary>
-    /// <param name="subscriptionId">The <c>subscription_id</c> path parameter.</param>
-    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
-    /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<EffectiveEntitlementListResponse> ListEntitlementsAsync(
-        string subscriptionId,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// Get subscription summary
+    /// Activate a subscription
     /// </summary>
     /// <remarks>
-    /// Retrieve a subscription without its components, add-ons, coupons and entitlements: the same
-    /// shape as list items, for callers that only need status and billing dates.
+    /// Starts a subscription created with <c>activation: manual</c>, as its start date would have: it
+    /// opens its first period and bills it, unless a free trial defers billing to the trial's end.
+    /// The change result names the invoice issued, if any. An <c>Idempotency-Key</c> is required.
     /// </remarks>
-    /// <param name="subscriptionId">The <c>subscription_id</c> path parameter.</param>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<Subscription> RetrieveSummaryAsync(
-        string subscriptionId,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<ChangeResult> ActivateAsync(
+        string idOrExternalId,
+        SubscriptionsActivateOptions options,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Cancel a subscription
+    /// </summary>
+    /// <remarks>
+    /// <c>immediate</c> (the period settles through now), at <c>period_end</c>, or on a <c>date</c> (today or
+    /// later, not after the subscription's end). An immediate cancellation answers the final invoice
+    /// and its credit note. A new cancellation replaces a scheduled one; <c>POST …/cancel/revoke</c>
+    /// revokes it. An ended subscription is refused (<c>409</c>). Dated before the day its contract term
+    /// lets it end, a lock-in refuses it (<c>409</c>) unless <c>end_term_early</c> gives the reason; a term
+    /// with an early-termination fee bills it on the final invoice and keeps the period billed in
+    /// advance.
+    /// </remarks>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="cancelSubscription">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<ChangeResult> CancelAsync(
+        string idOrExternalId,
+        CancelSubscription cancelSubscription,
+        SubscriptionsCancelOptions options,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Preview a cancellation
+    /// </summary>
+    /// <remarks>
+    /// When the cancellation would take effect, and what it would issue: the invoice settling the
+    /// period it ends (what was consumed until then) and the credit note giving back the time billed
+    /// in advance after it, each as the facts with the ending laid over them price it. One that
+    /// cannot be priced is left out and named in <c>missing</c> (<c>incomplete: true</c>). A cancellation
+    /// ending its contract term early reads what that bills (<c>early_termination</c>), its fee and the
+    /// milestones it bills on the final invoice; with <c>end_term_early</c>, as the operator ends it.
+    /// </remarks>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="cancelSubscription">The request body.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<ChangePreview> PreviewCancellationAsync(
+        string idOrExternalId,
+        CancelSubscription cancelSubscription,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Revoke a cancellation
+    /// </summary>
+    /// <remarks>
+    /// Withdraws the cancellation waiting for its date: the subscription renews again. The same as
+    /// <c>DELETE …/schedule/{id}</c> with the cancellation's id, without reading the schedule first.
+    /// </remarks>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Subscription> RevokeCancellationAsync(
+        string idOrExternalId,
+        SubscriptionsRevokeCancellationOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// End a subscription's grant
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Ends one grant of the subscription's offer now:
+    /// - a discount stops applying to invoices finalized from now; issued ones keep it;
+    /// - credit ends, the rest lapsing as at expiry;
+    /// - an entitlement or a dated add-on's free window ends today.
+    /// </para>
+    /// <para>
+    /// Sends <c>offer.grant_ended</c> once, reason <c>revoked</c>. On a subscription not started, a grant that
+    /// applied nothing yet is refused (<c>not_applicable</c>): cancel the subscription instead.
+    /// </para>
+    /// </remarks>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Subscription> EndGrantAsync(
+        string idOrExternalId,
+        string id,
+        SubscriptionsEndGrantOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Apply an offer to a subscription
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
+    /// Gives a running subscription (active or in its trial, no cancellation or plan change pending)
+    /// a catalog offer's grants now: from today, its discounts from the next period, the period in
+    /// course billed as it is. Refused for an offer with a trial, one the subscription has, one the
+    /// customer was already given, or discounts that would start after the subscription's end.
+    /// </para>
+    /// </remarks>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="applyOffer">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<Subscription> ApplyOfferAsync(
+        string idOrExternalId,
+        ApplyOffer applyOffer,
+        SubscriptionsApplyOfferOptions options,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Get a subscription's upcoming invoice
+    /// </summary>
+    /// <remarks>
+    /// The next invoice as it would be issued today; nothing is written. It holds the next period's
+    /// fixed charges, this period's usage so far, discounts, tax and any scheduled change. Applied
+    /// credit is an estimate. For where usage is heading, read the subscription's usage
+    /// (<c>projected_costs</c>). Counts towards the usage reads' rate limit.
+    /// </remarks>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<UpcomingInvoice> RetrieveUpcomingInvoiceAsync(
+        string idOrExternalId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -165,76 +370,158 @@ public interface ISubscriptionsApi
 /// <summary>The <c>subscriptions</c> operations, returning the status and headers of the response with its body.</summary>
 public interface ISubscriptionsApiWithRawResponse
 {
+    /// <summary>The <c>amendments</c> operations, returning the status and headers of the response with its body.</summary>
+    ISubscriptionsAmendmentsApiWithRawResponse Amendments { get; }
+
+    /// <summary>The <c>coupons</c> operations, returning the status and headers of the response with its body.</summary>
+    ISubscriptionsCouponsApiWithRawResponse Coupons { get; }
+
+    /// <summary>The <c>levels</c> operations, returning the status and headers of the response with its body.</summary>
+    ISubscriptionsLevelsApiWithRawResponse Levels { get; }
+
+    /// <summary>The <c>phases</c> operations, returning the status and headers of the response with its body.</summary>
+    ISubscriptionsPhasesApiWithRawResponse Phases { get; }
+
+    /// <summary>The <c>plan_change</c> operations, returning the status and headers of the response with its body.</summary>
+    ISubscriptionsPlanChangeApiWithRawResponse PlanChange { get; }
+
+    /// <summary>The <c>quantities</c> operations, returning the status and headers of the response with its body.</summary>
+    ISubscriptionsQuantitiesApiWithRawResponse Quantities { get; }
+
+    /// <summary>The <c>schedule</c> operations, returning the status and headers of the response with its body.</summary>
+    ISubscriptionsScheduleApiWithRawResponse Schedule { get; }
+
+    /// <summary>The <c>trial</c> operations, returning the status and headers of the response with its body.</summary>
+    ISubscriptionsTrialApiWithRawResponse Trial { get; }
+
     /// <summary>The single request of a page of <see cref="ISubscriptionsApi.ListAsync"/>, with the status and headers of the response.</summary>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<SubscriptionListResponse>> ListAsync(
+    Task<ApiResponse<SubscriptionList>> ListAsync(
         SubscriptionsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="ISubscriptionsApi.CreateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="subscriptionCreateRequest">The request body.</param>
+    /// <param name="createSubscription">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<SubscriptionDetails>> CreateAsync(
-        SubscriptionCreateRequest subscriptionCreateRequest,
+    Task<ApiResponse<Subscription>> CreateAsync(
+        CreateSubscription createSubscription,
+        SubscriptionsCreateOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="ISubscriptionsApi.RetrieveAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="subscriptionId">The <c>subscription_id</c> path parameter.</param>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<SubscriptionDetails>> RetrieveAsync(
-        string subscriptionId,
+    Task<ApiResponse<Subscription>> RetrieveAsync(
+        string idOrExternalId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="ISubscriptionsApi.UpdateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="subscriptionId">The <c>subscription_id</c> path parameter.</param>
-    /// <param name="subscriptionUpdateRequest">The request body.</param>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="updateSubscription">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<SubscriptionUpdateResponse>> UpdateAsync(
-        string subscriptionId,
-        SubscriptionUpdateRequest subscriptionUpdateRequest,
+    Task<ApiResponse<Subscription>> UpdateAsync(
+        string idOrExternalId,
+        UpdateSubscription updateSubscription,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="ISubscriptionsApi.ActivateAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<ChangeResult>> ActivateAsync(
+        string idOrExternalId,
+        SubscriptionsActivateOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="ISubscriptionsApi.CancelAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="subscriptionId">The <c>subscription_id</c> path parameter.</param>
-    /// <param name="cancelSubscriptionRequest">The request body.</param>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="cancelSubscription">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<CancelSubscriptionResponse>> CancelAsync(
-        string subscriptionId,
-        CancelSubscriptionRequest cancelSubscriptionRequest,
+    Task<ApiResponse<ChangeResult>> CancelAsync(
+        string idOrExternalId,
+        CancelSubscription cancelSubscription,
+        SubscriptionsCancelOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary><see cref="ISubscriptionsApi.ListEntitlementsAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="subscriptionId">The <c>subscription_id</c> path parameter.</param>
+    /// <summary><see cref="ISubscriptionsApi.PreviewCancellationAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="cancelSubscription">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<EffectiveEntitlementListResponse>> ListEntitlementsAsync(
-        string subscriptionId,
+    Task<ApiResponse<ChangePreview>> PreviewCancellationAsync(
+        string idOrExternalId,
+        CancelSubscription cancelSubscription,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary><see cref="ISubscriptionsApi.RetrieveSummaryAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="subscriptionId">The <c>subscription_id</c> path parameter.</param>
+    /// <summary><see cref="ISubscriptionsApi.RevokeCancellationAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<Subscription>> RetrieveSummaryAsync(
-        string subscriptionId,
+    Task<ApiResponse<Subscription>> RevokeCancellationAsync(
+        string idOrExternalId,
+        SubscriptionsRevokeCancellationOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="ISubscriptionsApi.EndGrantAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<Subscription>> EndGrantAsync(
+        string idOrExternalId,
+        string id,
+        SubscriptionsEndGrantOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="ISubscriptionsApi.ApplyOfferAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="applyOffer">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<Subscription>> ApplyOfferAsync(
+        string idOrExternalId,
+        ApplyOffer applyOffer,
+        SubscriptionsApplyOfferOptions options,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="ISubscriptionsApi.RetrieveUpcomingInvoiceAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<UpcomingInvoice>> RetrieveUpcomingInvoiceAsync(
+        string idOrExternalId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -246,6 +533,14 @@ public sealed partial class SubscriptionsApi : ISubscriptionsApi
     internal SubscriptionsApi(ApiTransport transport)
     {
         WithRawResponse = new(transport);
+        Amendments = new(transport);
+        Coupons = new(transport);
+        Levels = new(transport);
+        Phases = new(transport);
+        PlanChange = new(transport);
+        Quantities = new(transport);
+        Schedule = new(transport);
+        Trial = new(transport);
     }
 
     /// <inheritdoc cref="ISubscriptionsApi.WithRawResponse"/>
@@ -253,102 +548,201 @@ public sealed partial class SubscriptionsApi : ISubscriptionsApi
 
     ISubscriptionsApiWithRawResponse ISubscriptionsApi.WithRawResponse => WithRawResponse;
 
+    /// <inheritdoc cref="ISubscriptionsApi.Amendments"/>
+    public SubscriptionsAmendmentsApi Amendments { get; }
+
+    ISubscriptionsAmendmentsApi ISubscriptionsApi.Amendments => Amendments;
+
+    /// <inheritdoc cref="ISubscriptionsApi.Coupons"/>
+    public SubscriptionsCouponsApi Coupons { get; }
+
+    ISubscriptionsCouponsApi ISubscriptionsApi.Coupons => Coupons;
+
+    /// <inheritdoc cref="ISubscriptionsApi.Levels"/>
+    public SubscriptionsLevelsApi Levels { get; }
+
+    ISubscriptionsLevelsApi ISubscriptionsApi.Levels => Levels;
+
+    /// <inheritdoc cref="ISubscriptionsApi.Phases"/>
+    public SubscriptionsPhasesApi Phases { get; }
+
+    ISubscriptionsPhasesApi ISubscriptionsApi.Phases => Phases;
+
+    /// <inheritdoc cref="ISubscriptionsApi.PlanChange"/>
+    public SubscriptionsPlanChangeApi PlanChange { get; }
+
+    ISubscriptionsPlanChangeApi ISubscriptionsApi.PlanChange => PlanChange;
+
+    /// <inheritdoc cref="ISubscriptionsApi.Quantities"/>
+    public SubscriptionsQuantitiesApi Quantities { get; }
+
+    ISubscriptionsQuantitiesApi ISubscriptionsApi.Quantities => Quantities;
+
+    /// <inheritdoc cref="ISubscriptionsApi.Schedule"/>
+    public SubscriptionsScheduleApi Schedule { get; }
+
+    ISubscriptionsScheduleApi ISubscriptionsApi.Schedule => Schedule;
+
+    /// <inheritdoc cref="ISubscriptionsApi.Trial"/>
+    public SubscriptionsTrialApi Trial { get; }
+
+    ISubscriptionsTrialApi ISubscriptionsApi.Trial => Trial;
+
     /// <inheritdoc/>
-    public AsyncPager<SubscriptionsListPage, Subscription> ListAsync(
+    public AsyncPager<SubscriptionsListPage, SubscriptionSummary> ListAsync(
         SubscriptionsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        return Paging.Numbered<SubscriptionsListPage, SubscriptionListResponse, Subscription>(
-            options?.Page ?? 0,
-            0,
-            pages: true,
-            (param, ct) => WithRawResponse.ListAsync((options ?? new()) with { Page = (int)param }, requestOptions, ct),
+        return Paging.Cursor<SubscriptionsListPage, SubscriptionList, SubscriptionSummary>(
+            options?.After,
+            (cursor, ct) => WithRawResponse.ListAsync((options ?? new()) with { After = cursor }, requestOptions, ct),
             (body, items, next) => new(body, items, next),
             body => body.Data,
-            null,
-            body => (long?)body.PaginationMeta?.TotalPages,
+            body => body.HasMore,
+            (body, _) => body.NextCursor,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
-    public async Task<SubscriptionDetails> CreateAsync(
-        SubscriptionCreateRequest subscriptionCreateRequest,
+    public async Task<Subscription> CreateAsync(
+        CreateSubscription createSubscription,
+        SubscriptionsCreateOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .CreateAsync(subscriptionCreateRequest, requestOptions, cancellationToken)
+            .CreateAsync(createSubscription, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public async Task<SubscriptionDetails> RetrieveAsync(
-        string subscriptionId,
+    public async Task<Subscription> RetrieveAsync(
+        string idOrExternalId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .RetrieveAsync(subscriptionId, requestOptions, cancellationToken)
+            .RetrieveAsync(idOrExternalId, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public async Task<SubscriptionUpdateResponse> UpdateAsync(
-        string subscriptionId,
-        SubscriptionUpdateRequest subscriptionUpdateRequest,
+    public async Task<Subscription> UpdateAsync(
+        string idOrExternalId,
+        UpdateSubscription updateSubscription,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .UpdateAsync(subscriptionId, subscriptionUpdateRequest, requestOptions, cancellationToken)
+            .UpdateAsync(idOrExternalId, updateSubscription, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public async Task<CancelSubscriptionResponse> CancelAsync(
-        string subscriptionId,
-        CancelSubscriptionRequest cancelSubscriptionRequest,
+    public async Task<ChangeResult> ActivateAsync(
+        string idOrExternalId,
+        SubscriptionsActivateOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .CancelAsync(subscriptionId, cancelSubscriptionRequest, requestOptions, cancellationToken)
+            .ActivateAsync(idOrExternalId, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public async Task<EffectiveEntitlementListResponse> ListEntitlementsAsync(
-        string subscriptionId,
+    public async Task<ChangeResult> CancelAsync(
+        string idOrExternalId,
+        CancelSubscription cancelSubscription,
+        SubscriptionsCancelOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .ListEntitlementsAsync(subscriptionId, requestOptions, cancellationToken)
+            .CancelAsync(idOrExternalId, cancelSubscription, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public async Task<Subscription> RetrieveSummaryAsync(
-        string subscriptionId,
+    public async Task<ChangePreview> PreviewCancellationAsync(
+        string idOrExternalId,
+        CancelSubscription cancelSubscription,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .RetrieveSummaryAsync(subscriptionId, requestOptions, cancellationToken)
+            .PreviewCancellationAsync(idOrExternalId, cancelSubscription, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<Subscription> RevokeCancellationAsync(
+        string idOrExternalId,
+        SubscriptionsRevokeCancellationOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .RevokeCancellationAsync(idOrExternalId, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<Subscription> EndGrantAsync(
+        string idOrExternalId,
+        string id,
+        SubscriptionsEndGrantOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .EndGrantAsync(idOrExternalId, id, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<Subscription> ApplyOfferAsync(
+        string idOrExternalId,
+        ApplyOffer applyOffer,
+        SubscriptionsApplyOfferOptions options,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .ApplyOfferAsync(idOrExternalId, applyOffer, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<UpcomingInvoice> RetrieveUpcomingInvoiceAsync(
+        string idOrExternalId,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .RetrieveUpcomingInvoiceAsync(idOrExternalId, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
@@ -362,217 +756,150 @@ public sealed class SubscriptionsApiWithRawResponse : ISubscriptionsApiWithRawRe
     internal SubscriptionsApiWithRawResponse(ApiTransport transport)
     {
         _transport = transport;
+        Amendments = new(transport);
+        Coupons = new(transport);
+        Levels = new(transport);
+        Phases = new(transport);
+        PlanChange = new(transport);
+        Quantities = new(transport);
+        Schedule = new(transport);
+        Trial = new(transport);
     }
 
+    /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.Amendments"/>
+    public SubscriptionsAmendmentsApiWithRawResponse Amendments { get; }
+
+    ISubscriptionsAmendmentsApiWithRawResponse ISubscriptionsApiWithRawResponse.Amendments => Amendments;
+
+    /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.Coupons"/>
+    public SubscriptionsCouponsApiWithRawResponse Coupons { get; }
+
+    ISubscriptionsCouponsApiWithRawResponse ISubscriptionsApiWithRawResponse.Coupons => Coupons;
+
+    /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.Levels"/>
+    public SubscriptionsLevelsApiWithRawResponse Levels { get; }
+
+    ISubscriptionsLevelsApiWithRawResponse ISubscriptionsApiWithRawResponse.Levels => Levels;
+
+    /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.Phases"/>
+    public SubscriptionsPhasesApiWithRawResponse Phases { get; }
+
+    ISubscriptionsPhasesApiWithRawResponse ISubscriptionsApiWithRawResponse.Phases => Phases;
+
+    /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.PlanChange"/>
+    public SubscriptionsPlanChangeApiWithRawResponse PlanChange { get; }
+
+    ISubscriptionsPlanChangeApiWithRawResponse ISubscriptionsApiWithRawResponse.PlanChange => PlanChange;
+
+    /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.Quantities"/>
+    public SubscriptionsQuantitiesApiWithRawResponse Quantities { get; }
+
+    ISubscriptionsQuantitiesApiWithRawResponse ISubscriptionsApiWithRawResponse.Quantities => Quantities;
+
+    /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.Schedule"/>
+    public SubscriptionsScheduleApiWithRawResponse Schedule { get; }
+
+    ISubscriptionsScheduleApiWithRawResponse ISubscriptionsApiWithRawResponse.Schedule => Schedule;
+
+    /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.Trial"/>
+    public SubscriptionsTrialApiWithRawResponse Trial { get; }
+
+    ISubscriptionsTrialApiWithRawResponse ISubscriptionsApiWithRawResponse.Trial => Trial;
+
     /// <inheritdoc/>
-    public Task<ApiResponse<SubscriptionListResponse>> ListAsync(
+    public Task<ApiResponse<SubscriptionList>> ListAsync(
         SubscriptionsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var request = new ApiRequest(HttpMethod.Get, "/api/v1/subscriptions", "subscriptions.list");
+        var request = new ApiRequest(HttpMethod.Get, "/api/v2/subscriptions", "subscriptions.list");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.AddQuery("customer_id", options?.CustomerId);
-        request.AddQuery("plan_id", options?.PlanId);
-        request.AddQuery("statuses", options?.Statuses);
-        request.AddQuery("order_by", options?.OrderBy);
-        request.AddQuery("page", options?.Page);
-        request.AddQuery("per_page", options?.PerPage);
+        request.AddQuery("customer", options?.Customer);
+        request.AddQuery("plan", options?.Plan);
+        request.AddQuery("status", options?.Status);
+        request.AddQuery("updated_after", options?.UpdatedAfter);
+        request.AddQuery("created_after", options?.CreatedAfter);
+        request.AddQuery("created_before", options?.CreatedBefore);
+        request.AddQuery("trial", options?.Trial);
+        request.AddQuery("trial_ends_within_days", options?.TrialEndsWithinDays);
+        request.AddQuery("limit", options?.Limit);
+        request.AddQuery("after", options?.After);
+        request.AddQuery("order", options?.Order);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.SubscriptionListResponse,
+            MeteroidJsonContext.Default.SubscriptionList,
             requestOptions,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<SubscriptionDetails>> CreateAsync(
-        SubscriptionCreateRequest subscriptionCreateRequest,
+    public Task<ApiResponse<Subscription>> CreateAsync(
+        CreateSubscription createSubscription,
+        SubscriptionsCreateOptions options,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentNullException.ThrowIfNull(subscriptionCreateRequest);
+        ArgumentNullException.ThrowIfNull(createSubscription);
+        ArgumentNullException.ThrowIfNull(options);
 
-        var request = new ApiRequest(HttpMethod.Post, "/api/v1/subscriptions", "subscriptions.create");
+        var request = new ApiRequest(HttpMethod.Post, "/api/v2/subscriptions", "subscriptions.create");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(subscriptionCreateRequest, MeteroidJsonContext.Default.SubscriptionCreateRequest);
+        request.SetHeader("Idempotency-Key", options.IdempotencyKey);
+        request.SetJsonBody(createSubscription, MeteroidJsonContext.Default.CreateSubscription);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.SubscriptionDetails,
+            MeteroidJsonContext.Default.Subscription,
             requestOptions,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<SubscriptionDetails>> RetrieveAsync(
-        string subscriptionId,
+    public Task<ApiResponse<Subscription>> RetrieveAsync(
+        string idOrExternalId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(subscriptionId);
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
 
         var request = new ApiRequest(
             HttpMethod.Get,
-            $"/api/v1/subscriptions/{Uri.EscapeDataString(subscriptionId)}",
+            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}",
             "subscriptions.retrieve"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
-        };
-        return _transport.SendJsonAsync(
-            request,
-            MeteroidJsonContext.Default.SubscriptionDetails,
-            requestOptions,
-            cancellationToken
-        );
-    }
-
-    /// <inheritdoc/>
-    public Task<ApiResponse<SubscriptionUpdateResponse>> UpdateAsync(
-        string subscriptionId,
-        SubscriptionUpdateRequest subscriptionUpdateRequest,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrEmpty(subscriptionId);
-        ArgumentNullException.ThrowIfNull(subscriptionUpdateRequest);
-
-        var request = new ApiRequest(
-            HttpMethod.Patch,
-            $"/api/v1/subscriptions/{Uri.EscapeDataString(subscriptionId)}",
-            "subscriptions.update"
-        );
-        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
-        {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
-        };
-        request.SetJsonBody(subscriptionUpdateRequest, MeteroidJsonContext.Default.SubscriptionUpdateRequest);
-        return _transport.SendJsonAsync(
-            request,
-            MeteroidJsonContext.Default.SubscriptionUpdateResponse,
-            requestOptions,
-            cancellationToken
-        );
-    }
-
-    /// <inheritdoc/>
-    public Task<ApiResponse<CancelSubscriptionResponse>> CancelAsync(
-        string subscriptionId,
-        CancelSubscriptionRequest cancelSubscriptionRequest,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrEmpty(subscriptionId);
-        ArgumentNullException.ThrowIfNull(cancelSubscriptionRequest);
-
-        var request = new ApiRequest(
-            HttpMethod.Post,
-            $"/api/v1/subscriptions/{Uri.EscapeDataString(subscriptionId)}/cancel",
-            "subscriptions.cancel"
-        );
-        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
-        {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
-        };
-        request.SetJsonBody(cancelSubscriptionRequest, MeteroidJsonContext.Default.CancelSubscriptionRequest);
-        return _transport.SendJsonAsync(
-            request,
-            MeteroidJsonContext.Default.CancelSubscriptionResponse,
-            requestOptions,
-            cancellationToken
-        );
-    }
-
-    /// <inheritdoc/>
-    public Task<ApiResponse<EffectiveEntitlementListResponse>> ListEntitlementsAsync(
-        string subscriptionId,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrEmpty(subscriptionId);
-
-        var request = new ApiRequest(
-            HttpMethod.Get,
-            $"/api/v1/subscriptions/{Uri.EscapeDataString(subscriptionId)}/entitlements",
-            "subscriptions.list_entitlements"
-        );
-        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
-        {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
-        };
-        return _transport.SendJsonAsync(
-            request,
-            MeteroidJsonContext.Default.EffectiveEntitlementListResponse,
-            requestOptions,
-            cancellationToken
-        );
-    }
-
-    /// <inheritdoc/>
-    public Task<ApiResponse<Subscription>> RetrieveSummaryAsync(
-        string subscriptionId,
-        RequestOptions? requestOptions = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrEmpty(subscriptionId);
-
-        var request = new ApiRequest(
-            HttpMethod.Get,
-            $"/api/v1/subscriptions/{Uri.EscapeDataString(subscriptionId)}/summary",
-            "subscriptions.retrieve_summary"
-        );
-        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
-        {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         return _transport.SendJsonAsync(
             request,
@@ -581,26 +908,327 @@ public sealed class SubscriptionsApiWithRawResponse : ISubscriptionsApiWithRawRe
             cancellationToken
         );
     }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<Subscription>> UpdateAsync(
+        string idOrExternalId,
+        UpdateSubscription updateSubscription,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
+        ArgumentNullException.ThrowIfNull(updateSubscription);
+
+        var request = new ApiRequest(
+            HttpMethod.Patch,
+            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}",
+            "subscriptions.update"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetJsonBody(updateSubscription, MeteroidJsonContext.Default.UpdateSubscription);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.Subscription,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<ChangeResult>> ActivateAsync(
+        string idOrExternalId,
+        SubscriptionsActivateOptions options,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var request = new ApiRequest(
+            HttpMethod.Post,
+            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/activate",
+            "subscriptions.activate"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetHeader("Idempotency-Key", options.IdempotencyKey);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.ChangeResult,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<ChangeResult>> CancelAsync(
+        string idOrExternalId,
+        CancelSubscription cancelSubscription,
+        SubscriptionsCancelOptions options,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
+        ArgumentNullException.ThrowIfNull(cancelSubscription);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var request = new ApiRequest(
+            HttpMethod.Post,
+            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/cancel",
+            "subscriptions.cancel"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetHeader("Idempotency-Key", options.IdempotencyKey);
+        request.SetJsonBody(cancelSubscription, MeteroidJsonContext.Default.CancelSubscription);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.ChangeResult,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<ChangePreview>> PreviewCancellationAsync(
+        string idOrExternalId,
+        CancelSubscription cancelSubscription,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
+        ArgumentNullException.ThrowIfNull(cancelSubscription);
+
+        var request = new ApiRequest(
+            HttpMethod.Post,
+            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/cancel/preview",
+            "subscriptions.preview_cancellation"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetJsonBody(cancelSubscription, MeteroidJsonContext.Default.CancelSubscription);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.ChangePreview,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<Subscription>> RevokeCancellationAsync(
+        string idOrExternalId,
+        SubscriptionsRevokeCancellationOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
+
+        var request = new ApiRequest(
+            HttpMethod.Post,
+            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/cancel/revoke",
+            "subscriptions.revoke_cancellation"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.Subscription,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<Subscription>> EndGrantAsync(
+        string idOrExternalId,
+        string id,
+        SubscriptionsEndGrantOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
+        ArgumentException.ThrowIfNullOrEmpty(id);
+
+        var request = new ApiRequest(
+            HttpMethod.Post,
+            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/grants/{Uri.EscapeDataString(id)}/end",
+            "subscriptions.end_grant"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.Subscription,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<Subscription>> ApplyOfferAsync(
+        string idOrExternalId,
+        ApplyOffer applyOffer,
+        SubscriptionsApplyOfferOptions options,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
+        ArgumentNullException.ThrowIfNull(applyOffer);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var request = new ApiRequest(
+            HttpMethod.Post,
+            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/offers",
+            "subscriptions.apply_offer"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetHeader("Idempotency-Key", options.IdempotencyKey);
+        request.SetJsonBody(applyOffer, MeteroidJsonContext.Default.ApplyOffer);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.Subscription,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<UpcomingInvoice>> RetrieveUpcomingInvoiceAsync(
+        string idOrExternalId,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
+
+        var request = new ApiRequest(
+            HttpMethod.Get,
+            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/upcoming-invoice",
+            "subscriptions.retrieve_upcoming_invoice"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.UpcomingInvoice,
+            requestOptions,
+            cancellationToken
+        );
+    }
 }
 
-/// <summary>A page of <see cref="SubscriptionsApi.ListAsync"/>: its <see cref="SubscriptionListResponse"/> body,
+/// <summary>A page of <see cref="SubscriptionsApi.ListAsync"/>: its <see cref="SubscriptionList"/> body,
 /// whose properties it repeats, and the paging members.</summary>
-public sealed class SubscriptionsListPage : Page<SubscriptionsListPage, SubscriptionListResponse, Subscription>
+public sealed class SubscriptionsListPage : Page<SubscriptionsListPage, SubscriptionList, SubscriptionSummary>
 {
     /// <summary>A page of <paramref name="items"/> from <paramref name="body"/>, for fakes of the operation in tests.</summary>
     /// <param name="body">The decoded response body.</param>
     /// <param name="items">The items of the page.</param>
     /// <param name="next">Fetches the next page; <c>null</c> on the last page.</param>
     public SubscriptionsListPage(
-        SubscriptionListResponse body,
-        IReadOnlyList<Subscription> items,
+        SubscriptionList body,
+        IReadOnlyList<SubscriptionSummary> items,
         Func<CancellationToken, Task<SubscriptionsListPage>>? next = null
     )
         : base(body, items, next) { }
 
-    /// <inheritdoc cref="SubscriptionListResponse.Data"/>
-    public IReadOnlyList<Subscription> Data => Body.Data;
+    /// <inheritdoc cref="SubscriptionList.Data"/>
+    public IReadOnlyList<SubscriptionSummary> Data => Body.Data;
 
-    /// <inheritdoc cref="SubscriptionListResponse.PaginationMeta"/>
-    public PaginationResponse PaginationMeta => Body.PaginationMeta;
+    /// <inheritdoc cref="SubscriptionList.HasMore"/>
+    public bool HasMore => Body.HasMore;
+
+    /// <inheritdoc cref="SubscriptionList.NextCursor"/>
+    public string? NextCursor => Body.NextCursor;
 }

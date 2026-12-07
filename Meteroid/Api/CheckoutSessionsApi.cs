@@ -21,15 +21,23 @@ public interface ICheckoutSessionsApi
     /// <summary>
     /// List checkout sessions
     /// </summary>
+    /// <remarks>
+    /// The tenant's plan checkouts, newest first unless <c>order=asc</c>, paged by cursor, without their
+    /// page (<c>url</c>, read on a single one). Top-up checkouts are not listed.
+    /// </remarks>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<ListCheckoutSessionsResponse> ListAsync(
+    /// <returns>Awaited, the first <see cref="CheckoutSessionsListPage"/>; enumerated with <c>await foreach</c>,
+    /// every item of every page, each page fetched as the enumeration reaches it.</returns>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    AsyncPager<CheckoutSessionsListPage, CheckoutSession> ListAsync(
         CheckoutSessionsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -38,34 +46,47 @@ public interface ICheckoutSessionsApi
     /// <summary>
     /// Create a checkout session
     /// </summary>
-    /// <param name="createCheckoutSessionRequest">The request body.</param>
+    /// <remarks>
+    /// A hosted checkout of a plan for a customer, checked as <c>POST /subscriptions</c> checks a
+    /// subscription. The customer pays on <c>url</c>, which creates the subscription. Expires in an hour
+    /// unless <c>expires_in_hours</c> says otherwise.
+    /// </remarks>
+    /// <param name="createCheckoutSession">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<CreateCheckoutSessionResponse> CreateAsync(
-        CreateCheckoutSessionRequest createCheckoutSessionRequest,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<CheckoutSession> CreateAsync(
+        CreateCheckoutSession createCheckoutSession,
+        CheckoutSessionsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Get a checkout session by ID
+    /// Get a checkout session
     /// </summary>
+    /// <remarks>
+    /// With its hosted page while the customer can pay.
+    /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<GetCheckoutSessionResponse> RetrieveAsync(
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<CheckoutSession> RetrieveAsync(
         string id,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -74,18 +95,55 @@ public interface ICheckoutSessionsApi
     /// <summary>
     /// Cancel a checkout session
     /// </summary>
+    /// <remarks>
+    /// Only while the customer has not paid (<c>created</c> or <c>awaiting_payment</c>); its page then
+    /// refuses the payment.
+    /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<CancelCheckoutSessionResponse> CancelAsync(
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<CheckoutSession> CancelAsync(
         string id,
+        CheckoutSessionsCancelOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Complete a checkout on the test gateway
+    /// </summary>
+    /// <remarks>
+    /// Pays a checkout as its hosted page would, with a new test card that succeeds, for the amount
+    /// the page shows: its subscription is created (<c>on_checkout</c>: activated) as the customer's
+    /// payment creates it. For tests and server-side integrations on a test instance: only a
+    /// checkout whose customer pays by card on the test gateway is completed this way.
+    /// </remarks>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<CheckoutSession> CompleteAsync(
+        string id,
+        CheckoutSessionsCompleteOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -94,22 +152,24 @@ public interface ICheckoutSessionsApi
 /// <summary>The <c>checkout_sessions</c> operations, returning the status and headers of the response with its body.</summary>
 public interface ICheckoutSessionsApiWithRawResponse
 {
-    /// <summary><see cref="ICheckoutSessionsApi.ListAsync"/>, with the status and headers of the response.</summary>
+    /// <summary>The single request of a page of <see cref="ICheckoutSessionsApi.ListAsync"/>, with the status and headers of the response.</summary>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<ListCheckoutSessionsResponse>> ListAsync(
+    Task<ApiResponse<CheckoutSessionList>> ListAsync(
         CheckoutSessionsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="ICheckoutSessionsApi.CreateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="createCheckoutSessionRequest">The request body.</param>
+    /// <param name="createCheckoutSession">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<CreateCheckoutSessionResponse>> CreateAsync(
-        CreateCheckoutSessionRequest createCheckoutSessionRequest,
+    Task<ApiResponse<CheckoutSession>> CreateAsync(
+        CreateCheckoutSession createCheckoutSession,
+        CheckoutSessionsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -118,7 +178,7 @@ public interface ICheckoutSessionsApiWithRawResponse
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<GetCheckoutSessionResponse>> RetrieveAsync(
+    Task<ApiResponse<CheckoutSession>> RetrieveAsync(
         string id,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -126,10 +186,24 @@ public interface ICheckoutSessionsApiWithRawResponse
 
     /// <summary><see cref="ICheckoutSessionsApi.CancelAsync"/>, with the status and headers of the response.</summary>
     /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<CancelCheckoutSessionResponse>> CancelAsync(
+    Task<ApiResponse<CheckoutSession>> CancelAsync(
         string id,
+        CheckoutSessionsCancelOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="ICheckoutSessionsApi.CompleteAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<CheckoutSession>> CompleteAsync(
+        string id,
+        CheckoutSessionsCompleteOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -149,33 +223,39 @@ public sealed partial class CheckoutSessionsApi : ICheckoutSessionsApi
     ICheckoutSessionsApiWithRawResponse ICheckoutSessionsApi.WithRawResponse => WithRawResponse;
 
     /// <inheritdoc/>
-    public async Task<ListCheckoutSessionsResponse> ListAsync(
+    public AsyncPager<CheckoutSessionsListPage, CheckoutSession> ListAsync(
         CheckoutSessionsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var response = await WithRawResponse
-            .ListAsync(options, requestOptions, cancellationToken)
-            .ConfigureAwait(false);
-        return response.Value;
+        return Paging.Cursor<CheckoutSessionsListPage, CheckoutSessionList, CheckoutSession>(
+            options?.After,
+            (cursor, ct) => WithRawResponse.ListAsync((options ?? new()) with { After = cursor }, requestOptions, ct),
+            (body, items, next) => new(body, items, next),
+            body => body.Data,
+            body => body.HasMore,
+            (body, _) => body.NextCursor,
+            cancellationToken
+        );
     }
 
     /// <inheritdoc/>
-    public async Task<CreateCheckoutSessionResponse> CreateAsync(
-        CreateCheckoutSessionRequest createCheckoutSessionRequest,
+    public async Task<CheckoutSession> CreateAsync(
+        CreateCheckoutSession createCheckoutSession,
+        CheckoutSessionsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .CreateAsync(createCheckoutSessionRequest, requestOptions, cancellationToken)
+            .CreateAsync(createCheckoutSession, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public async Task<GetCheckoutSessionResponse> RetrieveAsync(
+    public async Task<CheckoutSession> RetrieveAsync(
         string id,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -186,13 +266,30 @@ public sealed partial class CheckoutSessionsApi : ICheckoutSessionsApi
     }
 
     /// <inheritdoc/>
-    public async Task<CancelCheckoutSessionResponse> CancelAsync(
+    public async Task<CheckoutSession> CancelAsync(
         string id,
+        CheckoutSessionsCancelOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var response = await WithRawResponse.CancelAsync(id, requestOptions, cancellationToken).ConfigureAwait(false);
+        var response = await WithRawResponse
+            .CancelAsync(id, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<CheckoutSession> CompleteAsync(
+        string id,
+        CheckoutSessionsCompleteOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .CompleteAsync(id, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
         return response.Value;
     }
 }
@@ -208,61 +305,71 @@ public sealed class CheckoutSessionsApiWithRawResponse : ICheckoutSessionsApiWit
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<ListCheckoutSessionsResponse>> ListAsync(
+    public Task<ApiResponse<CheckoutSessionList>> ListAsync(
         CheckoutSessionsListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var request = new ApiRequest(HttpMethod.Get, "/api/v1/checkout-sessions", "checkout_sessions.list");
+        var request = new ApiRequest(HttpMethod.Get, "/api/v2/checkout-sessions", "checkout_sessions.list");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.AddQuery("customer_id", options?.CustomerId);
+        request.AddQuery("limit", options?.Limit);
+        request.AddQuery("after", options?.After);
+        request.AddQuery("order", options?.Order);
+        request.AddQuery("customer", options?.Customer);
+        request.AddQuery("subscription", options?.Subscription);
         request.AddQuery("status", options?.Status);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.ListCheckoutSessionsResponse,
+            MeteroidJsonContext.Default.CheckoutSessionList,
             requestOptions,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<CreateCheckoutSessionResponse>> CreateAsync(
-        CreateCheckoutSessionRequest createCheckoutSessionRequest,
+    public Task<ApiResponse<CheckoutSession>> CreateAsync(
+        CreateCheckoutSession createCheckoutSession,
+        CheckoutSessionsCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentNullException.ThrowIfNull(createCheckoutSessionRequest);
+        ArgumentNullException.ThrowIfNull(createCheckoutSession);
 
-        var request = new ApiRequest(HttpMethod.Post, "/api/v1/checkout-sessions", "checkout_sessions.create");
+        var request = new ApiRequest(HttpMethod.Post, "/api/v2/checkout-sessions", "checkout_sessions.create");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(createCheckoutSessionRequest, MeteroidJsonContext.Default.CreateCheckoutSessionRequest);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(createCheckoutSession, MeteroidJsonContext.Default.CreateCheckoutSession);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.CreateCheckoutSessionResponse,
+            MeteroidJsonContext.Default.CheckoutSession,
             requestOptions,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<GetCheckoutSessionResponse>> RetrieveAsync(
+    public Task<ApiResponse<CheckoutSession>> RetrieveAsync(
         string id,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -272,29 +379,31 @@ public sealed class CheckoutSessionsApiWithRawResponse : ICheckoutSessionsApiWit
 
         var request = new ApiRequest(
             HttpMethod.Get,
-            $"/api/v1/checkout-sessions/{Uri.EscapeDataString(id)}",
+            $"/api/v2/checkout-sessions/{Uri.EscapeDataString(id)}",
             "checkout_sessions.retrieve"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.GetCheckoutSessionResponse,
+            MeteroidJsonContext.Default.CheckoutSession,
             requestOptions,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<CancelCheckoutSessionResponse>> CancelAsync(
+    public Task<ApiResponse<CheckoutSession>> CancelAsync(
         string id,
+        CheckoutSessionsCancelOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
@@ -303,24 +412,88 @@ public sealed class CheckoutSessionsApiWithRawResponse : ICheckoutSessionsApiWit
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v1/checkout-sessions/{Uri.EscapeDataString(id)}/cancel",
+            $"/api/v2/checkout-sessions/{Uri.EscapeDataString(id)}/cancel",
             "checkout_sessions.cancel"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.CancelCheckoutSessionResponse,
+            MeteroidJsonContext.Default.CheckoutSession,
             requestOptions,
             cancellationToken
         );
     }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<CheckoutSession>> CompleteAsync(
+        string id,
+        CheckoutSessionsCompleteOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(id);
+
+        var request = new ApiRequest(
+            HttpMethod.Post,
+            $"/api/v2/checkout-sessions/{Uri.EscapeDataString(id)}/complete",
+            "checkout_sessions.complete"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.CheckoutSession,
+            requestOptions,
+            cancellationToken
+        );
+    }
+}
+
+/// <summary>A page of <see cref="CheckoutSessionsApi.ListAsync"/>: its <see cref="CheckoutSessionList"/> body,
+/// whose properties it repeats, and the paging members.</summary>
+public sealed class CheckoutSessionsListPage : Page<CheckoutSessionsListPage, CheckoutSessionList, CheckoutSession>
+{
+    /// <summary>A page of <paramref name="items"/> from <paramref name="body"/>, for fakes of the operation in tests.</summary>
+    /// <param name="body">The decoded response body.</param>
+    /// <param name="items">The items of the page.</param>
+    /// <param name="next">Fetches the next page; <c>null</c> on the last page.</param>
+    public CheckoutSessionsListPage(
+        CheckoutSessionList body,
+        IReadOnlyList<CheckoutSession> items,
+        Func<CancellationToken, Task<CheckoutSessionsListPage>>? next = null
+    )
+        : base(body, items, next) { }
+
+    /// <inheritdoc cref="CheckoutSessionList.Data"/>
+    public IReadOnlyList<CheckoutSession> Data => Body.Data;
+
+    /// <inheritdoc cref="CheckoutSessionList.HasMore"/>
+    public bool HasMore => Body.HasMore;
+
+    /// <inheritdoc cref="CheckoutSessionList.NextCursor"/>
+    public string? NextCursor => Body.NextCursor;
 }

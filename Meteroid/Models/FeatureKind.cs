@@ -5,35 +5,35 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// What a feature grants: <c>boolean</c> on or off, a <c>value</c>, or a <c>limit</c> on usage.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<FeatureKind>))]
 public readonly partial record struct FeatureKind(string Value) : IStringEnum<FeatureKind>
 {
-    /// <summary><c>BOOLEAN</c></summary>
-    public static FeatureKind Boolean { get; } = new("BOOLEAN");
+    /// <summary><c>boolean</c></summary>
+    public static FeatureKind Boolean { get; } = new("boolean");
 
-    /// <summary><c>VALUE</c></summary>
-    public static FeatureKind ValueVariant { get; } = new("VALUE");
+    /// <summary><c>value</c></summary>
+    public static FeatureKind ValueVariant { get; } = new("value");
 
-    /// <summary><c>LIMIT</c></summary>
-    public static FeatureKind Limit { get; } = new("LIMIT");
+    /// <summary><c>limit</c></summary>
+    public static FeatureKind Limit { get; } = new("limit");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "BOOLEAN" or "VALUE" or "LIMIT";
+    public bool IsKnown => Value is "boolean" or "value" or "limit";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>BOOLEAN</c></summary>
-        public const string Boolean = "BOOLEAN";
+        /// <summary><c>boolean</c></summary>
+        public const string Boolean = "boolean";
 
-        /// <summary><c>VALUE</c></summary>
-        public const string ValueVariant = "VALUE";
+        /// <summary><c>value</c></summary>
+        public const string ValueVariant = "value";
 
-        /// <summary><c>LIMIT</c></summary>
-        public const string Limit = "LIMIT";
+        /// <summary><c>limit</c></summary>
+        public const string Limit = "limit";
     }
 
     static FeatureKind IStringEnum<FeatureKind>.FromValue(string value) => new(value);

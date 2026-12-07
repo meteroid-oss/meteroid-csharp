@@ -9,16 +9,22 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>ShippingAddress</c> object.</summary>
+/// <summary>
+/// Where goods are shipped: the billing address, or another.
+/// </summary>
 public sealed partial record ShippingAddress
 {
-    /// <summary>The <c>address</c> property.</summary>
+    /// <summary>
+    /// Where goods are shipped, when not to the billing address.
+    /// </summary>
     [JsonPropertyName("address")]
     public Address? Address { get; init; }
 
-    /// <summary>The <c>same_as_billing</c> property.</summary>
+    /// <summary>
+    /// Goods are shipped to the billing address; <c>address</c> is then not read. <c>false</c> by default.
+    /// </summary>
     [JsonPropertyName("same_as_billing")]
-    public required bool SameAsBilling { get; init; }
+    public bool? SameAsBilling { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]

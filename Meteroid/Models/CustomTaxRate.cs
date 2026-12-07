@@ -9,20 +9,27 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>CustomTaxRate</c> object.</summary>
+/// <summary>
+/// A tax rate applied to this customer's invoices in place of the computed ones.
+/// </summary>
 public sealed partial record CustomTaxRate
 {
-    /// <summary>The <c>name</c> property.</summary>
+    /// <summary>
+    /// The tax's name, printed on the invoice (<c>VAT</c>, <c>GST</c>).
+    /// </summary>
     [JsonPropertyName("name")]
     public required string Name { get; init; }
 
     /// <summary>
-    /// A decimal string; a JSON number is read too.
+    /// A percentage as a decimal string: <c>"20"</c> is 20%.
     /// </summary>
     [JsonPropertyName("rate")]
-    public required string Rate { get; init; }
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public required decimal Rate { get; init; }
 
-    /// <summary>The <c>tax_code</c> property.</summary>
+    /// <summary>
+    /// The tax's accounting code, kept on the invoice's tax breakdown.
+    /// </summary>
     [JsonPropertyName("tax_code")]
     public required string TaxCode { get; init; }
 

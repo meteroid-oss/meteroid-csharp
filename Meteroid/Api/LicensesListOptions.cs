@@ -12,15 +12,33 @@ namespace Meteroid;
 public sealed record LicensesListOptions
 {
     /// <summary>
-    /// Filter by customer ID or alias
+    /// Only the customer's, by id or external id.
     /// </summary>
-    public string? CustomerId { get; init; }
-
-    /// <summary>The <c>subscription_id</c> query parameter.</summary>
-    public string? SubscriptionId { get; init; }
+    public string? Customer { get; init; }
 
     /// <summary>
-    /// Include revoked licenses. Default: false.
+    /// Only those tied to this subscription, by id or external id.
     /// </summary>
-    public bool? IncludeRevoked { get; init; }
+    public string? Subscription { get; init; }
+
+    /// <summary>
+    /// Only the licenses in one of these statuses (repeat the parameter for several); every
+    /// license but the revoked ones when left out.
+    /// </summary>
+    public List<LicenseStatus>? Status { get; init; }
+
+    /// <summary>
+    /// How many items, 1 to 100; 20 by default.
+    /// </summary>
+    public int? Limit { get; init; }
+
+    /// <summary>
+    /// The <c>next_cursor</c> of the previous page; omit it for the first page. Send it back as is, with the same filters and <c>order</c>: pages never repeat or skip an item as the list changes. A cursor from another list is refused (<c>422 validation_failed</c>, <c>invalid</c> at <c>after</c>).
+    /// </summary>
+    public string? After { get; init; }
+
+    /// <summary>
+    /// <c>desc</c>, newest first (the default), or <c>asc</c>, oldest first.
+    /// </summary>
+    public Order? Order { get; init; }
 }
