@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A limit counted by your app, per path: the exact count, the last set, and the adds since.
+/// A limit counted by your app: the count, the last <c>set</c> and the adds since.
 /// </summary>
 public sealed partial record AppCountExplain
 {
@@ -32,22 +32,15 @@ public sealed partial record AppCountExplain
     [JsonPropertyName("last_add_at")]
     public DateTimeOffset? LastAddAt { get; init; }
 
-    /// <summary>The <c>last_set_at</c> property.</summary>
-    [JsonPropertyName("last_set_at")]
-    public DateTimeOffset? LastSetAt { get; init; }
+    /// <summary>The <c>last_set</c> property.</summary>
+    [JsonPropertyName("last_set")]
+    public LastSet? LastSet { get; init; }
 
-    /// <summary>The <c>last_set_key</c> property.</summary>
-    [JsonPropertyName("last_set_key")]
-    public string? LastSetKey { get; init; }
-
-    /// <summary>The <c>last_set_value</c> property.</summary>
-    [JsonPropertyName("last_set_value")]
-    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
-    public decimal? LastSetValue { get; init; }
-
-    /// <summary>The <c>path</c> property.</summary>
-    [JsonPropertyName("path")]
-    public required string Path { get; init; }
+    /// <summary>
+    /// The resource counted; absent for the customer as a whole.
+    /// </summary>
+    [JsonPropertyName("resource")]
+    public LevelResource? Resource { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -62,10 +55,8 @@ public sealed partial record AppCountExplain
         && global::Meteroid.Equality.Equal(AddsSum, other.AddsSum)
         && global::Meteroid.Equality.Equal(Count, other.Count)
         && global::Meteroid.Equality.Equal(LastAddAt, other.LastAddAt)
-        && global::Meteroid.Equality.Equal(LastSetAt, other.LastSetAt)
-        && global::Meteroid.Equality.Equal(LastSetKey, other.LastSetKey)
-        && global::Meteroid.Equality.Equal(LastSetValue, other.LastSetValue)
-        && global::Meteroid.Equality.Equal(Path, other.Path)
+        && global::Meteroid.Equality.Equal(LastSet, other.LastSet)
+        && global::Meteroid.Equality.Equal(Resource, other.Resource)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -76,10 +67,8 @@ public sealed partial record AppCountExplain
         hash.Add(global::Meteroid.Equality.Hash(AddsSum));
         hash.Add(global::Meteroid.Equality.Hash(Count));
         hash.Add(global::Meteroid.Equality.Hash(LastAddAt));
-        hash.Add(global::Meteroid.Equality.Hash(LastSetAt));
-        hash.Add(global::Meteroid.Equality.Hash(LastSetKey));
-        hash.Add(global::Meteroid.Equality.Hash(LastSetValue));
-        hash.Add(global::Meteroid.Equality.Hash(Path));
+        hash.Add(global::Meteroid.Equality.Hash(LastSet));
+        hash.Add(global::Meteroid.Equality.Hash(Resource));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

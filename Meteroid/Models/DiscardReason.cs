@@ -5,67 +5,67 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// Why a row changed nothing.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<DiscardReason>))]
 public readonly partial record struct DiscardReason(string Value) : IStringEnum<DiscardReason>
 {
-    /// <summary><c>REPLACED_BY_HIGHER_TIER</c></summary>
-    public static DiscardReason ReplacedByHigherTier { get; } = new("REPLACED_BY_HIGHER_TIER");
+    /// <summary><c>replaced_by_higher_tier</c></summary>
+    public static DiscardReason ReplacedByHigherTier { get; } = new("replaced_by_higher_tier");
 
-    /// <summary><c>LOST_WITHIN_TIER</c></summary>
-    public static DiscardReason LostWithinTier { get; } = new("LOST_WITHIN_TIER");
+    /// <summary><c>lost_within_tier</c></summary>
+    public static DiscardReason LostWithinTier { get; } = new("lost_within_tier");
 
-    /// <summary><c>NO_EFFECT</c></summary>
-    public static DiscardReason NoEffect { get; } = new("NO_EFFECT");
+    /// <summary><c>no_effect</c></summary>
+    public static DiscardReason NoEffect { get; } = new("no_effect");
 
-    /// <summary><c>NO_BASE_ON_LEVEL</c></summary>
-    public static DiscardReason NoBaseOnLevel { get; } = new("NO_BASE_ON_LEVEL");
+    /// <summary><c>no_base_on_level</c></summary>
+    public static DiscardReason NoBaseOnLevel { get; } = new("no_base_on_level");
 
-    /// <summary><c>EFFECT_NOT_ALLOWED</c></summary>
-    public static DiscardReason EffectNotAllowed { get; } = new("EFFECT_NOT_ALLOWED");
+    /// <summary><c>effect_not_allowed</c></summary>
+    public static DiscardReason EffectNotAllowed { get; } = new("effect_not_allowed");
 
-    /// <summary><c>CONDITION_NOT_MET</c></summary>
-    public static DiscardReason ConditionNotMet { get; } = new("CONDITION_NOT_MET");
+    /// <summary><c>condition_not_met</c></summary>
+    public static DiscardReason ConditionNotMet { get; } = new("condition_not_met");
 
-    /// <summary><c>NOT_IN_EFFECT</c></summary>
-    public static DiscardReason NotInEffect { get; } = new("NOT_IN_EFFECT");
+    /// <summary><c>not_in_effect</c></summary>
+    public static DiscardReason NotInEffect { get; } = new("not_in_effect");
 
     /// <summary>Whether this SDK version knows the value.</summary>
     public bool IsKnown =>
         Value
-            is "REPLACED_BY_HIGHER_TIER"
-                or "LOST_WITHIN_TIER"
-                or "NO_EFFECT"
-                or "NO_BASE_ON_LEVEL"
-                or "EFFECT_NOT_ALLOWED"
-                or "CONDITION_NOT_MET"
-                or "NOT_IN_EFFECT";
+            is "replaced_by_higher_tier"
+                or "lost_within_tier"
+                or "no_effect"
+                or "no_base_on_level"
+                or "effect_not_allowed"
+                or "condition_not_met"
+                or "not_in_effect";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>REPLACED_BY_HIGHER_TIER</c></summary>
-        public const string ReplacedByHigherTier = "REPLACED_BY_HIGHER_TIER";
+        /// <summary><c>replaced_by_higher_tier</c></summary>
+        public const string ReplacedByHigherTier = "replaced_by_higher_tier";
 
-        /// <summary><c>LOST_WITHIN_TIER</c></summary>
-        public const string LostWithinTier = "LOST_WITHIN_TIER";
+        /// <summary><c>lost_within_tier</c></summary>
+        public const string LostWithinTier = "lost_within_tier";
 
-        /// <summary><c>NO_EFFECT</c></summary>
-        public const string NoEffect = "NO_EFFECT";
+        /// <summary><c>no_effect</c></summary>
+        public const string NoEffect = "no_effect";
 
-        /// <summary><c>NO_BASE_ON_LEVEL</c></summary>
-        public const string NoBaseOnLevel = "NO_BASE_ON_LEVEL";
+        /// <summary><c>no_base_on_level</c></summary>
+        public const string NoBaseOnLevel = "no_base_on_level";
 
-        /// <summary><c>EFFECT_NOT_ALLOWED</c></summary>
-        public const string EffectNotAllowed = "EFFECT_NOT_ALLOWED";
+        /// <summary><c>effect_not_allowed</c></summary>
+        public const string EffectNotAllowed = "effect_not_allowed";
 
-        /// <summary><c>CONDITION_NOT_MET</c></summary>
-        public const string ConditionNotMet = "CONDITION_NOT_MET";
+        /// <summary><c>condition_not_met</c></summary>
+        public const string ConditionNotMet = "condition_not_met";
 
-        /// <summary><c>NOT_IN_EFFECT</c></summary>
-        public const string NotInEffect = "NOT_IN_EFFECT";
+        /// <summary><c>not_in_effect</c></summary>
+        public const string NotInEffect = "not_in_effect";
     }
 
     static DiscardReason IStringEnum<DiscardReason>.FromValue(string value) => new(value);

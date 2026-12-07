@@ -10,22 +10,21 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// Converts the aggregated usage into the unit prices are set in, e.g. tokens priced per 1M.
-/// The usage is divided by <c>factor</c>, then rounded. Rounding applies to each priced group's
-/// total for the billing period: each group of a segmented or grouped metric, and each matrix
-/// cell, is rounded on its own, never each event.
+/// Usage divided by <c>factor</c> (tokens priced per 1M: 1000000), then each period's total rounded.
 /// </summary>
 public sealed partial record UnitConversion
 {
     /// <summary>
-    /// Raw units per priced unit, e.g. <c>1000000</c> to price per 1M.
+    /// What usage is divided by, 1 or more.
     /// </summary>
     [JsonPropertyName("factor")]
     public required int Factor { get; init; }
 
-    /// <summary>The <c>rounding</c> property.</summary>
+    /// <summary>
+    /// How each period's divided total is rounded.
+    /// </summary>
     [JsonPropertyName("rounding")]
-    public required UnitConversionRoundingEnum Rounding { get; init; }
+    public required Rounding Rounding { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]

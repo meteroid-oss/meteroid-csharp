@@ -9,37 +9,59 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>MetricUsage</c> object.</summary>
+/// <summary>
+/// One metric's usage over the report's range.
+/// </summary>
 public sealed partial record MetricUsage
 {
     /// <summary>
-    /// Beta: what the metric's usage adds so far to the subscription's next invoice, before
-    /// discounts and credits, per currency or credit unit; empty while it bills nothing, as during
-    /// a free trial or once cancelled.
+    /// Beta, on a subscription's current period only: what the usage adds so far to its next
+    /// invoice, before discounts and credits; empty while it bills nothing (a free trial).
     /// </summary>
     [JsonPropertyName("costs")]
-    public IReadOnlyList<UsageCost>? Costs { get; init; }
+    public IReadOnlyList<UsageAmount>? Costs { get; init; }
 
-    /// <summary>The <c>grouped_usage</c> property.</summary>
-    [JsonPropertyName("grouped_usage")]
-    public required IReadOnlyList<GroupedUsage> GroupedUsage { get; init; }
+    /// <summary>
+    /// The usage by the values of the metric's dimensions.
+    /// </summary>
+    [JsonPropertyName("groups")]
+    public required IReadOnlyList<UsageGroup> Groups { get; init; }
 
-    /// <summary>The <c>metric_code</c> property.</summary>
-    [JsonPropertyName("metric_code")]
-    public required string MetricCode { get; init; }
+    /// <summary>
+    /// The metric.
+    /// </summary>
+    [JsonPropertyName("metric")]
+    public required MetricRef Metric { get; init; }
 
-    /// <summary>The <c>metric_id</c> property.</summary>
-    [JsonPropertyName("metric_id")]
-    public required string MetricId { get; init; }
+    /// <summary>
+    /// The metric's name.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; init; }
 
-    /// <summary>The <c>metric_name</c> property.</summary>
-    [JsonPropertyName("metric_name")]
-    public required string MetricName { get; init; }
+    /// <summary>
+    /// Beta: what <c>costs</c> would reach at that pace, each usage window priced whole as its invoice
+    /// prices it (tiers and volumes included). Usage priced in credit counts its credits: the
+    /// money billed once the wallet runs out is not projected.
+    /// </summary>
+    [JsonPropertyName("projected_costs")]
+    public IReadOnlyList<UsageAmount>? ProjectedCosts { get; init; }
 
-    /// <summary>The <c>total_value</c> property.</summary>
-    [JsonPropertyName("total_value")]
+    /// <summary>
+    /// Beta, on a subscription's current period only: <c>quantity</c> at its pace so far, at the
+    /// period's end. Sums and counts grow linearly; max, latest, mean and unique counts stay as
+    /// they are. Absent until an hour and 5% of every usage window have elapsed.
+    /// </summary>
+    [JsonPropertyName("projected_quantity")]
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
-    public required decimal TotalValue { get; init; }
+    public decimal? ProjectedQuantity { get; init; }
+
+    /// <summary>
+    /// The usage, aggregated as the metric aggregates.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public required decimal Quantity { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -51,11 +73,12 @@ public sealed partial record MetricUsage
     public bool Equals(MetricUsage? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(Costs, other.Costs)
-        && global::Meteroid.Equality.Equal(GroupedUsage, other.GroupedUsage)
-        && global::Meteroid.Equality.Equal(MetricCode, other.MetricCode)
-        && global::Meteroid.Equality.Equal(MetricId, other.MetricId)
-        && global::Meteroid.Equality.Equal(MetricName, other.MetricName)
-        && global::Meteroid.Equality.Equal(TotalValue, other.TotalValue)
+        && global::Meteroid.Equality.Equal(Groups, other.Groups)
+        && global::Meteroid.Equality.Equal(Metric, other.Metric)
+        && global::Meteroid.Equality.Equal(Name, other.Name)
+        && global::Meteroid.Equality.Equal(ProjectedCosts, other.ProjectedCosts)
+        && global::Meteroid.Equality.Equal(ProjectedQuantity, other.ProjectedQuantity)
+        && global::Meteroid.Equality.Equal(Quantity, other.Quantity)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -63,11 +86,12 @@ public sealed partial record MetricUsage
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(Costs));
-        hash.Add(global::Meteroid.Equality.Hash(GroupedUsage));
-        hash.Add(global::Meteroid.Equality.Hash(MetricCode));
-        hash.Add(global::Meteroid.Equality.Hash(MetricId));
-        hash.Add(global::Meteroid.Equality.Hash(MetricName));
-        hash.Add(global::Meteroid.Equality.Hash(TotalValue));
+        hash.Add(global::Meteroid.Equality.Hash(Groups));
+        hash.Add(global::Meteroid.Equality.Hash(Metric));
+        hash.Add(global::Meteroid.Equality.Hash(Name));
+        hash.Add(global::Meteroid.Equality.Hash(ProjectedCosts));
+        hash.Add(global::Meteroid.Equality.Hash(ProjectedQuantity));
+        hash.Add(global::Meteroid.Equality.Hash(Quantity));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

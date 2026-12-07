@@ -9,18 +9,27 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>Coupon</c> object.</summary>
+/// <summary>
+/// A code customers redeem: it gives its own discount or promotional credit, or a catalog offer,
+/// fixed when it is created.
+/// </summary>
 public sealed partial record Coupon
 {
-    /// <summary>The <c>archived_at</c> property.</summary>
-    [JsonPropertyName("archived_at")]
-    public DateTimeOffset? ArchivedAt { get; init; }
+    /// <summary>
+    /// The plans and add-ons it may be redeemed with.
+    /// </summary>
+    [JsonPropertyName("applies_to")]
+    public required CouponAppliesTo AppliesTo { get; init; }
 
     /// <summary>
-    /// A promotional-credit (<c>CREDIT</c>) code is stored upper-case; other codes as written. A code
-    /// is redeemed by the coupon with exactly that code, else by the only live coupon equal to it
-    /// ignoring the case of ASCII letters; several such coupons and no exact match make it
-    /// ambiguous.
+    /// Archived: no longer redeemable, its code free for a new coupon.
+    /// </summary>
+    [JsonPropertyName("archived")]
+    public required bool Archived { get; init; }
+
+    /// <summary>
+    /// What customers redeem: exactly, else ignoring the case of ASCII letters when one live
+    /// coupon matches so. A promotional credit code is stored upper-case.
     /// </summary>
     [JsonPropertyName("code")]
     public required string Code { get; init; }
@@ -33,23 +42,37 @@ public sealed partial record Coupon
     [JsonPropertyName("description")]
     public string? Description { get; init; }
 
-    /// <summary>The <c>disabled</c> property.</summary>
+    /// <summary>
+    /// Not redeemable until enabled again; its redemptions keep what they were given.
+    /// </summary>
     [JsonPropertyName("disabled")]
     public required bool Disabled { get; init; }
 
-    /// <summary>The <c>discount</c> property.</summary>
+    /// <summary>
+    /// What it takes off; null for a coupon giving an offer.
+    /// </summary>
     [JsonPropertyName("discount")]
-    public required CouponDiscount Discount { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required CouponDiscount? Discount { get; init; }
 
     /// <summary>
-    /// Applies to billing periods starting within this many months of the first paid period: one
-    /// whose service period (not invoice date) starts before that start plus these months. A free
-    /// trial counts none; redemptions keep theirs. Neither this nor <c>recurring_value</c>: forever.
+    /// How long it discounts a subscription it is redeemed on; null for promotional credit and a
+    /// coupon giving an offer (its grants have their windows).
     /// </summary>
-    [JsonPropertyName("duration_months")]
-    public int? DurationMonths { get; init; }
+    [JsonPropertyName("duration")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required Duration? Duration { get; init; }
 
-    /// <summary>The <c>expires_at</c> property.</summary>
+    /// <summary>
+    /// Absent: anyone with the code.
+    /// </summary>
+    [JsonPropertyName("eligibility")]
+    public CouponEligibility? Eligibility { get; init; }
+
+    /// <summary>
+    /// Not redeemable from then on; its redemptions keep what they were given. Absent: it never
+    /// expires.
+    /// </summary>
     [JsonPropertyName("expires_at")]
     public DateTimeOffset? ExpiresAt { get; init; }
 
@@ -57,27 +80,46 @@ public sealed partial record Coupon
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
-    /// <summary>The <c>plan_ids</c> property.</summary>
-    [JsonPropertyName("plan_ids")]
-    public required IReadOnlyList<string> PlanIds { get; init; }
+    /// <summary>
+    /// Absent: never redeemed.
+    /// </summary>
+    [JsonPropertyName("last_redemption_at")]
+    public DateTimeOffset? LastRedemptionAt { get; init; }
 
     /// <summary>
-    /// Invoices it discounts on a subscription, for coupons made before <c>duration_months</c>.
+    /// The catalog offer it gives; null for a coupon with a discount of its own.
     /// </summary>
-    [JsonPropertyName("recurring_value")]
-    public int? RecurringValue { get; init; }
+    [JsonPropertyName("offer")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required OfferRef? Offer { get; init; }
 
-    /// <summary>The <c>redemption_count</c> property.</summary>
+    /// <summary>
+    /// How many times it was redeemed.
+    /// </summary>
     [JsonPropertyName("redemption_count")]
     public required int RedemptionCount { get; init; }
 
-    /// <summary>The <c>redemption_limit</c> property.</summary>
+    /// <summary>
+    /// How many subscriptions may redeem it; none: no limit.
+    /// </summary>
     [JsonPropertyName("redemption_limit")]
     public int? RedemptionLimit { get; init; }
 
-    /// <summary>The <c>reusable</c> property.</summary>
+    /// <summary>
+    /// One customer may redeem it more than once.
+    /// </summary>
     [JsonPropertyName("reusable")]
     public required bool Reusable { get; init; }
+
+    /// <summary>The <c>updated_at</c> property.</summary>
+    [JsonPropertyName("updated_at")]
+    public required DateTimeOffset UpdatedAt { get; init; }
+
+    /// <summary>
+    /// Not redeemable before; none: from its creation.
+    /// </summary>
+    [JsonPropertyName("valid_from")]
+    public DateTimeOffset? ValidFrom { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -88,40 +130,48 @@ public sealed partial record Coupon
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(Coupon? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(ArchivedAt, other.ArchivedAt)
+        && global::Meteroid.Equality.Equal(AppliesTo, other.AppliesTo)
+        && global::Meteroid.Equality.Equal(Archived, other.Archived)
         && global::Meteroid.Equality.Equal(Code, other.Code)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
         && global::Meteroid.Equality.Equal(Description, other.Description)
         && global::Meteroid.Equality.Equal(Disabled, other.Disabled)
         && global::Meteroid.Equality.Equal(Discount, other.Discount)
-        && global::Meteroid.Equality.Equal(DurationMonths, other.DurationMonths)
+        && global::Meteroid.Equality.Equal(Duration, other.Duration)
+        && global::Meteroid.Equality.Equal(Eligibility, other.Eligibility)
         && global::Meteroid.Equality.Equal(ExpiresAt, other.ExpiresAt)
         && global::Meteroid.Equality.Equal(Id, other.Id)
-        && global::Meteroid.Equality.Equal(PlanIds, other.PlanIds)
-        && global::Meteroid.Equality.Equal(RecurringValue, other.RecurringValue)
+        && global::Meteroid.Equality.Equal(LastRedemptionAt, other.LastRedemptionAt)
+        && global::Meteroid.Equality.Equal(Offer, other.Offer)
         && global::Meteroid.Equality.Equal(RedemptionCount, other.RedemptionCount)
         && global::Meteroid.Equality.Equal(RedemptionLimit, other.RedemptionLimit)
         && global::Meteroid.Equality.Equal(Reusable, other.Reusable)
+        && global::Meteroid.Equality.Equal(UpdatedAt, other.UpdatedAt)
+        && global::Meteroid.Equality.Equal(ValidFrom, other.ValidFrom)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(ArchivedAt));
+        hash.Add(global::Meteroid.Equality.Hash(AppliesTo));
+        hash.Add(global::Meteroid.Equality.Hash(Archived));
         hash.Add(global::Meteroid.Equality.Hash(Code));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
         hash.Add(global::Meteroid.Equality.Hash(Description));
         hash.Add(global::Meteroid.Equality.Hash(Disabled));
         hash.Add(global::Meteroid.Equality.Hash(Discount));
-        hash.Add(global::Meteroid.Equality.Hash(DurationMonths));
+        hash.Add(global::Meteroid.Equality.Hash(Duration));
+        hash.Add(global::Meteroid.Equality.Hash(Eligibility));
         hash.Add(global::Meteroid.Equality.Hash(ExpiresAt));
         hash.Add(global::Meteroid.Equality.Hash(Id));
-        hash.Add(global::Meteroid.Equality.Hash(PlanIds));
-        hash.Add(global::Meteroid.Equality.Hash(RecurringValue));
+        hash.Add(global::Meteroid.Equality.Hash(LastRedemptionAt));
+        hash.Add(global::Meteroid.Equality.Hash(Offer));
         hash.Add(global::Meteroid.Equality.Hash(RedemptionCount));
         hash.Add(global::Meteroid.Equality.Hash(RedemptionLimit));
         hash.Add(global::Meteroid.Equality.Hash(Reusable));
+        hash.Add(global::Meteroid.Equality.Hash(UpdatedAt));
+        hash.Add(global::Meteroid.Equality.Hash(ValidFrom));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

@@ -15,14 +15,14 @@ namespace Meteroid.Models;
 public sealed partial record DecidingCandidate
 {
     /// <summary>
-    /// Absent for the whole customer.
+    /// The resource it is for; absent for a subscription of the customer as a whole.
     /// </summary>
-    [JsonPropertyName("resource_path")]
-    public string? ResourcePath { get; init; }
+    [JsonPropertyName("resource")]
+    public LevelResource? Resource { get; init; }
 
-    /// <summary>The <c>subscription_id</c> property.</summary>
-    [JsonPropertyName("subscription_id")]
-    public required string SubscriptionId { get; init; }
+    /// <summary>The <c>subscription</c> property.</summary>
+    [JsonPropertyName("subscription")]
+    public required SubscriptionRef Subscription { get; init; }
 
     /// <summary>The <c>value</c> property.</summary>
     [JsonPropertyName("value")]
@@ -37,8 +37,8 @@ public sealed partial record DecidingCandidate
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(DecidingCandidate? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(ResourcePath, other.ResourcePath)
-        && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
+        && global::Meteroid.Equality.Equal(Resource, other.Resource)
+        && global::Meteroid.Equality.Equal(Subscription, other.Subscription)
         && global::Meteroid.Equality.Equal(Value, other.Value)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
@@ -46,8 +46,8 @@ public sealed partial record DecidingCandidate
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(ResourcePath));
-        hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
+        hash.Add(global::Meteroid.Equality.Hash(Resource));
+        hash.Add(global::Meteroid.Equality.Hash(Subscription));
         hash.Add(global::Meteroid.Equality.Hash(Value));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();

@@ -8,44 +8,15 @@ namespace Meteroid.Tests;
 public class PlansTests
 {
     [Fact]
-    public async Task ListPlanVersionEntitlements()
-    {
-        using var mock = new PerseidMock(
-            200,
-            "application/json",
-            "{\"data\":[{\"feature\":{\"code\":\"sample\",\"id\":\"feature_id_53\",\"name\":\"sample\"},\"value\":{\"type\":\"BOOLEAN\",\"enabled\":false}}]}"
-        );
-        await mock.Client.Plans.ListPlanVersionEntitlementsAsync("plan_version_id");
-        Assert.Equal(new[] { "GET /api/v1/plan-versions/plan_version_id/entitlements" }, mock.Requests);
-    }
-
-    [Fact]
-    public async Task CreatePlanVersionEntitlement()
-    {
-        using var mock = new PerseidMock(
-            200,
-            "application/json",
-            "{\"data\":[{\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"effect\":\"RAISE_TO\",\"feature_id\":\"feature_id_67\",\"id\":\"entitlement_id_0\",\"level\":\"FEATURE\",\"updated_at\":\"2023-12-31T23:59:59.999-05:30\",\"value\":{\"type\":\"BOOLEAN\",\"enabled\":true}}]}"
-        );
-        await mock.Client.Plans.CreatePlanVersionEntitlementAsync(
-            "plan_version_id",
-            PerseidMock.Decode<global::Meteroid.Models.CreateEntitlementsRequest>(
-                "{\"entitlements\":[{\"feature_id\":\"feature_id_2\",\"value\":{\"type\":\"BOOLEAN\",\"enabled\":true}}]}"
-            )
-        );
-        Assert.Equal(new[] { "POST /api/v1/plan-versions/plan_version_id/entitlements" }, mock.Requests);
-    }
-
-    [Fact]
     public async Task List()
     {
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"data\":[{\"available_parameters\":{},\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"currency\":\"TMT\",\"id\":\"plan_id_25\",\"name\":\"sample\",\"net_terms\":-2147483648,\"plan_type\":\"CUSTOM\",\"price_components\":[{\"id\":\"price_component_id_69\",\"name\":\"sample\"}],\"product_family\":{\"id\":\"product_family_id_34\",\"name\":\"sample\"},\"status\":\"DRAFT\",\"tax_inclusive\":false,\"version\":-123456789,\"version_id\":\"plan_version_id_96\"}],\"pagination_meta\":{\"page\":-123456789,\"per_page\":-123456789,\"total_items\":-9007199254740993,\"total_pages\":123456789}}"
+            "{\"data\":[{\"archived\":false,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_60\"},\"has_draft\":true,\"id\":\"plan_id_25\",\"listing\":{\"hide_price\":true,\"popular\":false,\"sales_led\":false,\"unlisted\":true},\"name\":\"sample\",\"status\":\"archived\",\"type\":\"standard\"}],\"has_more\":true,\"next_cursor\":\"sample\"}"
         );
         await mock.Client.Plans.ListAsync();
-        Assert.Equal(new[] { "GET /api/v1/plans" }, mock.Requests);
+        Assert.Equal(new[] { "GET /api/v2/plans" }, mock.Requests);
     }
 
     [Fact]
@@ -54,14 +25,12 @@ public class PlansTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"available_parameters\":{},\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"currency\":\"MMK\",\"id\":\"plan_id_40\",\"name\":\"sample\",\"net_terms\":2147483647,\"plan_type\":\"CUSTOM\",\"price_components\":[{\"id\":\"price_component_id_32\",\"name\":\"sample\"}],\"product_family\":{\"id\":\"product_family_id_38\",\"name\":\"sample\"},\"status\":\"DRAFT\",\"tax_inclusive\":false,\"version\":2147483647,\"version_id\":\"plan_version_id_60\"}"
+            "{\"archived\":true,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_24\"},\"has_draft\":false,\"id\":\"plan_id_40\",\"listing\":{\"hide_price\":true,\"popular\":true,\"sales_led\":false,\"unlisted\":true},\"name\":\"sample\",\"status\":\"archived\",\"type\":\"standard\"}"
         );
         await mock.Client.Plans.CreateAsync(
-            PerseidMock.Decode<global::Meteroid.Models.CreatePlanRequest>(
-                "{\"components\":[{\"fee\":{\"type\":\"RATE\",\"rates\":[{\"price\":\"-0.000123\",\"term\":\"ANNUAL\"}]},\"name\":\"sample\"}],\"currency\":\"sample\",\"name\":\"sample\",\"plan_type\":\"CUSTOM\",\"product_family_id\":\"product_family_id_90\",\"status\":\"ARCHIVED\"}"
-            )
+            PerseidMock.Decode<global::Meteroid.Models.CreatePlan>("{\"draft\":{},\"name\":\"sample\"}")
         );
-        Assert.Equal(new[] { "POST /api/v1/plans" }, mock.Requests);
+        Assert.Equal(new[] { "POST /api/v2/plans" }, mock.Requests);
     }
 
     [Fact]
@@ -70,27 +39,10 @@ public class PlansTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"available_parameters\":{},\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"currency\":\"MMK\",\"id\":\"plan_id_40\",\"name\":\"sample\",\"net_terms\":2147483647,\"plan_type\":\"CUSTOM\",\"price_components\":[{\"id\":\"price_component_id_32\",\"name\":\"sample\"}],\"product_family\":{\"id\":\"product_family_id_38\",\"name\":\"sample\"},\"status\":\"DRAFT\",\"tax_inclusive\":false,\"version\":2147483647,\"version_id\":\"plan_version_id_60\"}"
+            "{\"archived\":true,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_24\"},\"has_draft\":false,\"id\":\"plan_id_40\",\"listing\":{\"hide_price\":true,\"popular\":true,\"sales_led\":false,\"unlisted\":true},\"name\":\"sample\",\"status\":\"archived\",\"type\":\"standard\"}"
         );
-        await mock.Client.Plans.RetrieveAsync("plan_id");
-        Assert.Equal(new[] { "GET /api/v1/plans/plan_id" }, mock.Requests);
-    }
-
-    [Fact]
-    public async Task Replace()
-    {
-        using var mock = new PerseidMock(
-            200,
-            "application/json",
-            "{\"available_parameters\":{},\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"currency\":\"MMK\",\"id\":\"plan_id_40\",\"name\":\"sample\",\"net_terms\":2147483647,\"plan_type\":\"CUSTOM\",\"price_components\":[{\"id\":\"price_component_id_32\",\"name\":\"sample\"}],\"product_family\":{\"id\":\"product_family_id_38\",\"name\":\"sample\"},\"status\":\"DRAFT\",\"tax_inclusive\":false,\"version\":2147483647,\"version_id\":\"plan_version_id_60\"}"
-        );
-        await mock.Client.Plans.ReplaceAsync(
-            "plan_id",
-            PerseidMock.Decode<global::Meteroid.Models.ReplacePlanRequest>(
-                "{\"components\":[{\"fee\":{\"type\":\"RATE\",\"rates\":[{\"price\":\"-0.000123\",\"term\":\"ANNUAL\"}]},\"name\":\"sample\"}],\"currency\":\"sample\",\"name\":\"sample\"}"
-            )
-        );
-        Assert.Equal(new[] { "PUT /api/v1/plans/plan_id" }, mock.Requests);
+        await mock.Client.Plans.RetrieveAsync("id_or_code");
+        Assert.Equal(new[] { "GET /api/v2/plans/id_or_code" }, mock.Requests);
     }
 
     [Fact]
@@ -99,40 +51,45 @@ public class PlansTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"available_parameters\":{},\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"currency\":\"MMK\",\"id\":\"plan_id_40\",\"name\":\"sample\",\"net_terms\":2147483647,\"plan_type\":\"CUSTOM\",\"price_components\":[{\"id\":\"price_component_id_32\",\"name\":\"sample\"}],\"product_family\":{\"id\":\"product_family_id_38\",\"name\":\"sample\"},\"status\":\"DRAFT\",\"tax_inclusive\":false,\"version\":2147483647,\"version_id\":\"plan_version_id_60\"}"
+            "{\"archived\":true,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_24\"},\"has_draft\":false,\"id\":\"plan_id_40\",\"listing\":{\"hide_price\":true,\"popular\":true,\"sales_led\":false,\"unlisted\":true},\"name\":\"sample\",\"status\":\"archived\",\"type\":\"standard\"}"
         );
-        await mock.Client.Plans.UpdateAsync(
-            "plan_id",
-            PerseidMock.Decode<global::Meteroid.Models.PatchPlanRequest>("{}")
-        );
-        Assert.Equal(new[] { "PATCH /api/v1/plans/plan_id" }, mock.Requests);
+        await mock.Client.Plans.UpdateAsync("id_or_code", PerseidMock.Decode<global::Meteroid.Models.UpdatePlan>("{}"));
+        Assert.Equal(new[] { "PATCH /api/v2/plans/id_or_code" }, mock.Requests);
     }
 
     [Fact]
     public async Task Archive()
     {
-        using var mock = new PerseidMock(204, null, "");
-        await mock.Client.Plans.ArchiveAsync("plan_id");
-        Assert.Equal(new[] { "POST /api/v1/plans/plan_id/archive" }, mock.Requests);
-    }
-
-    [Fact]
-    public async Task Publish()
-    {
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"available_parameters\":{},\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"currency\":\"MMK\",\"id\":\"plan_id_40\",\"name\":\"sample\",\"net_terms\":2147483647,\"plan_type\":\"CUSTOM\",\"price_components\":[{\"id\":\"price_component_id_32\",\"name\":\"sample\"}],\"product_family\":{\"id\":\"product_family_id_38\",\"name\":\"sample\"},\"status\":\"DRAFT\",\"tax_inclusive\":false,\"version\":2147483647,\"version_id\":\"plan_version_id_60\"}"
+            "{\"archived\":true,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_24\"},\"has_draft\":false,\"id\":\"plan_id_40\",\"listing\":{\"hide_price\":true,\"popular\":true,\"sales_led\":false,\"unlisted\":true},\"name\":\"sample\",\"status\":\"archived\",\"type\":\"standard\"}"
         );
-        await mock.Client.Plans.PublishAsync("plan_id");
-        Assert.Equal(new[] { "POST /api/v1/plans/plan_id/publish" }, mock.Requests);
+        await mock.Client.Plans.ArchiveAsync("id_or_code");
+        Assert.Equal(new[] { "POST /api/v2/plans/id_or_code/archive" }, mock.Requests);
     }
 
     [Fact]
     public async Task Unarchive()
     {
-        using var mock = new PerseidMock(204, null, "");
-        await mock.Client.Plans.UnarchiveAsync("plan_id");
-        Assert.Equal(new[] { "POST /api/v1/plans/plan_id/unarchive" }, mock.Requests);
+        using var mock = new PerseidMock(
+            200,
+            "application/json",
+            "{\"archived\":true,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_24\"},\"has_draft\":false,\"id\":\"plan_id_40\",\"listing\":{\"hide_price\":true,\"popular\":true,\"sales_led\":false,\"unlisted\":true},\"name\":\"sample\",\"status\":\"archived\",\"type\":\"standard\"}"
+        );
+        await mock.Client.Plans.UnarchiveAsync("id_or_code");
+        Assert.Equal(new[] { "POST /api/v2/plans/id_or_code/unarchive" }, mock.Requests);
+    }
+
+    [Fact]
+    public async Task ListVersions()
+    {
+        using var mock = new PerseidMock(
+            200,
+            "application/json",
+            "{\"data\":[{\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"currency\":\"sample\",\"number\":2147483647,\"status\":\"draft\"}],\"has_more\":true,\"next_cursor\":\"sample\"}"
+        );
+        await mock.Client.Plans.ListVersionsAsync("id_or_code");
+        Assert.Equal(new[] { "GET /api/v2/plans/id_or_code/versions" }, mock.Requests);
     }
 }

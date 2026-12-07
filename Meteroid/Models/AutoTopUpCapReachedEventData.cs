@@ -10,51 +10,47 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A spending cap stopped an automatic top-up.
+/// A spending cap held back an automatic top-up. Amounts in minor units of <c>currency</c>.
 /// </summary>
 public sealed partial record AutoTopUpCapReachedEventData
 {
-    /// <summary>
-    /// What the suppressed top-up would have charged, tax included once it was quoted (before
-    /// tax when the cap stopped it before then). Caps are always money: for a credit unit wallet,
-    /// <c>currency</c> is the customer's currency.
-    /// </summary>
+    /// <summary>The <c>attempted_amount</c> property.</summary>
     [JsonPropertyName("attempted_amount")]
     public required long AttemptedAmount { get; init; }
 
-    /// <summary>
-    /// The cap, tax included, in minor units of <c>currency</c>.
-    /// </summary>
+    /// <summary>The <c>cap</c> property.</summary>
     [JsonPropertyName("cap")]
     public required long Cap { get; init; }
 
     /// <summary>
-    /// The currency the cap and the charge are in (ISO 4217).
+    /// The money the cap counts (ISO 4217): the customer's currency for a credit unit wallet.
     /// </summary>
     [JsonPropertyName("currency")]
     public required string Currency { get; init; }
 
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
+    /// <summary>The <c>customer</c> property.</summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
     /// <summary>
-    /// <c>DAILY</c> (rolling day) or <c>MONTHLY</c> (calendar month, UTC).
+    /// The cap's period: <c>daily</c> or <c>monthly</c>.
     /// </summary>
     [JsonPropertyName("period")]
     public required string Period { get; init; }
 
-    /// <summary>
-    /// End of the capped period.
-    /// </summary>
+    /// <summary>The <c>period_end</c> property.</summary>
     [JsonPropertyName("period_end")]
     public required DateTimeOffset PeriodEnd { get; init; }
 
-    /// <summary>
-    /// Start of the capped period.
-    /// </summary>
+    /// <summary>The <c>period_start</c> property.</summary>
     [JsonPropertyName("period_start")]
     public required DateTimeOffset PeriodStart { get; init; }
+
+    /// <summary>
+    /// The wallet, with its automatic top-up, as <c>GET /customers/{id}/wallets/{wallet}</c> reads it.
+    /// </summary>
+    [JsonPropertyName("wallet")]
+    public required Wallet Wallet { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -68,10 +64,11 @@ public sealed partial record AutoTopUpCapReachedEventData
         && global::Meteroid.Equality.Equal(AttemptedAmount, other.AttemptedAmount)
         && global::Meteroid.Equality.Equal(Cap, other.Cap)
         && global::Meteroid.Equality.Equal(Currency, other.Currency)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
         && global::Meteroid.Equality.Equal(Period, other.Period)
         && global::Meteroid.Equality.Equal(PeriodEnd, other.PeriodEnd)
         && global::Meteroid.Equality.Equal(PeriodStart, other.PeriodStart)
+        && global::Meteroid.Equality.Equal(Wallet, other.Wallet)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -81,10 +78,11 @@ public sealed partial record AutoTopUpCapReachedEventData
         hash.Add(global::Meteroid.Equality.Hash(AttemptedAmount));
         hash.Add(global::Meteroid.Equality.Hash(Cap));
         hash.Add(global::Meteroid.Equality.Hash(Currency));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
         hash.Add(global::Meteroid.Equality.Hash(Period));
         hash.Add(global::Meteroid.Equality.Hash(PeriodEnd));
         hash.Add(global::Meteroid.Equality.Hash(PeriodStart));
+        hash.Add(global::Meteroid.Equality.Hash(Wallet));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

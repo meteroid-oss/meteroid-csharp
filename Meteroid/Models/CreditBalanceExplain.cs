@@ -10,8 +10,8 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A limit counted from a credit balance: the credit in its unit the deciding subscription can
-/// spend, as the check read it.
+/// A limit counted from credits: the credit in its unit the deciding subscription can spend, as
+/// the check read it.
 /// </summary>
 public sealed partial record CreditBalanceExplain
 {
@@ -36,8 +36,8 @@ public sealed partial record CreditBalanceExplain
     /// <summary>
     /// Absent without a wallet in the unit, which reads 0.
     /// </summary>
-    [JsonPropertyName("wallet_id")]
-    public string? WalletId { get; init; }
+    [JsonPropertyName("wallet")]
+    public string? Wallet { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -51,7 +51,7 @@ public sealed partial record CreditBalanceExplain
         && global::Meteroid.Equality.Equal(AsOf, other.AsOf)
         && global::Meteroid.Equality.Equal(Balance, other.Balance)
         && global::Meteroid.Equality.Equal(Live, other.Live)
-        && global::Meteroid.Equality.Equal(WalletId, other.WalletId)
+        && global::Meteroid.Equality.Equal(Wallet, other.Wallet)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -61,7 +61,7 @@ public sealed partial record CreditBalanceExplain
         hash.Add(global::Meteroid.Equality.Hash(AsOf));
         hash.Add(global::Meteroid.Equality.Hash(Balance));
         hash.Add(global::Meteroid.Equality.Hash(Live));
-        hash.Add(global::Meteroid.Equality.Hash(WalletId));
+        hash.Add(global::Meteroid.Equality.Hash(Wallet));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

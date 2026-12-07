@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of a subscription's prices, before and after a rollout's change.
+/// One of a subscription's prices, before and after the change.
 /// </summary>
 public sealed partial record PriceChangeLine
 {
@@ -19,8 +19,8 @@ public sealed partial record PriceChangeLine
     public required PriceLineChange Change { get; init; }
 
     /// <summary>
-    /// The one amount it is priced by, in the currency's major unit; absent for tiers or packages,
-    /// for a price added (<c>current</c>) or removed (<c>new</c>).
+    /// The one amount it is priced by, in the currency's major unit; absent for tiers or
+    /// packages, and for a price added.
     /// </summary>
     [JsonPropertyName("current")]
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
@@ -30,13 +30,15 @@ public sealed partial record PriceChangeLine
     [JsonPropertyName("name")]
     public required string Name { get; init; }
 
-    /// <summary>The <c>new</c> property.</summary>
+    /// <summary>
+    /// The same after the change; absent for a price removed.
+    /// </summary>
     [JsonPropertyName("new")]
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public decimal? New { get; init; }
 
     /// <summary>
-    /// Billed by usage: its rate changes, the period amounts do not show it.
+    /// Billed by usage: its rate changes, the period's amounts do not show it.
     /// </summary>
     [JsonPropertyName("usage")]
     public required bool Usage { get; init; }

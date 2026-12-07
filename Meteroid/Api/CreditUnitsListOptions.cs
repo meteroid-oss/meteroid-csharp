@@ -12,7 +12,22 @@ namespace Meteroid;
 public sealed record CreditUnitsListOptions
 {
     /// <summary>
-    /// Include archived units. Defaults to false.
+    /// Archived units too.
     /// </summary>
     public bool? IncludeArchived { get; init; }
+
+    /// <summary>
+    /// How many items, 1 to 100; 20 by default.
+    /// </summary>
+    public int? Limit { get; init; }
+
+    /// <summary>
+    /// The <c>next_cursor</c> of the previous page; omit it for the first page. Send it back as is, with the same filters and <c>order</c>: pages never repeat or skip an item as the list changes. A cursor from another list is refused (<c>422 validation_failed</c>, <c>invalid</c> at <c>after</c>).
+    /// </summary>
+    public string? After { get; init; }
+
+    /// <summary>
+    /// <c>desc</c>, newest first (the default), or <c>asc</c>, oldest first.
+    /// </summary>
+    public Order? Order { get; init; }
 }

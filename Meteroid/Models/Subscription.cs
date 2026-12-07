@@ -9,188 +9,241 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>Subscription</c> object.</summary>
+/// <summary>
+/// A subscription read whole.
+/// </summary>
 public sealed partial record Subscription
 {
     /// <summary>
-    /// When the subscription was activated (first payment or activation condition met)
+    /// What starts it.
     /// </summary>
-    [JsonPropertyName("activated_at")]
-    public DateTimeOffset? ActivatedAt { get; init; }
+    [JsonPropertyName("activation")]
+    public required Activation Activation { get; init; }
 
     /// <summary>
-    /// If false, invoices will stay in Draft until manually reviewed and finalized. Default to true.
+    /// The day of the month its periods start on, 1 to 31 (a shorter month starts its period on
+    /// its last day).
     /// </summary>
-    [JsonPropertyName("auto_advance_invoices")]
-    public required bool AutoAdvanceInvoices { get; init; }
-
-    /// <summary>The <c>billing_day_anchor</c> property.</summary>
     [JsonPropertyName("billing_day_anchor")]
     public required int BillingDayAnchor { get; init; }
 
     /// <summary>
-    /// When billing started (after any trial period)
+    /// How often it renews.
     /// </summary>
-    [JsonPropertyName("billing_start_date")]
-    public DateOnly? BillingStartDate { get; init; }
+    [JsonPropertyName("cadence")]
+    public required Cadence Cadence { get; init; }
 
     /// <summary>
-    /// Automatically try to charge the customer's configured payment method on finalize.
-    /// </summary>
-    [JsonPropertyName("charge_automatically")]
-    public required bool ChargeAutomatically { get; init; }
-
-    /// <summary>
-    /// When the subscription was created
+    /// When it was created.
     /// </summary>
     [JsonPropertyName("created_at")]
     public required DateTimeOffset CreatedAt { get; init; }
 
-    /// <summary>The <c>currency</c> property.</summary>
+    /// <summary>
+    /// What it is billed in (ISO 4217). A subscription billing nothing follows its customer's
+    /// currency until it bills (<c>currency_provisional</c>).
+    /// </summary>
     [JsonPropertyName("currency")]
-    public required Currency Currency { get; init; }
+    public required string Currency { get; init; }
 
     /// <summary>
-    /// Current billing period end date
+    /// Its currency follows its customer's: it bills nothing yet, and the first money it bills
+    /// fixes it (ADR-0028).
     /// </summary>
-    [JsonPropertyName("current_period_end")]
-    public DateOnly? CurrentPeriodEnd { get; init; }
+    [JsonPropertyName("currency_provisional")]
+    public required bool CurrencyProvisional { get; init; }
 
     /// <summary>
-    /// Current billing period start date
+    /// The billing period it is in.
     /// </summary>
-    [JsonPropertyName("current_period_start")]
-    public required DateOnly CurrentPeriodStart { get; init; }
+    [JsonPropertyName("current_period")]
+    public required CurrentPeriod CurrentPeriod { get; init; }
 
     /// <summary>
-    /// User-defined custom property values, keyed by definition <c>key</c>.
+    /// Values of the tenant's subscription properties, by key.
     /// </summary>
     [JsonPropertyName("custom_properties")]
-    public required JsonNode CustomProperties { get; init; }
-
-    /// <summary>The <c>customer_alias</c> property.</summary>
-    [JsonPropertyName("customer_alias")]
-    public string? CustomerAlias { get; init; }
-
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
-
-    /// <summary>The <c>customer_name</c> property.</summary>
-    [JsonPropertyName("customer_name")]
-    public required string CustomerName { get; init; }
+    public required IReadOnlyDictionary<string, JsonNode> CustomProperties { get; init; }
 
     /// <summary>
-    /// When the subscription ends (if set)
+    /// The customer billed.
     /// </summary>
-    [JsonPropertyName("end_date")]
-    public DateOnly? EndDate { get; init; }
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
-    /// <summary>The <c>id</c> property.</summary>
+    /// <summary>
+    /// Its start, end, billing start, activation and ending.
+    /// </summary>
+    [JsonPropertyName("dates")]
+    public required Dates Dates { get; init; }
+
+    /// <summary>
+    /// The integrator's own id, unique per tenant; paths take it in place of the id.
+    /// </summary>
+    [JsonPropertyName("external_id")]
+    public string? ExternalId { get; init; }
+
+    /// <summary>
+    /// What the offers applied to it give: each grant with its window, where it came from and
+    /// what it wrote.
+    /// </summary>
+    [JsonPropertyName("grants")]
+    public required IReadOnlyList<SubscriptionGrant> Grants { get; init; }
+
+    /// <summary>
+    /// The subscription's id, <c>sub_…</c>.
+    /// </summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
     /// <summary>
-    /// Default memo for invoices
+    /// How it is invoiced.
     /// </summary>
-    [JsonPropertyName("invoice_memo")]
-    public string? InvoiceMemo { get; init; }
+    [JsonPropertyName("invoicing")]
+    public required Invoicing Invoicing { get; init; }
 
     /// <summary>
-    /// Monthly recurring revenue in cents
+    /// Monthly recurring revenue, tax excluded.
     /// </summary>
-    [JsonPropertyName("mrr_cents")]
-    public required long MrrCents { get; init; }
+    [JsonPropertyName("mrr")]
+    public required Money Mrr { get; init; }
 
     /// <summary>
-    /// Payment terms in days (0 = due on issue)
+    /// How its invoices are paid; absent: as its invoicing entity offers.
     /// </summary>
-    [JsonPropertyName("net_terms")]
-    public required int NetTerms { get; init; }
+    [JsonPropertyName("payment_methods")]
+    public PaymentMethods? PaymentMethods { get; init; }
 
     /// <summary>
-    /// Payment methods configuration (Online, BankTransfer, or External)
+    /// The plan, with the version and option it is on.
     /// </summary>
-    [JsonPropertyName("payment_methods_config")]
-    public PaymentMethodsConfig? PaymentMethodsConfig { get; init; }
+    [JsonPropertyName("plan")]
+    public required PlanRef Plan { get; init; }
 
     /// <summary>
-    /// Billing period (monthly, annual, etc.)
+    /// The stored resource it is for (a workspace, a project), fixed once active: it bills the
+    /// metrics attributed to that resource's type, for the events carrying its key value. Absent:
+    /// the whole customer.
     /// </summary>
-    [JsonPropertyName("period")]
-    public required BillingPeriodEnum Period { get; init; }
-
-    /// <summary>The <c>plan_description</c> property.</summary>
-    [JsonPropertyName("plan_description")]
-    public string? PlanDescription { get; init; }
-
-    /// <summary>The <c>plan_id</c> property.</summary>
-    [JsonPropertyName("plan_id")]
-    public required string PlanId { get; init; }
-
-    /// <summary>The <c>plan_name</c> property.</summary>
-    [JsonPropertyName("plan_name")]
-    public required string PlanName { get; init; }
+    [JsonPropertyName("resource")]
+    public ResourceRef? Resource { get; init; }
 
     /// <summary>
-    /// The plan option it bought; absent for a subscription made before plan options.
+    /// Where it is in its life.
     /// </summary>
-    [JsonPropertyName("plan_option_id")]
-    public string? PlanOptionId { get; init; }
-
-    /// <summary>The <c>plan_version</c> property.</summary>
-    [JsonPropertyName("plan_version")]
-    public required int PlanVersion { get; init; }
-
-    /// <summary>The <c>plan_version_id</c> property.</summary>
-    [JsonPropertyName("plan_version_id")]
-    public required string PlanVersionId { get; init; }
-
-    /// <summary>The <c>purchase_order</c> property.</summary>
-    [JsonPropertyName("purchase_order")]
-    public string? PurchaseOrder { get; init; }
-
-    /// <summary>
-    /// The stored resource it is for, fixed once active; absent for the whole customer.
-    /// </summary>
-    [JsonPropertyName("resource_id")]
-    public string? ResourceId { get; init; }
-
-    /// <summary>
-    /// When the subscription contract starts (benefits apply from this date)
-    /// </summary>
-    [JsonPropertyName("start_date")]
-    public required DateOnly StartDate { get; init; }
-
-    /// <summary>The <c>status</c> property.</summary>
     [JsonPropertyName("status")]
-    public required SubscriptionStatusEnum Status { get; init; }
+    public required SubscriptionStatus Status { get; init; }
 
     /// <summary>
-    /// The subscription's prices are quoted tax-included (snapshotted from its plan version).
+    /// Its prices are quoted tax included (its plan version's, when it was created).
     /// </summary>
     [JsonPropertyName("tax_inclusive")]
     public required bool TaxInclusive { get; init; }
 
     /// <summary>
-    /// Trial duration in days
+    /// Its trial; absent when it has none.
     /// </summary>
-    [JsonPropertyName("trial_duration")]
-    public int? TrialDuration { get; init; }
+    [JsonPropertyName("trial")]
+    public SubscriptionTrial? Trial { get; init; }
 
     /// <summary>
-    /// Deprecated, use <c>resource_id</c>: the resource as a filter, when its type has a single key
-    /// (the key as <c>property</c>, its key value as <c>value</c>).
+    /// When it, or anything read of it, last changed.
     /// </summary>
-    [JsonPropertyName("usage_filter")]
-    public UsageFilter? UsageFilter { get; init; }
+    [JsonPropertyName("updated_at")]
+    public required DateTimeOffset UpdatedAt { get; init; }
 
     /// <summary>
-    /// Deprecated: with <c>usage_filter</c>, the start date.
+    /// The add-ons it holds.
     /// </summary>
-    [JsonPropertyName("usage_filter_effective_from")]
-    [Obsolete("Deprecated by the API.")]
-    public DateTimeOffset? UsageFilterEffectiveFrom { get; init; }
+    [JsonPropertyName("add_ons")]
+    public required IReadOnlyList<SubscribedAddOn> AddOns { get; init; }
+
+    /// <summary>
+    /// The cancellation waiting for its date; absent when none is scheduled.
+    /// </summary>
+    [JsonPropertyName("cancellation")]
+    public Cancellation? Cancellation { get; init; }
+
+    /// <summary>
+    /// The charges it bills: its plan's, its add-ons' and those added to it.
+    /// </summary>
+    [JsonPropertyName("charges")]
+    public required IReadOnlyList<SubscriptionCharge> Charges { get; init; }
+
+    /// <summary>
+    /// Answered by <c>POST /subscriptions</c> with <c>activation: on_checkout</c>: the checkout session
+    /// the customer pays on, which activates it. Absent otherwise.
+    /// </summary>
+    [JsonPropertyName("checkout_session")]
+    public SubscriptionCheckout? CheckoutSession { get; init; }
+
+    /// <summary>
+    /// What its contract bills once, apart from its charges: an early-termination fee, a
+    /// milestone of its payment schedule billed or billed by its ending. Absent when none.
+    /// </summary>
+    [JsonPropertyName("contract_charges")]
+    public IReadOnlyList<ContractCharge>? ContractCharges { get; init; }
+
+    /// <summary>
+    /// The codes redeemed on it, oldest first: a code's own discount, or the offer it gives.
+    /// </summary>
+    [JsonPropertyName("coupons")]
+    public required IReadOnlyList<AppliedCoupon> Coupons { get; init; }
+
+    /// <summary>
+    /// Its own entitlement rows, the subscription tier (<c>set</c> only).
+    /// </summary>
+    [JsonPropertyName("entitlement_overrides")]
+    public required IReadOnlyList<Entitlement> EntitlementOverrides { get; init; }
+
+    /// <summary>
+    /// The level of each usage-levels charge, by product code, as the usage it includes:
+    /// <c>{"api": "10000"}</c>, its free level too (whose charge reads as an allowance, a <c>usage</c>
+    /// charge with <c>included</c> and its overage price).
+    /// </summary>
+    [JsonPropertyName("levels")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public required IReadOnlyDictionary<string, decimal> Levels { get; init; }
+
+    /// <summary>
+    /// With <c>metric_not_attributed</c>: the codes of the metrics it prices that are not attributed
+    /// to its resource's type, so it bills none of their usage.
+    /// </summary>
+    [JsonPropertyName("metrics_not_attributed")]
+    public required IReadOnlyList<string> MetricsNotAttributed { get; init; }
+
+    /// <summary>
+    /// The floor on what it is billed each period; absent when it has none.
+    /// </summary>
+    [JsonPropertyName("minimum")]
+    public Minimum? Minimum { get; init; }
+
+    /// <summary>
+    /// How the customer portal treats it: its own portal policy and the actions it sets over the
+    /// policy it follows.
+    /// </summary>
+    [JsonPropertyName("portal")]
+    public SubscriptionPortal? Portal { get; init; }
+
+    /// <summary>
+    /// The managed quantities it holds (seats), by code.
+    /// </summary>
+    [JsonPropertyName("quantities")]
+    public required IReadOnlyDictionary<string, QuantityState> Quantities { get; init; }
+
+    /// <summary>
+    /// The changes waiting for their date, soonest first.
+    /// </summary>
+    [JsonPropertyName("schedule")]
+    public required IReadOnlyList<ScheduledChange> Schedule { get; init; }
+
+    /// <summary>
+    /// Read whole, what it is sold with as it stands: <c>plan_sold_for_mismatch</c> (the plan is sold
+    /// for another resource type than the subscription's resource, or for the customer),
+    /// <c>metric_not_attributed</c> (its resource never bills some metrics it prices).
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    public required IReadOnlyList<string> Warnings { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -201,80 +254,84 @@ public sealed partial record Subscription
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(Subscription? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(ActivatedAt, other.ActivatedAt)
-        && global::Meteroid.Equality.Equal(AutoAdvanceInvoices, other.AutoAdvanceInvoices)
+        && global::Meteroid.Equality.Equal(Activation, other.Activation)
         && global::Meteroid.Equality.Equal(BillingDayAnchor, other.BillingDayAnchor)
-        && global::Meteroid.Equality.Equal(BillingStartDate, other.BillingStartDate)
-        && global::Meteroid.Equality.Equal(ChargeAutomatically, other.ChargeAutomatically)
+        && global::Meteroid.Equality.Equal(Cadence, other.Cadence)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
         && global::Meteroid.Equality.Equal(Currency, other.Currency)
-        && global::Meteroid.Equality.Equal(CurrentPeriodEnd, other.CurrentPeriodEnd)
-        && global::Meteroid.Equality.Equal(CurrentPeriodStart, other.CurrentPeriodStart)
+        && global::Meteroid.Equality.Equal(CurrencyProvisional, other.CurrencyProvisional)
+        && global::Meteroid.Equality.Equal(CurrentPeriod, other.CurrentPeriod)
         && global::Meteroid.Equality.Equal(CustomProperties, other.CustomProperties)
-        && global::Meteroid.Equality.Equal(CustomerAlias, other.CustomerAlias)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
-        && global::Meteroid.Equality.Equal(CustomerName, other.CustomerName)
-        && global::Meteroid.Equality.Equal(EndDate, other.EndDate)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
+        && global::Meteroid.Equality.Equal(Dates, other.Dates)
+        && global::Meteroid.Equality.Equal(ExternalId, other.ExternalId)
+        && global::Meteroid.Equality.Equal(Grants, other.Grants)
         && global::Meteroid.Equality.Equal(Id, other.Id)
-        && global::Meteroid.Equality.Equal(InvoiceMemo, other.InvoiceMemo)
-        && global::Meteroid.Equality.Equal(MrrCents, other.MrrCents)
-        && global::Meteroid.Equality.Equal(NetTerms, other.NetTerms)
-        && global::Meteroid.Equality.Equal(PaymentMethodsConfig, other.PaymentMethodsConfig)
-        && global::Meteroid.Equality.Equal(Period, other.Period)
-        && global::Meteroid.Equality.Equal(PlanDescription, other.PlanDescription)
-        && global::Meteroid.Equality.Equal(PlanId, other.PlanId)
-        && global::Meteroid.Equality.Equal(PlanName, other.PlanName)
-        && global::Meteroid.Equality.Equal(PlanOptionId, other.PlanOptionId)
-        && global::Meteroid.Equality.Equal(PlanVersion, other.PlanVersion)
-        && global::Meteroid.Equality.Equal(PlanVersionId, other.PlanVersionId)
-        && global::Meteroid.Equality.Equal(PurchaseOrder, other.PurchaseOrder)
-        && global::Meteroid.Equality.Equal(ResourceId, other.ResourceId)
-        && global::Meteroid.Equality.Equal(StartDate, other.StartDate)
+        && global::Meteroid.Equality.Equal(Invoicing, other.Invoicing)
+        && global::Meteroid.Equality.Equal(Mrr, other.Mrr)
+        && global::Meteroid.Equality.Equal(PaymentMethods, other.PaymentMethods)
+        && global::Meteroid.Equality.Equal(Plan, other.Plan)
+        && global::Meteroid.Equality.Equal(Resource, other.Resource)
         && global::Meteroid.Equality.Equal(Status, other.Status)
         && global::Meteroid.Equality.Equal(TaxInclusive, other.TaxInclusive)
-        && global::Meteroid.Equality.Equal(TrialDuration, other.TrialDuration)
-        && global::Meteroid.Equality.Equal(UsageFilter, other.UsageFilter)
-        && global::Meteroid.Equality.Equal(UsageFilterEffectiveFrom, other.UsageFilterEffectiveFrom)
+        && global::Meteroid.Equality.Equal(Trial, other.Trial)
+        && global::Meteroid.Equality.Equal(UpdatedAt, other.UpdatedAt)
+        && global::Meteroid.Equality.Equal(AddOns, other.AddOns)
+        && global::Meteroid.Equality.Equal(Cancellation, other.Cancellation)
+        && global::Meteroid.Equality.Equal(Charges, other.Charges)
+        && global::Meteroid.Equality.Equal(CheckoutSession, other.CheckoutSession)
+        && global::Meteroid.Equality.Equal(ContractCharges, other.ContractCharges)
+        && global::Meteroid.Equality.Equal(Coupons, other.Coupons)
+        && global::Meteroid.Equality.Equal(EntitlementOverrides, other.EntitlementOverrides)
+        && global::Meteroid.Equality.Equal(Levels, other.Levels)
+        && global::Meteroid.Equality.Equal(MetricsNotAttributed, other.MetricsNotAttributed)
+        && global::Meteroid.Equality.Equal(Minimum, other.Minimum)
+        && global::Meteroid.Equality.Equal(Portal, other.Portal)
+        && global::Meteroid.Equality.Equal(Quantities, other.Quantities)
+        && global::Meteroid.Equality.Equal(Schedule, other.Schedule)
+        && global::Meteroid.Equality.Equal(Warnings, other.Warnings)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(ActivatedAt));
-        hash.Add(global::Meteroid.Equality.Hash(AutoAdvanceInvoices));
+        hash.Add(global::Meteroid.Equality.Hash(Activation));
         hash.Add(global::Meteroid.Equality.Hash(BillingDayAnchor));
-        hash.Add(global::Meteroid.Equality.Hash(BillingStartDate));
-        hash.Add(global::Meteroid.Equality.Hash(ChargeAutomatically));
+        hash.Add(global::Meteroid.Equality.Hash(Cadence));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
         hash.Add(global::Meteroid.Equality.Hash(Currency));
-        hash.Add(global::Meteroid.Equality.Hash(CurrentPeriodEnd));
-        hash.Add(global::Meteroid.Equality.Hash(CurrentPeriodStart));
+        hash.Add(global::Meteroid.Equality.Hash(CurrencyProvisional));
+        hash.Add(global::Meteroid.Equality.Hash(CurrentPeriod));
         hash.Add(global::Meteroid.Equality.Hash(CustomProperties));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerAlias));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerName));
-        hash.Add(global::Meteroid.Equality.Hash(EndDate));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
+        hash.Add(global::Meteroid.Equality.Hash(Dates));
+        hash.Add(global::Meteroid.Equality.Hash(ExternalId));
+        hash.Add(global::Meteroid.Equality.Hash(Grants));
         hash.Add(global::Meteroid.Equality.Hash(Id));
-        hash.Add(global::Meteroid.Equality.Hash(InvoiceMemo));
-        hash.Add(global::Meteroid.Equality.Hash(MrrCents));
-        hash.Add(global::Meteroid.Equality.Hash(NetTerms));
-        hash.Add(global::Meteroid.Equality.Hash(PaymentMethodsConfig));
-        hash.Add(global::Meteroid.Equality.Hash(Period));
-        hash.Add(global::Meteroid.Equality.Hash(PlanDescription));
-        hash.Add(global::Meteroid.Equality.Hash(PlanId));
-        hash.Add(global::Meteroid.Equality.Hash(PlanName));
-        hash.Add(global::Meteroid.Equality.Hash(PlanOptionId));
-        hash.Add(global::Meteroid.Equality.Hash(PlanVersion));
-        hash.Add(global::Meteroid.Equality.Hash(PlanVersionId));
-        hash.Add(global::Meteroid.Equality.Hash(PurchaseOrder));
-        hash.Add(global::Meteroid.Equality.Hash(ResourceId));
-        hash.Add(global::Meteroid.Equality.Hash(StartDate));
+        hash.Add(global::Meteroid.Equality.Hash(Invoicing));
+        hash.Add(global::Meteroid.Equality.Hash(Mrr));
+        hash.Add(global::Meteroid.Equality.Hash(PaymentMethods));
+        hash.Add(global::Meteroid.Equality.Hash(Plan));
+        hash.Add(global::Meteroid.Equality.Hash(Resource));
         hash.Add(global::Meteroid.Equality.Hash(Status));
         hash.Add(global::Meteroid.Equality.Hash(TaxInclusive));
-        hash.Add(global::Meteroid.Equality.Hash(TrialDuration));
-        hash.Add(global::Meteroid.Equality.Hash(UsageFilter));
-        hash.Add(global::Meteroid.Equality.Hash(UsageFilterEffectiveFrom));
+        hash.Add(global::Meteroid.Equality.Hash(Trial));
+        hash.Add(global::Meteroid.Equality.Hash(UpdatedAt));
+        hash.Add(global::Meteroid.Equality.Hash(AddOns));
+        hash.Add(global::Meteroid.Equality.Hash(Cancellation));
+        hash.Add(global::Meteroid.Equality.Hash(Charges));
+        hash.Add(global::Meteroid.Equality.Hash(CheckoutSession));
+        hash.Add(global::Meteroid.Equality.Hash(ContractCharges));
+        hash.Add(global::Meteroid.Equality.Hash(Coupons));
+        hash.Add(global::Meteroid.Equality.Hash(EntitlementOverrides));
+        hash.Add(global::Meteroid.Equality.Hash(Levels));
+        hash.Add(global::Meteroid.Equality.Hash(MetricsNotAttributed));
+        hash.Add(global::Meteroid.Equality.Hash(Minimum));
+        hash.Add(global::Meteroid.Equality.Hash(Portal));
+        hash.Add(global::Meteroid.Equality.Hash(Quantities));
+        hash.Add(global::Meteroid.Equality.Hash(Schedule));
+        hash.Add(global::Meteroid.Equality.Hash(Warnings));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

@@ -12,27 +12,43 @@ namespace Meteroid;
 public sealed record FeaturesListOptions
 {
     /// <summary>
-    /// Filter by feature status. Repeat the param to select multiple, omit to return all.
+    /// Only the features of this product, by code or id.
     /// </summary>
-    public List<FeatureStatus>? Statuses { get; init; }
+    public string? Product { get; init; }
 
     /// <summary>
-    /// Filter by product. Omit to return features across all products.
+    /// Only the features of these statuses (repeatable); archived ones are left out unless
+    /// asked.
     /// </summary>
-    public string? ProductId { get; init; }
+    public List<FeatureStatus>? Status { get; init; }
 
     /// <summary>
-    /// Search by feature name.
+    /// The archived features too; refused with <c>status</c>, which lists <c>archived</c> itself.
     /// </summary>
-    public string? Search { get; init; }
+    public bool? IncludeArchived { get; init; }
 
     /// <summary>
-    /// Page number (0-indexed)
+    /// Only the features applying per this resource type (by code or id), or <c>customer</c>.
     /// </summary>
-    public int? Page { get; init; }
+    public string? AppliesPer { get; init; }
 
     /// <summary>
-    /// Number of items per page
+    /// Only the limits counted this way: <c>events</c>, <c>app</c> or <c>credits</c>.
     /// </summary>
-    public int? PerPage { get; init; }
+    public LimitCountedBy? CountedBy { get; init; }
+
+    /// <summary>
+    /// How many items, 1 to 100; 20 by default.
+    /// </summary>
+    public int? Limit { get; init; }
+
+    /// <summary>
+    /// The <c>next_cursor</c> of the previous page; omit it for the first page. Send it back as is, with the same filters and <c>order</c>: pages never repeat or skip an item as the list changes. A cursor from another list is refused (<c>422 validation_failed</c>, <c>invalid</c> at <c>after</c>).
+    /// </summary>
+    public string? After { get; init; }
+
+    /// <summary>
+    /// <c>desc</c>, newest first (the default), or <c>asc</c>, oldest first.
+    /// </summary>
+    public Order? Order { get; init; }
 }

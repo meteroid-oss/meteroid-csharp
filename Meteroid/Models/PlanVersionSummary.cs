@@ -9,28 +9,36 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>PlanVersionSummary</c> object.</summary>
+/// <summary>
+/// A version of a plan as listed, without its charges: read it whole with
+/// <c>GET /plans/{id_or_code}?version=&lt;number&gt;</c>.
+/// </summary>
 public sealed partial record PlanVersionSummary
 {
-    /// <summary>The <c>created_at</c> property.</summary>
+    /// <summary>
+    /// When the version was first written, as a draft.
+    /// </summary>
     [JsonPropertyName("created_at")]
     public required DateTimeOffset CreatedAt { get; init; }
 
-    /// <summary>The <c>currency</c> property.</summary>
+    /// <summary>
+    /// The version's default currency (ISO 4217). Unused for a plan that bills nothing (free,
+    /// or nothing priced): it is sold in every currency.
+    /// </summary>
     [JsonPropertyName("currency")]
-    public required Currency Currency { get; init; }
+    public required string Currency { get; init; }
 
-    /// <summary>The <c>id</c> property.</summary>
-    [JsonPropertyName("id")]
-    public required string Id { get; init; }
+    /// <summary>
+    /// 1 for the first version, counting up.
+    /// </summary>
+    [JsonPropertyName("number")]
+    public required int Number { get; init; }
 
-    /// <summary>The <c>is_draft</c> property.</summary>
-    [JsonPropertyName("is_draft")]
-    public required bool IsDraft { get; init; }
-
-    /// <summary>The <c>version</c> property.</summary>
-    [JsonPropertyName("version")]
-    public required int Version { get; init; }
+    /// <summary>
+    /// Draft, active or superseded.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public required VersionStatus Status { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -43,9 +51,8 @@ public sealed partial record PlanVersionSummary
         other is not null
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
         && global::Meteroid.Equality.Equal(Currency, other.Currency)
-        && global::Meteroid.Equality.Equal(Id, other.Id)
-        && global::Meteroid.Equality.Equal(IsDraft, other.IsDraft)
-        && global::Meteroid.Equality.Equal(Version, other.Version)
+        && global::Meteroid.Equality.Equal(Number, other.Number)
+        && global::Meteroid.Equality.Equal(Status, other.Status)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -54,9 +61,8 @@ public sealed partial record PlanVersionSummary
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
         hash.Add(global::Meteroid.Equality.Hash(Currency));
-        hash.Add(global::Meteroid.Equality.Hash(Id));
-        hash.Add(global::Meteroid.Equality.Hash(IsDraft));
-        hash.Add(global::Meteroid.Equality.Hash(Version));
+        hash.Add(global::Meteroid.Equality.Hash(Number));
+        hash.Add(global::Meteroid.Equality.Hash(Status));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

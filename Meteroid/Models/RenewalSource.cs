@@ -5,42 +5,42 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// What dates the renewal: the contract term, an annual or semiannual period, an end date, or a
+/// What dates a renewal: the contract term, an annual or semiannual period, an end date, or a
 /// scheduled cancellation.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<RenewalSource>))]
 public readonly partial record struct RenewalSource(string Value) : IStringEnum<RenewalSource>
 {
-    /// <summary><c>TERM</c></summary>
-    public static RenewalSource Term { get; } = new("TERM");
+    /// <summary><c>term</c></summary>
+    public static RenewalSource Term { get; } = new("term");
 
-    /// <summary><c>PERIOD</c></summary>
-    public static RenewalSource Period { get; } = new("PERIOD");
+    /// <summary><c>period</c></summary>
+    public static RenewalSource Period { get; } = new("period");
 
-    /// <summary><c>END_DATE</c></summary>
-    public static RenewalSource EndDate { get; } = new("END_DATE");
+    /// <summary><c>end_date</c></summary>
+    public static RenewalSource EndDate { get; } = new("end_date");
 
-    /// <summary><c>CANCELLATION</c></summary>
-    public static RenewalSource Cancellation { get; } = new("CANCELLATION");
+    /// <summary><c>cancellation</c></summary>
+    public static RenewalSource Cancellation { get; } = new("cancellation");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "TERM" or "PERIOD" or "END_DATE" or "CANCELLATION";
+    public bool IsKnown => Value is "term" or "period" or "end_date" or "cancellation";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>TERM</c></summary>
-        public const string Term = "TERM";
+        /// <summary><c>term</c></summary>
+        public const string Term = "term";
 
-        /// <summary><c>PERIOD</c></summary>
-        public const string Period = "PERIOD";
+        /// <summary><c>period</c></summary>
+        public const string Period = "period";
 
-        /// <summary><c>END_DATE</c></summary>
-        public const string EndDate = "END_DATE";
+        /// <summary><c>end_date</c></summary>
+        public const string EndDate = "end_date";
 
-        /// <summary><c>CANCELLATION</c></summary>
-        public const string Cancellation = "CANCELLATION";
+        /// <summary><c>cancellation</c></summary>
+        public const string Cancellation = "cancellation";
     }
 
     static RenewalSource IStringEnum<RenewalSource>.FromValue(string value) => new(value);

@@ -5,35 +5,35 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// What counts a limit's usage.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<LimitCountedBy>))]
 public readonly partial record struct LimitCountedBy(string Value) : IStringEnum<LimitCountedBy>
 {
-    /// <summary><c>EVENTS</c></summary>
-    public static LimitCountedBy Events { get; } = new("EVENTS");
+    /// <summary><c>events</c></summary>
+    public static LimitCountedBy Events { get; } = new("events");
 
-    /// <summary><c>APP</c></summary>
-    public static LimitCountedBy App { get; } = new("APP");
+    /// <summary><c>app</c></summary>
+    public static LimitCountedBy App { get; } = new("app");
 
-    /// <summary><c>CREDITS</c></summary>
-    public static LimitCountedBy Credits { get; } = new("CREDITS");
+    /// <summary><c>credits</c></summary>
+    public static LimitCountedBy Credits { get; } = new("credits");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "EVENTS" or "APP" or "CREDITS";
+    public bool IsKnown => Value is "events" or "app" or "credits";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>EVENTS</c></summary>
-        public const string Events = "EVENTS";
+        /// <summary><c>events</c></summary>
+        public const string Events = "events";
 
-        /// <summary><c>APP</c></summary>
-        public const string App = "APP";
+        /// <summary><c>app</c></summary>
+        public const string App = "app";
 
-        /// <summary><c>CREDITS</c></summary>
-        public const string Credits = "CREDITS";
+        /// <summary><c>credits</c></summary>
+        public const string Credits = "credits";
     }
 
     static LimitCountedBy IStringEnum<LimitCountedBy>.FromValue(string value) => new(value);

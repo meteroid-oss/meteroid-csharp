@@ -5,74 +5,76 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// Why a payment was involuntarily clawed back.
+/// Why a payment was clawed back. <c>chargeback</c>, <c>debtor_recall</c> (a direct debit recalled) and
+/// <c>dispute</c> (lost) leave the invoice paid and mark the payment disputed; any other kind makes
+/// the amount due again.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<ReversalKind>))]
 public readonly partial record struct ReversalKind(string Value) : IStringEnum<ReversalKind>
 {
-    /// <summary><c>REFUND</c></summary>
-    public static ReversalKind Refund { get; } = new("REFUND");
+    /// <summary><c>refund</c></summary>
+    public static ReversalKind Refund { get; } = new("refund");
 
-    /// <summary><c>CHARGEBACK</c></summary>
-    public static ReversalKind Chargeback { get; } = new("CHARGEBACK");
+    /// <summary><c>chargeback</c></summary>
+    public static ReversalKind Chargeback { get; } = new("chargeback");
 
-    /// <summary><c>DEBTOR_RECALL</c></summary>
-    public static ReversalKind DebtorRecall { get; } = new("DEBTOR_RECALL");
+    /// <summary><c>debtor_recall</c></summary>
+    public static ReversalKind DebtorRecall { get; } = new("debtor_recall");
 
-    /// <summary><c>INSUFFICIENT_FUNDS</c></summary>
-    public static ReversalKind InsufficientFunds { get; } = new("INSUFFICIENT_FUNDS");
+    /// <summary><c>insufficient_funds</c></summary>
+    public static ReversalKind InsufficientFunds { get; } = new("insufficient_funds");
 
-    /// <summary><c>MANDATE_INVALID</c></summary>
-    public static ReversalKind MandateInvalid { get; } = new("MANDATE_INVALID");
+    /// <summary><c>mandate_invalid</c></summary>
+    public static ReversalKind MandateInvalid { get; } = new("mandate_invalid");
 
-    /// <summary><c>RETURNED</c></summary>
-    public static ReversalKind Returned { get; } = new("RETURNED");
+    /// <summary><c>returned</c></summary>
+    public static ReversalKind Returned { get; } = new("returned");
 
-    /// <summary><c>DISPUTE</c></summary>
-    public static ReversalKind Dispute { get; } = new("DISPUTE");
+    /// <summary><c>dispute</c></summary>
+    public static ReversalKind Dispute { get; } = new("dispute");
 
-    /// <summary><c>OTHER</c></summary>
-    public static ReversalKind Other { get; } = new("OTHER");
+    /// <summary><c>other</c></summary>
+    public static ReversalKind Other { get; } = new("other");
 
     /// <summary>Whether this SDK version knows the value.</summary>
     public bool IsKnown =>
         Value
-            is "REFUND"
-                or "CHARGEBACK"
-                or "DEBTOR_RECALL"
-                or "INSUFFICIENT_FUNDS"
-                or "MANDATE_INVALID"
-                or "RETURNED"
-                or "DISPUTE"
-                or "OTHER";
+            is "refund"
+                or "chargeback"
+                or "debtor_recall"
+                or "insufficient_funds"
+                or "mandate_invalid"
+                or "returned"
+                or "dispute"
+                or "other";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>REFUND</c></summary>
-        public const string Refund = "REFUND";
+        /// <summary><c>refund</c></summary>
+        public const string Refund = "refund";
 
-        /// <summary><c>CHARGEBACK</c></summary>
-        public const string Chargeback = "CHARGEBACK";
+        /// <summary><c>chargeback</c></summary>
+        public const string Chargeback = "chargeback";
 
-        /// <summary><c>DEBTOR_RECALL</c></summary>
-        public const string DebtorRecall = "DEBTOR_RECALL";
+        /// <summary><c>debtor_recall</c></summary>
+        public const string DebtorRecall = "debtor_recall";
 
-        /// <summary><c>INSUFFICIENT_FUNDS</c></summary>
-        public const string InsufficientFunds = "INSUFFICIENT_FUNDS";
+        /// <summary><c>insufficient_funds</c></summary>
+        public const string InsufficientFunds = "insufficient_funds";
 
-        /// <summary><c>MANDATE_INVALID</c></summary>
-        public const string MandateInvalid = "MANDATE_INVALID";
+        /// <summary><c>mandate_invalid</c></summary>
+        public const string MandateInvalid = "mandate_invalid";
 
-        /// <summary><c>RETURNED</c></summary>
-        public const string Returned = "RETURNED";
+        /// <summary><c>returned</c></summary>
+        public const string Returned = "returned";
 
-        /// <summary><c>DISPUTE</c></summary>
-        public const string Dispute = "DISPUTE";
+        /// <summary><c>dispute</c></summary>
+        public const string Dispute = "dispute";
 
-        /// <summary><c>OTHER</c></summary>
-        public const string Other = "OTHER";
+        /// <summary><c>other</c></summary>
+        public const string Other = "other";
     }
 
     static ReversalKind IStringEnum<ReversalKind>.FromValue(string value) => new(value);

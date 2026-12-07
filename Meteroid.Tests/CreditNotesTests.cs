@@ -13,10 +13,10 @@ public class CreditNotesTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"data\":[{\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"credit_note_number\":\"sample\",\"credit_type\":\"DEBT_CANCELLATION\",\"credited_amount_cents\":9007199254740993,\"currency\":\"TMT\",\"custom_properties\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}},\"customer_id\":\"customer_id_78\",\"id\":\"credit_note_id_47\",\"invoice_id\":\"invoice_id_67\",\"invoice_number\":\"sample\",\"line_items\":[{\"amount_total\":-9007199254740993,\"end_date\":\"2024-02-29\",\"name\":\"sample\",\"start_date\":\"1999-12-31\",\"sub_line_items\":[{\"id\":\"sample\",\"name\":\"sample\",\"quantity\":\"-0.000123\",\"total\":9007199254740993,\"unit_price\":\"12345.6789\"}],\"tax_rate\":\"-0.000123\"}],\"refunded_amount_cents\":9007199254740993,\"status\":\"DRAFT\",\"subtotal\":-9007199254740993,\"tax_amount\":9007199254740993,\"tax_breakdown\":[{\"name\":\"sample\",\"tax_amount\":-9007199254740993,\"tax_rate\":\"-0.000123\",\"taxable_amount\":-9007199254740993}],\"total\":-9007199254740993}],\"pagination_meta\":{\"page\":-123456789,\"per_page\":-123456789,\"total_items\":-9007199254740993,\"total_pages\":123456789}}"
+            "{\"data\":[{\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"credited\":-9007199254740993,\"currency\":\"sample\",\"custom_properties\":{\"alpha\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}}},\"customer\":{\"id\":\"customer_id_40\",\"name\":\"sample\"},\"customer_details\":{\"id\":\"customer_id_92\",\"name\":\"sample\"},\"debt_cancelled\":9007199254740993,\"files\":{\"pdf\":false,\"xml\":true},\"id\":\"credit_note_id_39\",\"invoice\":{\"id\":\"invoice_id_37\",\"number\":\"sample\"},\"number\":\"sample\",\"origin\":\"plan_change\",\"refunded\":-9007199254740993,\"status\":\"draft\",\"subtotal\":-9007199254740993,\"tax\":-9007199254740993,\"taxes\":[{\"amount\":-9007199254740993,\"name\":\"sample\",\"rate\":\"-0.000123\",\"taxable_amount\":9007199254740993}],\"total\":9007199254740993,\"type\":\"refund\"}],\"has_more\":true,\"next_cursor\":\"sample\"}"
         );
         await mock.Client.CreditNotes.ListAsync();
-        Assert.Equal(new[] { "GET /api/v1/credit-notes" }, mock.Requests);
+        Assert.Equal(new[] { "GET /api/v2/credit-notes" }, mock.Requests);
     }
 
     [Fact]
@@ -25,44 +25,42 @@ public class CreditNotesTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"credit_note_number\":\"sample\",\"credit_type\":\"REFUND\",\"credited_amount_cents\":9007199254740993,\"currency\":\"MMK\",\"custom_properties\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}},\"customer_id\":\"customer_id_13\",\"id\":\"credit_note_id_99\",\"invoice_id\":\"invoice_id_90\",\"invoice_number\":\"sample\",\"line_items\":[{\"amount_total\":-9007199254740993,\"end_date\":\"2024-02-29\",\"name\":\"sample\",\"start_date\":\"1999-12-31\",\"sub_line_items\":[{\"id\":\"sample\",\"name\":\"sample\",\"quantity\":\"-0.000123\",\"total\":9007199254740993,\"unit_price\":\"12345.6789\"}],\"tax_rate\":\"12345.6789\"}],\"refunded_amount_cents\":-9007199254740993,\"status\":\"DRAFT\",\"subtotal\":9007199254740993,\"tax_amount\":9007199254740993,\"tax_breakdown\":[{\"name\":\"sample\",\"tax_amount\":9007199254740993,\"tax_rate\":\"12345.6789\",\"taxable_amount\":9007199254740993}],\"total\":-9007199254740993}"
+            "{\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"credited\":9007199254740993,\"currency\":\"sample\",\"custom_properties\":{\"alpha\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}}},\"customer\":{\"id\":\"customer_id_29\",\"name\":\"sample\"},\"customer_details\":{\"id\":\"customer_id_2\",\"name\":\"sample\"},\"debt_cancelled\":-9007199254740993,\"files\":{\"pdf\":false,\"xml\":false},\"id\":\"credit_note_id_1\",\"invoice\":{\"id\":\"invoice_id_23\",\"number\":\"sample\"},\"number\":\"sample\",\"origin\":\"cancellation\",\"refunded\":9007199254740993,\"status\":\"draft\",\"subtotal\":-9007199254740993,\"tax\":-9007199254740993,\"taxes\":[{\"amount\":9007199254740993,\"name\":\"sample\",\"rate\":\"-0.000123\",\"taxable_amount\":9007199254740993}],\"total\":9007199254740993,\"type\":\"credit_to_balance\"}"
         );
-        await mock.Client.CreditNotes.RetrieveAsync("credit_note_id");
-        Assert.Equal(new[] { "GET /api/v1/credit-notes/credit_note_id" }, mock.Requests);
+        await mock.Client.CreditNotes.RetrieveAsync("id");
+        Assert.Equal(new[] { "GET /api/v2/credit-notes/id" }, mock.Requests);
     }
 
     [Fact]
-    public async Task UpdateCustomProperties()
+    public async Task Update()
     {
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"credit_note_number\":\"sample\",\"credit_type\":\"REFUND\",\"credited_amount_cents\":9007199254740993,\"currency\":\"MMK\",\"custom_properties\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}},\"customer_id\":\"customer_id_13\",\"id\":\"credit_note_id_99\",\"invoice_id\":\"invoice_id_90\",\"invoice_number\":\"sample\",\"line_items\":[{\"amount_total\":-9007199254740993,\"end_date\":\"2024-02-29\",\"name\":\"sample\",\"start_date\":\"1999-12-31\",\"sub_line_items\":[{\"id\":\"sample\",\"name\":\"sample\",\"quantity\":\"-0.000123\",\"total\":9007199254740993,\"unit_price\":\"12345.6789\"}],\"tax_rate\":\"12345.6789\"}],\"refunded_amount_cents\":-9007199254740993,\"status\":\"DRAFT\",\"subtotal\":9007199254740993,\"tax_amount\":9007199254740993,\"tax_breakdown\":[{\"name\":\"sample\",\"tax_amount\":9007199254740993,\"tax_rate\":\"12345.6789\",\"taxable_amount\":9007199254740993}],\"total\":-9007199254740993}"
+            "{\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"credited\":9007199254740993,\"currency\":\"sample\",\"custom_properties\":{\"alpha\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}}},\"customer\":{\"id\":\"customer_id_29\",\"name\":\"sample\"},\"customer_details\":{\"id\":\"customer_id_2\",\"name\":\"sample\"},\"debt_cancelled\":-9007199254740993,\"files\":{\"pdf\":false,\"xml\":false},\"id\":\"credit_note_id_1\",\"invoice\":{\"id\":\"invoice_id_23\",\"number\":\"sample\"},\"number\":\"sample\",\"origin\":\"cancellation\",\"refunded\":9007199254740993,\"status\":\"draft\",\"subtotal\":-9007199254740993,\"tax\":-9007199254740993,\"taxes\":[{\"amount\":9007199254740993,\"name\":\"sample\",\"rate\":\"-0.000123\",\"taxable_amount\":9007199254740993}],\"total\":9007199254740993,\"type\":\"credit_to_balance\"}"
         );
-        await mock.Client.CreditNotes.UpdateCustomPropertiesAsync(
-            "credit_note_id",
-            PerseidMock.Decode<global::Meteroid.Models.CreditNoteCustomPropertiesRequest>(
-                "{\"custom_properties\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}}}"
-            )
+        await mock.Client.CreditNotes.UpdateAsync(
+            "id",
+            PerseidMock.Decode<global::Meteroid.Models.UpdateCreditNote>("{}")
         );
-        Assert.Equal(new[] { "PATCH /api/v1/credit-notes/credit_note_id/custom-properties" }, mock.Requests);
+        Assert.Equal(new[] { "PATCH /api/v2/credit-notes/id" }, mock.Requests);
     }
 
     [Fact]
-    public async Task Download()
+    public async Task DownloadPdf()
     {
         using var mock = new PerseidMock(200, "application/octet-stream", "sample");
-        await using var body = await mock.Client.CreditNotes.DownloadAsync("credit_note_id");
+        await using var body = await mock.Client.CreditNotes.DownloadPdfAsync("id");
         Assert.Equal("sample", System.Text.Encoding.UTF8.GetString(await body.ReadAsBytesAsync()));
-        Assert.Equal(new[] { "GET /api/v1/credit-notes/credit_note_id/download" }, mock.Requests);
+        Assert.Equal(new[] { "GET /api/v2/credit-notes/id/pdf" }, mock.Requests);
     }
 
     [Fact]
     public async Task DownloadXml()
     {
         using var mock = new PerseidMock(200, "application/octet-stream", "sample");
-        await using var body = await mock.Client.CreditNotes.DownloadXmlAsync("credit_note_id");
+        await using var body = await mock.Client.CreditNotes.DownloadXmlAsync("id");
         Assert.Equal("sample", System.Text.Encoding.UTF8.GetString(await body.ReadAsBytesAsync()));
-        Assert.Equal(new[] { "GET /api/v1/credit-notes/credit_note_id/xml" }, mock.Requests);
+        Assert.Equal(new[] { "GET /api/v2/credit-notes/id/xml" }, mock.Requests);
     }
 }

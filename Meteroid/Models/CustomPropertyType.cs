@@ -5,88 +5,90 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// What a property's value is: <c>text</c>, <c>number</c>, <c>boolean</c>, <c>date</c> (<c>YYYY-MM-DD</c>), <c>datetime</c>
+/// (RFC 3339), <c>single_select</c> (one of <c>config.options</c>), <c>multi_select</c> (some of them), <c>json</c>
+/// (any JSON value), <c>url</c> or <c>email</c>.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<CustomPropertyType>))]
 public readonly partial record struct CustomPropertyType(string Value) : IStringEnum<CustomPropertyType>
 {
-    /// <summary><c>TEXT</c></summary>
-    public static CustomPropertyType Text { get; } = new("TEXT");
+    /// <summary><c>text</c></summary>
+    public static CustomPropertyType Text { get; } = new("text");
 
-    /// <summary><c>NUMBER</c></summary>
-    public static CustomPropertyType Number { get; } = new("NUMBER");
+    /// <summary><c>number</c></summary>
+    public static CustomPropertyType Number { get; } = new("number");
 
-    /// <summary><c>BOOLEAN</c></summary>
-    public static CustomPropertyType Boolean { get; } = new("BOOLEAN");
+    /// <summary><c>boolean</c></summary>
+    public static CustomPropertyType Boolean { get; } = new("boolean");
 
-    /// <summary><c>DATE</c></summary>
-    public static CustomPropertyType Date { get; } = new("DATE");
+    /// <summary><c>date</c></summary>
+    public static CustomPropertyType Date { get; } = new("date");
 
-    /// <summary><c>DATETIME</c></summary>
-    public static CustomPropertyType Datetime { get; } = new("DATETIME");
+    /// <summary><c>datetime</c></summary>
+    public static CustomPropertyType Datetime { get; } = new("datetime");
 
-    /// <summary><c>SINGLE_SELECT</c></summary>
-    public static CustomPropertyType SingleSelect { get; } = new("SINGLE_SELECT");
+    /// <summary><c>single_select</c></summary>
+    public static CustomPropertyType SingleSelect { get; } = new("single_select");
 
-    /// <summary><c>MULTI_SELECT</c></summary>
-    public static CustomPropertyType MultiSelect { get; } = new("MULTI_SELECT");
+    /// <summary><c>multi_select</c></summary>
+    public static CustomPropertyType MultiSelect { get; } = new("multi_select");
 
-    /// <summary><c>JSON</c></summary>
-    public static CustomPropertyType Json { get; } = new("JSON");
+    /// <summary><c>json</c></summary>
+    public static CustomPropertyType Json { get; } = new("json");
 
-    /// <summary><c>URL</c></summary>
-    public static CustomPropertyType Url { get; } = new("URL");
+    /// <summary><c>url</c></summary>
+    public static CustomPropertyType Url { get; } = new("url");
 
-    /// <summary><c>EMAIL</c></summary>
-    public static CustomPropertyType Email { get; } = new("EMAIL");
+    /// <summary><c>email</c></summary>
+    public static CustomPropertyType Email { get; } = new("email");
 
     /// <summary>Whether this SDK version knows the value.</summary>
     public bool IsKnown =>
         Value
-            is "TEXT"
-                or "NUMBER"
-                or "BOOLEAN"
-                or "DATE"
-                or "DATETIME"
-                or "SINGLE_SELECT"
-                or "MULTI_SELECT"
-                or "JSON"
-                or "URL"
-                or "EMAIL";
+            is "text"
+                or "number"
+                or "boolean"
+                or "date"
+                or "datetime"
+                or "single_select"
+                or "multi_select"
+                or "json"
+                or "url"
+                or "email";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>TEXT</c></summary>
-        public const string Text = "TEXT";
+        /// <summary><c>text</c></summary>
+        public const string Text = "text";
 
-        /// <summary><c>NUMBER</c></summary>
-        public const string Number = "NUMBER";
+        /// <summary><c>number</c></summary>
+        public const string Number = "number";
 
-        /// <summary><c>BOOLEAN</c></summary>
-        public const string Boolean = "BOOLEAN";
+        /// <summary><c>boolean</c></summary>
+        public const string Boolean = "boolean";
 
-        /// <summary><c>DATE</c></summary>
-        public const string Date = "DATE";
+        /// <summary><c>date</c></summary>
+        public const string Date = "date";
 
-        /// <summary><c>DATETIME</c></summary>
-        public const string Datetime = "DATETIME";
+        /// <summary><c>datetime</c></summary>
+        public const string Datetime = "datetime";
 
-        /// <summary><c>SINGLE_SELECT</c></summary>
-        public const string SingleSelect = "SINGLE_SELECT";
+        /// <summary><c>single_select</c></summary>
+        public const string SingleSelect = "single_select";
 
-        /// <summary><c>MULTI_SELECT</c></summary>
-        public const string MultiSelect = "MULTI_SELECT";
+        /// <summary><c>multi_select</c></summary>
+        public const string MultiSelect = "multi_select";
 
-        /// <summary><c>JSON</c></summary>
-        public const string Json = "JSON";
+        /// <summary><c>json</c></summary>
+        public const string Json = "json";
 
-        /// <summary><c>URL</c></summary>
-        public const string Url = "URL";
+        /// <summary><c>url</c></summary>
+        public const string Url = "url";
 
-        /// <summary><c>EMAIL</c></summary>
-        public const string Email = "EMAIL";
+        /// <summary><c>email</c></summary>
+        public const string Email = "email";
     }
 
     static CustomPropertyType IStringEnum<CustomPropertyType>.FromValue(string value) => new(value);

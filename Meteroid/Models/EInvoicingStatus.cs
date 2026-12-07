@@ -5,30 +5,30 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// Whether the structured e-invoice was produced with the accounting PDF. Absent when the
-/// invoicing entity had not opted in at the time the invoice was issued.
+/// Whether the structured e-invoice was produced with the PDF: <c>generated</c>, or <c>failed</c> when
+/// the document did not satisfy the standard (the PDF was issued all the same).
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<EInvoicingStatus>))]
 public readonly partial record struct EInvoicingStatus(string Value) : IStringEnum<EInvoicingStatus>
 {
-    /// <summary><c>GENERATED</c></summary>
-    public static EInvoicingStatus Generated { get; } = new("GENERATED");
+    /// <summary><c>generated</c></summary>
+    public static EInvoicingStatus Generated { get; } = new("generated");
 
-    /// <summary><c>FAILED</c></summary>
-    public static EInvoicingStatus Failed { get; } = new("FAILED");
+    /// <summary><c>failed</c></summary>
+    public static EInvoicingStatus Failed { get; } = new("failed");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "GENERATED" or "FAILED";
+    public bool IsKnown => Value is "generated" or "failed";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>GENERATED</c></summary>
-        public const string Generated = "GENERATED";
+        /// <summary><c>generated</c></summary>
+        public const string Generated = "generated";
 
-        /// <summary><c>FAILED</c></summary>
-        public const string Failed = "FAILED";
+        /// <summary><c>failed</c></summary>
+        public const string Failed = "failed";
     }
 
     static EInvoicingStatus IStringEnum<EInvoicingStatus>.FromValue(string value) => new(value);

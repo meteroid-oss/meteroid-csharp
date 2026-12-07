@@ -11,24 +11,29 @@ namespace Meteroid;
 /// <summary>Query and header parameters of <see cref="CouponsApi.ListAsync"/>.</summary>
 public sealed record CouponsListOptions
 {
-    /// <summary>The <c>search</c> query parameter.</summary>
-    public string? Search { get; init; }
-
-    /// <summary>The <c>filter</c> query parameter.</summary>
-    public CouponFilter? Filter { get; init; }
+    /// <summary>
+    /// Only the coupons in one of these statuses (repeat the parameter for several); every
+    /// coupon not archived when left out.
+    /// </summary>
+    public List<CouponStatus>? Status { get; init; }
 
     /// <summary>
-    /// Sort order. Format: <c>column.direction</c>. Allowed columns: <c>code</c>, <c>created_at</c>, <c>expires_at</c>. Direction: <c>asc</c> or <c>desc</c>. Default: <c>created_at.desc</c>.
+    /// The archived coupons too; refused with <c>status</c>, which lists <c>archived</c> itself.
     /// </summary>
-    public string? OrderBy { get; init; }
+    public bool? IncludeArchived { get; init; }
 
     /// <summary>
-    /// Page number (0-indexed)
+    /// How many items, 1 to 100; 20 by default.
     /// </summary>
-    public int? Page { get; init; }
+    public int? Limit { get; init; }
 
     /// <summary>
-    /// Number of items per page
+    /// The <c>next_cursor</c> of the previous page; omit it for the first page. Send it back as is, with the same filters and <c>order</c>: pages never repeat or skip an item as the list changes. A cursor from another list is refused (<c>422 validation_failed</c>, <c>invalid</c> at <c>after</c>).
     /// </summary>
-    public int? PerPage { get; init; }
+    public string? After { get; init; }
+
+    /// <summary>
+    /// <c>desc</c>, newest first (the default), or <c>asc</c>, oldest first.
+    /// </summary>
+    public Order? Order { get; init; }
 }

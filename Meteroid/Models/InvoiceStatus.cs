@@ -5,47 +5,50 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// Where an invoice is in its life: <c>draft</c>, still computed, its lines following the usage until
+/// it is finalized; <c>finalized</c>, issued; <c>uncollectible</c>, issued then written off; <c>void</c>, issued
+/// then cancelled; <c>closed</c>, never issued (a period that settled with nothing to bill, or a draft
+/// deleted).
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<InvoiceStatus>))]
 public readonly partial record struct InvoiceStatus(string Value) : IStringEnum<InvoiceStatus>
 {
-    /// <summary><c>DRAFT</c></summary>
-    public static InvoiceStatus Draft { get; } = new("DRAFT");
+    /// <summary><c>draft</c></summary>
+    public static InvoiceStatus Draft { get; } = new("draft");
 
-    /// <summary><c>FINALIZED</c></summary>
-    public static InvoiceStatus Finalized { get; } = new("FINALIZED");
+    /// <summary><c>finalized</c></summary>
+    public static InvoiceStatus Finalized { get; } = new("finalized");
 
-    /// <summary><c>UNCOLLECTIBLE</c></summary>
-    public static InvoiceStatus Uncollectible { get; } = new("UNCOLLECTIBLE");
+    /// <summary><c>uncollectible</c></summary>
+    public static InvoiceStatus Uncollectible { get; } = new("uncollectible");
 
-    /// <summary><c>VOID</c></summary>
-    public static InvoiceStatus Void { get; } = new("VOID");
+    /// <summary><c>void</c></summary>
+    public static InvoiceStatus Void { get; } = new("void");
 
-    /// <summary><c>CLOSED</c></summary>
-    public static InvoiceStatus Closed { get; } = new("CLOSED");
+    /// <summary><c>closed</c></summary>
+    public static InvoiceStatus Closed { get; } = new("closed");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "DRAFT" or "FINALIZED" or "UNCOLLECTIBLE" or "VOID" or "CLOSED";
+    public bool IsKnown => Value is "draft" or "finalized" or "uncollectible" or "void" or "closed";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>DRAFT</c></summary>
-        public const string Draft = "DRAFT";
+        /// <summary><c>draft</c></summary>
+        public const string Draft = "draft";
 
-        /// <summary><c>FINALIZED</c></summary>
-        public const string Finalized = "FINALIZED";
+        /// <summary><c>finalized</c></summary>
+        public const string Finalized = "finalized";
 
-        /// <summary><c>UNCOLLECTIBLE</c></summary>
-        public const string Uncollectible = "UNCOLLECTIBLE";
+        /// <summary><c>uncollectible</c></summary>
+        public const string Uncollectible = "uncollectible";
 
-        /// <summary><c>VOID</c></summary>
-        public const string Void = "VOID";
+        /// <summary><c>void</c></summary>
+        public const string Void = "void";
 
-        /// <summary><c>CLOSED</c></summary>
-        public const string Closed = "CLOSED";
+        /// <summary><c>closed</c></summary>
+        public const string Closed = "closed";
     }
 
     static InvoiceStatus IStringEnum<InvoiceStatus>.FromValue(string value) => new(value);

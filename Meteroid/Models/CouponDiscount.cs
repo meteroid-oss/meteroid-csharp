@@ -9,6 +9,11 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
+/// <summary>
+/// What a coupon takes off: a <c>percentage</c> or a <c>fixed</c> amount off each invoice it discounts (the
+/// subscription's period invoices, never a change's adjustment invoice: an add-on, seats or a
+/// plan change bought mid-period), or promotional <c>credit</c> added to the customer's balance.
+/// </summary>
 /// <remarks>
 /// Match on the nested variant records. <see cref="Unrecognized"/> holds variants added to the API
 /// after this SDK version, as raw JSON.
@@ -21,36 +26,36 @@ public abstract partial record CouponDiscount
     /// <summary>The <c>type</c> tag of this variant.</summary>
     public abstract string Type { get; }
 
-    /// <summary>The <c>PERCENTAGE</c> variant.</summary>
+    /// <summary>The <c>percentage</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Percentage(PercentageDiscount Value) : CouponDiscount
     {
         /// <inheritdoc/>
-        public override string Type => "PERCENTAGE";
+        public override string Type => "percentage";
     }
 
     /// <summary>Wraps <paramref name="value"/> in <see cref="Percentage"/>.</summary>
     /// <param name="value">The fields of the variant.</param>
     public static implicit operator CouponDiscount(PercentageDiscount value) => new Percentage(value);
 
-    /// <summary>The <c>FIXED</c> variant.</summary>
+    /// <summary>The <c>fixed</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Fixed(FixedDiscount Value) : CouponDiscount
     {
         /// <inheritdoc/>
-        public override string Type => "FIXED";
+        public override string Type => "fixed";
     }
 
     /// <summary>Wraps <paramref name="value"/> in <see cref="Fixed"/>.</summary>
     /// <param name="value">The fields of the variant.</param>
     public static implicit operator CouponDiscount(FixedDiscount value) => new Fixed(value);
 
-    /// <summary>The <c>CREDIT</c> variant.</summary>
+    /// <summary>The <c>credit</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record Credit(CreditDiscount Value) : CouponDiscount
     {
         /// <inheritdoc/>
-        public override string Type => "CREDIT";
+        public override string Type => "credit";
     }
 
     /// <summary>Wraps <paramref name="value"/> in <see cref="Credit"/>.</summary>
@@ -85,9 +90,9 @@ internal sealed class CouponDiscountConverter : JsonConverter<CouponDiscount>
         var root = document.RootElement;
         return Json.Tag(root, "type") switch
         {
-            "PERCENTAGE" => new CouponDiscount.Percentage(Json.Deserialize<PercentageDiscount>(root, options)),
-            "FIXED" => new CouponDiscount.Fixed(Json.Deserialize<FixedDiscount>(root, options)),
-            "CREDIT" => new CouponDiscount.Credit(Json.Deserialize<CreditDiscount>(root, options)),
+            "percentage" => new CouponDiscount.Percentage(Json.Deserialize<PercentageDiscount>(root, options)),
+            "fixed" => new CouponDiscount.Fixed(Json.Deserialize<FixedDiscount>(root, options)),
+            "credit" => new CouponDiscount.Credit(Json.Deserialize<CreditDiscount>(root, options)),
             var tag => new CouponDiscount.Unrecognized(tag ?? string.Empty, root.Clone()),
         };
     }

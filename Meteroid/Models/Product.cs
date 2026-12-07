@@ -9,59 +9,70 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>Product</c> object.</summary>
+/// <summary>
+/// What is sold. A product has no price of its own: each charge naming it says how it bills.
+/// </summary>
 public sealed partial record Product
 {
-    /// <summary>The <c>archived_at</c> property.</summary>
-    [JsonPropertyName("archived_at")]
-    public DateTimeOffset? ArchivedAt { get; init; }
-
-    /// <summary>The <c>catalog</c> property.</summary>
-    [JsonPropertyName("catalog")]
-    public required bool Catalog { get; init; }
+    /// <summary>
+    /// Off the catalog for new charges; the charges billing it keep billing it.
+    /// </summary>
+    [JsonPropertyName("archived")]
+    public required bool Archived { get; init; }
 
     /// <summary>
-    /// The color token of its icon.
+    /// Unique per tenant, immutable; paths and charges take it in place of the id.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public required string Code { get; init; }
+
+    /// <summary>
+    /// A color token the dashboard shows it in.
     /// </summary>
     [JsonPropertyName("color")]
     public string? Color { get; init; }
 
-    /// <summary>The <c>created_at</c> property.</summary>
+    /// <summary>
+    /// When the product was created.
+    /// </summary>
     [JsonPropertyName("created_at")]
     public required DateTimeOffset CreatedAt { get; init; }
 
-    /// <summary>The <c>description</c> property.</summary>
+    /// <summary>
+    /// What the product is, in the tenant's words.
+    /// </summary>
     [JsonPropertyName("description")]
     public string? Description { get; init; }
 
-    /// <summary>The <c>fee_structure</c> property.</summary>
-    [JsonPropertyName("fee_structure")]
-    public ProductFeeStructure? FeeStructure { get; init; }
-
     /// <summary>
-    /// How the product's charges bill it, when they all bill it one way; else the structure it
-    /// was created with (or had before charges owned theirs); absent otherwise.
+    /// The default rows of its features, canonical.
     /// </summary>
-    [JsonPropertyName("fee_type")]
-    public ProductFeeTypeEnum? FeeType { get; init; }
+    [JsonPropertyName("entitlements")]
+    public required IReadOnlyList<Entitlement> Entitlements { get; init; }
 
     /// <summary>
-    /// The icon the dashboard draws the product with, a lucide name.
+    /// The product family it is in.
+    /// </summary>
+    [JsonPropertyName("family")]
+    public required ProductFamilyRef Family { get; init; }
+
+    /// <summary>
+    /// A lucide icon name the dashboard shows it with.
     /// </summary>
     [JsonPropertyName("icon")]
     public string? Icon { get; init; }
 
-    /// <summary>The <c>id</c> property.</summary>
+    /// <summary>
+    /// The product's id, <c>prd_…</c>.
+    /// </summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
-    /// <summary>The <c>name</c> property.</summary>
+    /// <summary>
+    /// What it is called: a charge billing it takes this name unless it has its own.
+    /// </summary>
     [JsonPropertyName("name")]
     public required string Name { get; init; }
-
-    /// <summary>The <c>product_family_id</c> property.</summary>
-    [JsonPropertyName("product_family_id")]
-    public required string ProductFamilyId { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -72,34 +83,32 @@ public sealed partial record Product
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(Product? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(ArchivedAt, other.ArchivedAt)
-        && global::Meteroid.Equality.Equal(Catalog, other.Catalog)
+        && global::Meteroid.Equality.Equal(Archived, other.Archived)
+        && global::Meteroid.Equality.Equal(Code, other.Code)
         && global::Meteroid.Equality.Equal(Color, other.Color)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
         && global::Meteroid.Equality.Equal(Description, other.Description)
-        && global::Meteroid.Equality.Equal(FeeStructure, other.FeeStructure)
-        && global::Meteroid.Equality.Equal(FeeType, other.FeeType)
+        && global::Meteroid.Equality.Equal(Entitlements, other.Entitlements)
+        && global::Meteroid.Equality.Equal(Family, other.Family)
         && global::Meteroid.Equality.Equal(Icon, other.Icon)
         && global::Meteroid.Equality.Equal(Id, other.Id)
         && global::Meteroid.Equality.Equal(Name, other.Name)
-        && global::Meteroid.Equality.Equal(ProductFamilyId, other.ProductFamilyId)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(ArchivedAt));
-        hash.Add(global::Meteroid.Equality.Hash(Catalog));
+        hash.Add(global::Meteroid.Equality.Hash(Archived));
+        hash.Add(global::Meteroid.Equality.Hash(Code));
         hash.Add(global::Meteroid.Equality.Hash(Color));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
         hash.Add(global::Meteroid.Equality.Hash(Description));
-        hash.Add(global::Meteroid.Equality.Hash(FeeStructure));
-        hash.Add(global::Meteroid.Equality.Hash(FeeType));
+        hash.Add(global::Meteroid.Equality.Hash(Entitlements));
+        hash.Add(global::Meteroid.Equality.Hash(Family));
         hash.Add(global::Meteroid.Equality.Hash(Icon));
         hash.Add(global::Meteroid.Equality.Hash(Id));
         hash.Add(global::Meteroid.Equality.Hash(Name));
-        hash.Add(global::Meteroid.Equality.Hash(ProductFamilyId));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

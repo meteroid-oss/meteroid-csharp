@@ -9,7 +9,7 @@ paginated operation). A paginated operation returns an `AsyncPager`: awaited, it
 the properties of the response body; enumerated, every item of every page. Models are in
 [`Meteroid.Models`](Meteroid/Models).
 
-[Add ons](#add-ons) · [Add ons entitlements](#add-ons-entitlements) · [Batch jobs](#batch-jobs) · [Checkout sessions](#checkout-sessions) · [Checks](#checks) · [Connect](#connect) · [Coupons](#coupons) · [Credit notes](#credit-notes) · [Credit units](#credit-units) · [Credit units prices](#credit-units-prices) · [Credits](#credits) · [Credits grants](#credits-grants) · [Credits wallets](#credits-wallets) · [Custom properties](#custom-properties) · [Customers](#customers) · [Entitlements](#entitlements) · [Events](#events) · [Features](#features) · [Invoices](#invoices) · [Invoices payments](#invoices-payments) · [Licenses](#licenses) · [Metrics](#metrics) · [Oauth](#oauth) · [Oauth apps](#oauth-apps) · [Plans](#plans) · [Plans versions](#plans-versions) · [Product families](#product-families) · [Products](#products) · [Products entitlements](#products-entitlements) · [Subscriptions](#subscriptions) · [Usage](#usage) · [Usage customer](#usage-customer) · [Usage costs](#usage-costs) · [Usage costs customer](#usage-costs-customer) · [Usage costs subscription](#usage-costs-subscription) · [Webhook endpoints](#webhook-endpoints) · [Webhook endpoints endpoints](#webhook-endpoints-endpoints)
+[Add ons](#add-ons) · [Adoption](#adoption) · [Cancellation flow](#cancellation-flow) · [Cancellation flow retention offers](#cancellation-flow-retention-offers) · [Cancellation flow retention reasons](#cancellation-flow-retention-reasons) · [Checkout sessions](#checkout-sessions) · [Connected accounts](#connected-accounts) · [Coupons](#coupons) · [Credit notes](#credit-notes) · [Credit units](#credit-units) · [Credits](#credits) · [Credits grants](#credits-grants) · [Credits wallets](#credits-wallets) · [Custom property definitions](#custom-property-definitions) · [Customers](#customers) · [Customers payment methods](#customers-payment-methods) · [Entitlements](#entitlements) · [Entitlements overrides](#entitlements-overrides) · [Events](#events) · [Feature requests](#feature-requests) · [Features](#features) · [Invoices](#invoices) · [Invoices payments](#invoices-payments) · [Invoicing entities](#invoicing-entities) · [Licenses](#licenses) · [Managed quantities](#managed-quantities) · [Me](#me) · [Metrics](#metrics) · [Oauth apps](#oauth-apps) · [Offers](#offers) · [Plans](#plans) · [Plans draft](#plans-draft) · [Pricing pages](#pricing-pages) · [Product families](#product-families) · [Products](#products) · [Quotes](#quotes) · [Rate cards](#rate-cards) · [Resource types](#resource-types) · [Resources](#resources) · [Rollouts](#rollouts) · [Spend limits](#spend-limits) · [Subscriptions](#subscriptions) · [Subscriptions amendments](#subscriptions-amendments) · [Subscriptions coupons](#subscriptions-coupons) · [Subscriptions levels](#subscriptions-levels) · [Subscriptions phases](#subscriptions-phases) · [Subscriptions plan change](#subscriptions-plan-change) · [Subscriptions quantities](#subscriptions-quantities) · [Subscriptions schedule](#subscriptions-schedule) · [Subscriptions trial](#subscriptions-trial) · [Usage](#usage) · [Usage costs api](#usage-costs-api) · [Usage events](#usage-events) · [Webhooks](#webhooks) · [Webhooks deliveries](#webhooks-deliveries) · [Webhooks endpoints](#webhooks-endpoints) · [Webhooks events](#webhooks-events)
 
 ## Add ons
 
@@ -17,31 +17,61 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AsyncPager<AddOnsListPage, AddOn> client.AddOns.ListAsync(AddOnsListOptions? options)` | `GET /api/v1/addons` | pages of [`AddOnListResponse`](Meteroid/Models/AddOnListResponse.cs), every [`AddOn`](Meteroid/Models/AddOn.cs) |
-| `Task<AddOn> client.AddOns.CreateAsync(CreateAddOnRequest createAddOnRequest)` | `POST /api/v1/addons` | [`AddOn`](Meteroid/Models/AddOn.cs) |
-| `Task<AddOn> client.AddOns.RetrieveAsync(string addonId)` | `GET /api/v1/addons/{addon_id}` | [`AddOn`](Meteroid/Models/AddOn.cs) |
-| `Task<AddOn> client.AddOns.UpdateAsync(string addonId, UpdateAddOnRequest updateAddOnRequest)` | `PATCH /api/v1/addons/{addon_id}` | [`AddOn`](Meteroid/Models/AddOn.cs) |
-| `Task client.AddOns.ArchiveAsync(string addonId)` | `POST /api/v1/addons/{addon_id}/archive` | nothing |
-| `Task client.AddOns.UnarchiveAsync(string addonId)` | `POST /api/v1/addons/{addon_id}/unarchive` | nothing |
+| `AsyncPager<AddOnsListPage, AddOn> client.AddOns.ListAsync(AddOnsListOptions? options)` | `GET /api/v2/add-ons` | pages of [`AddOnList`](Meteroid/Models/AddOnList.cs), every [`AddOn`](Meteroid/Models/AddOn.cs) |
+| `Task<AddOn> client.AddOns.CreateAsync(CreateAddOn createAddOn, AddOnsCreateOptions? options)` | `POST /api/v2/add-ons` | [`AddOn`](Meteroid/Models/AddOn.cs) |
+| `Task<AddOn> client.AddOns.RetrieveAsync(string idOrCode)` | `GET /api/v2/add-ons/{id_or_code}` | [`AddOn`](Meteroid/Models/AddOn.cs) |
+| `Task<AddOn> client.AddOns.UpdateAsync(string idOrCode, UpdateAddOn updateAddOn)` | `PATCH /api/v2/add-ons/{id_or_code}` | [`AddOn`](Meteroid/Models/AddOn.cs) |
+| `Task<AddOn> client.AddOns.ArchiveAsync(string idOrCode, AddOnsArchiveOptions? options)` | `POST /api/v2/add-ons/{id_or_code}/archive` | [`AddOn`](Meteroid/Models/AddOn.cs) |
+| `Task<AddOn> client.AddOns.UnarchiveAsync(string idOrCode, AddOnsUnarchiveOptions? options)` | `POST /api/v2/add-ons/{id_or_code}/unarchive` | [`AddOn`](Meteroid/Models/AddOn.cs) |
 
-### Add ons entitlements
+## Adoption
 
-[`client.AddOns.Entitlements`](Meteroid/Api/AddOnsEntitlementsApi.cs)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `Task<ResolvedEntitlementListResponse> client.AddOns.Entitlements.ListAsync(string addonId)` | `GET /api/v1/addons/{addon_id}/entitlements` | [`ResolvedEntitlementListResponse`](Meteroid/Models/ResolvedEntitlementListResponse.cs) |
-| `Task<EntitlementListResponse> client.AddOns.Entitlements.CreateAsync(string addonId, CreateEntitlementsRequest createEntitlementsRequest)` | `POST /api/v1/addons/{addon_id}/entitlements` | [`EntitlementListResponse`](Meteroid/Models/EntitlementListResponse.cs) |
-
-## Batch jobs
-
-[`client.BatchJobs`](Meteroid/Api/BatchJobsApi.cs)
+[`client.Adoption`](Meteroid/Api/AdoptionApi.cs)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AsyncPager<BatchJobsListPage, BatchJobResponse> client.BatchJobs.ListAsync(BatchJobsListOptions? options)` | `GET /api/v1/batch-jobs` | pages of [`BatchJobListResponse`](Meteroid/Models/BatchJobListResponse.cs), every [`BatchJobResponse`](Meteroid/Models/BatchJobResponse.cs) |
-| `Task<BatchJobDetailResponse> client.BatchJobs.RetrieveAsync(string batchJobId)` | `GET /api/v1/batch-jobs/{batch_job_id}` | [`BatchJobDetailResponse`](Meteroid/Models/BatchJobDetailResponse.cs) |
-| `AsyncPager<BatchJobsListFailuresPage, BatchJobItemFailureResponse> client.BatchJobs.ListFailuresAsync(string batchJobId, BatchJobsListFailuresOptions? options)` | `GET /api/v1/batch-jobs/{batch_job_id}/failures` | pages of [`BatchJobFailuresResponse`](Meteroid/Models/BatchJobFailuresResponse.cs), every [`BatchJobItemFailureResponse`](Meteroid/Models/BatchJobItemFailureResponse.cs) |
+| `AsyncPager<AdoptionListAccountsPage, AdoptionAccount> client.Adoption.ListAccountsAsync(AdoptionListAccountsOptions? options)` | `GET /api/v2/adoption/accounts` | pages of [`AdoptionAccountList`](Meteroid/Models/AdoptionAccountList.cs), every [`AdoptionAccount`](Meteroid/Models/AdoptionAccount.cs) |
+| `Task<CustomerAdoption> client.Adoption.RetrieveAsync(string idOrExternalId)` | `GET /api/v2/customers/{id_or_external_id}/adoption` | [`CustomerAdoption`](Meteroid/Models/CustomerAdoption.cs) |
+| `Task<ReportedMilestone> client.Adoption.ReportMilestoneAsync(string idOrExternalId, ReportMilestone reportMilestone, AdoptionReportMilestoneOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/milestones` | [`ReportedMilestone`](Meteroid/Models/ReportedMilestone.cs) |
+| `Task client.Adoption.DeleteMilestoneAsync(string idOrExternalId, string code)` | `DELETE /api/v2/customers/{id_or_external_id}/milestones/{code}` | nothing |
+
+## Cancellation flow
+
+[`client.CancellationFlow`](Meteroid/Api/CancellationFlowApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<RetentionOfferAccepted> client.CancellationFlow.AcceptOfferAsync(string id, CancellationFlowAcceptOfferOptions? options)` | `POST /api/v2/cancellation-sessions/{id}/accept` | [`RetentionOfferAccepted`](Meteroid/Models/RetentionOfferAccepted.cs) |
+| `Task<CancellationConfirmed> client.CancellationFlow.ConfirmAsync(string id, CancellationFlowConfirmOptions? options)` | `POST /api/v2/cancellation-sessions/{id}/confirm` | [`CancellationConfirmed`](Meteroid/Models/CancellationConfirmed.cs) |
+| `Task<CancellationReasonRecorded> client.CancellationFlow.SubmitReasonAsync(string id, CancellationReasonInput cancellationReasonInput, CancellationFlowSubmitReasonOptions? options)` | `POST /api/v2/cancellation-sessions/{id}/reason` | [`CancellationReasonRecorded`](Meteroid/Models/CancellationReasonRecorded.cs) |
+| `Task<RetentionSettings> client.CancellationFlow.RetrieveSettingsAsync()` | `GET /api/v2/retention-settings` | [`RetentionSettings`](Meteroid/Models/RetentionSettings.cs) |
+| `Task<RetentionSettings> client.CancellationFlow.UpdateSettingsAsync(UpdateRetentionSettings updateRetentionSettings)` | `PATCH /api/v2/retention-settings` | [`RetentionSettings`](Meteroid/Models/RetentionSettings.cs) |
+| `Task<CancellationSession> client.CancellationFlow.StartAsync(string idOrExternalId, CancellationFlowStartOptions? options)` | `POST /api/v2/subscriptions/{id_or_external_id}/cancellation-flow` | [`CancellationSession`](Meteroid/Models/CancellationSession.cs) |
+
+### Cancellation flow retention offers
+
+[`client.CancellationFlow.RetentionOffers`](Meteroid/Api/CancellationFlowRetentionOffersApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<RetentionOfferList> client.CancellationFlow.RetentionOffers.ListAsync(CancellationFlowRetentionOffersListOptions? options)` | `GET /api/v2/retention-offers` | [`RetentionOfferList`](Meteroid/Models/RetentionOfferList.cs) |
+| `Task<RetentionOfferDefinition> client.CancellationFlow.RetentionOffers.CreateAsync(CreateRetentionOffer createRetentionOffer, CancellationFlowRetentionOffersCreateOptions? options)` | `POST /api/v2/retention-offers` | [`RetentionOfferDefinition`](Meteroid/Models/RetentionOfferDefinition.cs) |
+| `Task<RetentionOfferDefinition> client.CancellationFlow.RetentionOffers.RetrieveAsync(string id)` | `GET /api/v2/retention-offers/{id}` | [`RetentionOfferDefinition`](Meteroid/Models/RetentionOfferDefinition.cs) |
+| `Task<RetentionOfferDefinition> client.CancellationFlow.RetentionOffers.UpdateAsync(string id, UpdateRetentionOffer updateRetentionOffer)` | `PATCH /api/v2/retention-offers/{id}` | [`RetentionOfferDefinition`](Meteroid/Models/RetentionOfferDefinition.cs) |
+| `Task<RetentionOfferDefinition> client.CancellationFlow.RetentionOffers.ArchiveAsync(string id, CancellationFlowRetentionOffersArchiveOptions? options)` | `POST /api/v2/retention-offers/{id}/archive` | [`RetentionOfferDefinition`](Meteroid/Models/RetentionOfferDefinition.cs) |
+
+### Cancellation flow retention reasons
+
+[`client.CancellationFlow.RetentionReasons`](Meteroid/Api/CancellationFlowRetentionReasonsApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<RetentionReasonList> client.CancellationFlow.RetentionReasons.ListAsync(CancellationFlowRetentionReasonsListOptions? options)` | `GET /api/v2/retention-reasons` | [`RetentionReasonList`](Meteroid/Models/RetentionReasonList.cs) |
+| `Task<RetentionReason> client.CancellationFlow.RetentionReasons.CreateAsync(CreateRetentionReason createRetentionReason, CancellationFlowRetentionReasonsCreateOptions? options)` | `POST /api/v2/retention-reasons` | [`RetentionReason`](Meteroid/Models/RetentionReason.cs) |
+| `Task<RetentionReasonList> client.CancellationFlow.RetentionReasons.ReorderAsync(ReorderRetentionReasons reorderRetentionReasons, CancellationFlowRetentionReasonsReorderOptions? options)` | `POST /api/v2/retention-reasons/reorder` | [`RetentionReasonList`](Meteroid/Models/RetentionReasonList.cs) |
+| `Task<RetentionReason> client.CancellationFlow.RetentionReasons.RetrieveAsync(string id)` | `GET /api/v2/retention-reasons/{id}` | [`RetentionReason`](Meteroid/Models/RetentionReason.cs) |
+| `Task<RetentionReason> client.CancellationFlow.RetentionReasons.UpdateAsync(string id, UpdateRetentionReason updateRetentionReason)` | `PATCH /api/v2/retention-reasons/{id}` | [`RetentionReason`](Meteroid/Models/RetentionReason.cs) |
+| `Task<RetentionReason> client.CancellationFlow.RetentionReasons.ArchiveAsync(string id, CancellationFlowRetentionReasonsArchiveOptions? options)` | `POST /api/v2/retention-reasons/{id}/archive` | [`RetentionReason`](Meteroid/Models/RetentionReason.cs) |
 
 ## Checkout sessions
 
@@ -49,30 +79,23 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<ListCheckoutSessionsResponse> client.CheckoutSessions.ListAsync(CheckoutSessionsListOptions? options)` | `GET /api/v1/checkout-sessions` | [`ListCheckoutSessionsResponse`](Meteroid/Models/ListCheckoutSessionsResponse.cs) |
-| `Task<CreateCheckoutSessionResponse> client.CheckoutSessions.CreateAsync(CreateCheckoutSessionRequest createCheckoutSessionRequest)` | `POST /api/v1/checkout-sessions` | [`CreateCheckoutSessionResponse`](Meteroid/Models/CreateCheckoutSessionResponse.cs) |
-| `Task<GetCheckoutSessionResponse> client.CheckoutSessions.RetrieveAsync(string id)` | `GET /api/v1/checkout-sessions/{id}` | [`GetCheckoutSessionResponse`](Meteroid/Models/GetCheckoutSessionResponse.cs) |
-| `Task<CancelCheckoutSessionResponse> client.CheckoutSessions.CancelAsync(string id)` | `POST /api/v1/checkout-sessions/{id}/cancel` | [`CancelCheckoutSessionResponse`](Meteroid/Models/CancelCheckoutSessionResponse.cs) |
+| `AsyncPager<CheckoutSessionsListPage, CheckoutSession> client.CheckoutSessions.ListAsync(CheckoutSessionsListOptions? options)` | `GET /api/v2/checkout-sessions` | pages of [`CheckoutSessionList`](Meteroid/Models/CheckoutSessionList.cs), every [`CheckoutSession`](Meteroid/Models/CheckoutSession.cs) |
+| `Task<CheckoutSession> client.CheckoutSessions.CreateAsync(CreateCheckoutSession createCheckoutSession, CheckoutSessionsCreateOptions? options)` | `POST /api/v2/checkout-sessions` | [`CheckoutSession`](Meteroid/Models/CheckoutSession.cs) |
+| `Task<CheckoutSession> client.CheckoutSessions.RetrieveAsync(string id)` | `GET /api/v2/checkout-sessions/{id}` | [`CheckoutSession`](Meteroid/Models/CheckoutSession.cs) |
+| `Task<CheckoutSession> client.CheckoutSessions.CancelAsync(string id, CheckoutSessionsCancelOptions? options)` | `POST /api/v2/checkout-sessions/{id}/cancel` | [`CheckoutSession`](Meteroid/Models/CheckoutSession.cs) |
+| `Task<CheckoutSession> client.CheckoutSessions.CompleteAsync(string id, CheckoutSessionsCompleteOptions? options)` | `POST /api/v2/checkout-sessions/{id}/complete` | [`CheckoutSession`](Meteroid/Models/CheckoutSession.cs) |
 
-## Checks
+## Connected accounts
 
-[`client.Checks`](Meteroid/Api/ChecksApi.cs)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `Task<EntitlementCheck> client.Checks.CheckEntitlementAsync(string idOrAlias, string featureIdOrCode, ChecksCheckEntitlementOptions? options)` (beta) | `GET /api/v1/customers/{id_or_alias}/entitlements/{feature_id_or_code}/check` | [`EntitlementCheck`](Meteroid/Models/EntitlementCheck.cs) |
-
-## Connect
-
-[`client.Connect`](Meteroid/Api/ConnectApi.cs)
+[`client.ConnectedAccounts`](Meteroid/Api/ConnectedAccountsApi.cs)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<ConnectedAccountsResponse> client.Connect.ListConnectedAccountsAsync()` | `GET /api/v1/connected-accounts` | [`ConnectedAccountsResponse`](Meteroid/Models/ConnectedAccountsResponse.cs) |
-| `Task<CreateConnectedAccountResponse> client.Connect.CreateConnectedAccountAsync(CreateConnectedAccountRequest createConnectedAccountRequest)` | `POST /api/v1/connected-accounts` | [`CreateConnectedAccountResponse`](Meteroid/Models/CreateConnectedAccountResponse.cs) |
-| `Task<ConnectedAccount> client.Connect.RetrieveConnectedAccountAsync(string id)` | `GET /api/v1/connected-accounts/{id}` | [`ConnectedAccount`](Meteroid/Models/ConnectedAccount.cs) |
-| `Task client.Connect.DisconnectAccountAsync(string id)` | `DELETE /api/v1/connected-accounts/{id}` | nothing |
-| `Task<OnboardingLinkResponse> client.Connect.CreateOnboardingLinkAsync(string id, CreateOnboardingLinkRequest createOnboardingLinkRequest)` | `POST /api/v1/connected-accounts/{id}/onboarding` | [`OnboardingLinkResponse`](Meteroid/Models/OnboardingLinkResponse.cs) |
+| `AsyncPager<ConnectedAccountsListPage, ConnectedAccount> client.ConnectedAccounts.ListAsync(ConnectedAccountsListOptions? options)` | `GET /api/v2/connected-accounts` | pages of [`ConnectedAccountList`](Meteroid/Models/ConnectedAccountList.cs), every [`ConnectedAccount`](Meteroid/Models/ConnectedAccount.cs) |
+| `Task<CreatedConnectedAccount> client.ConnectedAccounts.CreateAsync(CreateConnectedAccount createConnectedAccount, ConnectedAccountsCreateOptions? options)` | `POST /api/v2/connected-accounts` | [`CreatedConnectedAccount`](Meteroid/Models/CreatedConnectedAccount.cs) |
+| `Task<ConnectedAccount> client.ConnectedAccounts.RetrieveAsync(string id)` | `GET /api/v2/connected-accounts/{id}` | [`ConnectedAccount`](Meteroid/Models/ConnectedAccount.cs) |
+| `Task client.ConnectedAccounts.DisconnectAsync(string id)` | `DELETE /api/v2/connected-accounts/{id}` | nothing |
+| `Task<OnboardingLink> client.ConnectedAccounts.CreateOnboardingLinkAsync(string id, CreateOnboardingLink createOnboardingLink, ConnectedAccountsCreateOnboardingLinkOptions? options)` | `POST /api/v2/connected-accounts/{id}/onboarding-links` | [`OnboardingLink`](Meteroid/Models/OnboardingLink.cs) |
 
 ## Coupons
 
@@ -80,14 +103,15 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AsyncPager<CouponsListPage, Coupon> client.Coupons.ListAsync(CouponsListOptions? options)` | `GET /api/v1/coupons` | pages of [`CouponListResponse`](Meteroid/Models/CouponListResponse.cs), every [`Coupon`](Meteroid/Models/Coupon.cs) |
-| `Task<Coupon> client.Coupons.CreateAsync(CreateCouponRequest createCouponRequest)` | `POST /api/v1/coupons` | [`Coupon`](Meteroid/Models/Coupon.cs) |
-| `Task<Coupon> client.Coupons.RetrieveAsync(string couponId)` | `GET /api/v1/coupons/{coupon_id}` | [`Coupon`](Meteroid/Models/Coupon.cs) |
-| `Task<Coupon> client.Coupons.UpdateAsync(string couponId, UpdateCouponRequest updateCouponRequest)` | `PATCH /api/v1/coupons/{coupon_id}` | [`Coupon`](Meteroid/Models/Coupon.cs) |
-| `Task client.Coupons.ArchiveAsync(string couponId)` | `POST /api/v1/coupons/{coupon_id}/archive` | nothing |
-| `Task client.Coupons.DisableAsync(string couponId)` | `POST /api/v1/coupons/{coupon_id}/disable` | nothing |
-| `Task client.Coupons.EnableAsync(string couponId)` | `POST /api/v1/coupons/{coupon_id}/enable` | nothing |
-| `Task client.Coupons.UnarchiveAsync(string couponId)` | `POST /api/v1/coupons/{coupon_id}/unarchive` | nothing |
+| `AsyncPager<CouponsListPage, Coupon> client.Coupons.ListAsync(CouponsListOptions? options)` | `GET /api/v2/coupons` | pages of [`CouponList`](Meteroid/Models/CouponList.cs), every [`Coupon`](Meteroid/Models/Coupon.cs) |
+| `Task<Coupon> client.Coupons.CreateAsync(CreateCoupon createCoupon, CouponsCreateOptions? options)` | `POST /api/v2/coupons` | [`Coupon`](Meteroid/Models/Coupon.cs) |
+| `Task<Coupon> client.Coupons.RetrieveAsync(string idOrCode)` | `GET /api/v2/coupons/{id_or_code}` | [`Coupon`](Meteroid/Models/Coupon.cs) |
+| `Task<Coupon> client.Coupons.UpdateAsync(string idOrCode, UpdateCoupon updateCoupon)` | `PATCH /api/v2/coupons/{id_or_code}` | [`Coupon`](Meteroid/Models/Coupon.cs) |
+| `Task<Coupon> client.Coupons.ArchiveAsync(string idOrCode, CouponsArchiveOptions? options)` | `POST /api/v2/coupons/{id_or_code}/archive` | [`Coupon`](Meteroid/Models/Coupon.cs) |
+| `Task<CouponCheck> client.Coupons.CheckAsync(string idOrCode, CheckCoupon checkCoupon)` | `POST /api/v2/coupons/{id_or_code}/check` | [`CouponCheck`](Meteroid/Models/CouponCheck.cs) |
+| `Task<Coupon> client.Coupons.DisableAsync(string idOrCode, CouponsDisableOptions? options)` | `POST /api/v2/coupons/{id_or_code}/disable` | [`Coupon`](Meteroid/Models/Coupon.cs) |
+| `Task<Coupon> client.Coupons.EnableAsync(string idOrCode, CouponsEnableOptions? options)` | `POST /api/v2/coupons/{id_or_code}/enable` | [`Coupon`](Meteroid/Models/Coupon.cs) |
+| `Task<Coupon> client.Coupons.UnarchiveAsync(string idOrCode, CouponsUnarchiveOptions? options)` | `POST /api/v2/coupons/{id_or_code}/unarchive` | [`Coupon`](Meteroid/Models/Coupon.cs) |
 
 ## Credit notes
 
@@ -95,11 +119,12 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AsyncPager<CreditNotesListPage, CreditNote> client.CreditNotes.ListAsync(CreditNotesListOptions? options)` | `GET /api/v1/credit-notes` | pages of [`CreditNoteListResponse`](Meteroid/Models/CreditNoteListResponse.cs), every [`CreditNote`](Meteroid/Models/CreditNote.cs) |
-| `Task<CreditNote> client.CreditNotes.RetrieveAsync(string creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}` | [`CreditNote`](Meteroid/Models/CreditNote.cs) |
-| `Task<CreditNote> client.CreditNotes.UpdateCustomPropertiesAsync(string creditNoteId, CreditNoteCustomPropertiesRequest creditNoteCustomPropertiesRequest)` | `PATCH /api/v1/credit-notes/{credit_note_id}/custom-properties` | [`CreditNote`](Meteroid/Models/CreditNote.cs) |
-| `Task<BinaryResponse> client.CreditNotes.DownloadAsync(string creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}/download` | streamed bytes |
-| `Task<BinaryResponse> client.CreditNotes.DownloadXmlAsync(string creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}/xml` | streamed bytes |
+| `AsyncPager<CreditNotesListPage, CreditNote> client.CreditNotes.ListAsync(CreditNotesListOptions? options)` | `GET /api/v2/credit-notes` | pages of [`CreditNoteList`](Meteroid/Models/CreditNoteList.cs), every [`CreditNote`](Meteroid/Models/CreditNote.cs) |
+| `Task<CreditNote> client.CreditNotes.CreateAsync(IssueCreditNote issueCreditNote, CreditNotesCreateOptions options)` | `POST /api/v2/credit-notes` | [`CreditNote`](Meteroid/Models/CreditNote.cs) |
+| `Task<CreditNote> client.CreditNotes.RetrieveAsync(string id)` | `GET /api/v2/credit-notes/{id}` | [`CreditNote`](Meteroid/Models/CreditNote.cs) |
+| `Task<CreditNote> client.CreditNotes.UpdateAsync(string id, UpdateCreditNote updateCreditNote)` | `PATCH /api/v2/credit-notes/{id}` | [`CreditNote`](Meteroid/Models/CreditNote.cs) |
+| `Task<BinaryResponse> client.CreditNotes.DownloadPdfAsync(string id)` | `GET /api/v2/credit-notes/{id}/pdf` | streamed bytes |
+| `Task<BinaryResponse> client.CreditNotes.DownloadXmlAsync(string id)` | `GET /api/v2/credit-notes/{id}/xml` | streamed bytes |
 
 ## Credit units
 
@@ -107,20 +132,12 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<CreditUnitListResponse> client.CreditUnits.ListAsync(CreditUnitsListOptions? options)` | `GET /api/v1/credit-units` | [`CreditUnitListResponse`](Meteroid/Models/CreditUnitListResponse.cs) |
-| `Task<CreditUnit> client.CreditUnits.CreateAsync(CreditUnitCreateRequest creditUnitCreateRequest)` | `POST /api/v1/credit-units` | [`CreditUnit`](Meteroid/Models/CreditUnit.cs) |
-| `Task<CreditUnit> client.CreditUnits.RetrieveAsync(string id)` | `GET /api/v1/credit-units/{id}` | [`CreditUnit`](Meteroid/Models/CreditUnit.cs) |
-| `Task<CreditUnit> client.CreditUnits.UpdateAsync(string id, CreditUnitUpdateRequest creditUnitUpdateRequest)` | `PATCH /api/v1/credit-units/{id}` | [`CreditUnit`](Meteroid/Models/CreditUnit.cs) |
-
-### Credit units prices
-
-[`client.CreditUnits.Prices`](Meteroid/Api/CreditUnitsPricesApi.cs)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `Task<CreditUnitPriceListResponse> client.CreditUnits.Prices.ListAsync(string id, CreditUnitsPricesListOptions? options)` | `GET /api/v1/credit-units/{id}/prices` | [`CreditUnitPriceListResponse`](Meteroid/Models/CreditUnitPriceListResponse.cs) |
-| `Task<CreditUnitPrice> client.CreditUnits.Prices.UpdateAsync(string id, string currency, CreditUnitPriceSetRequest creditUnitPriceSetRequest)` | `PUT /api/v1/credit-units/{id}/prices/{currency}` | [`CreditUnitPrice`](Meteroid/Models/CreditUnitPrice.cs) |
-| `Task<CreditUnitPrice> client.CreditUnits.Prices.ArchiveAsync(string id, string currency)` | `DELETE /api/v1/credit-units/{id}/prices/{currency}` | [`CreditUnitPrice`](Meteroid/Models/CreditUnitPrice.cs) |
+| `AsyncPager<CreditUnitsListPage, CreditUnit> client.CreditUnits.ListAsync(CreditUnitsListOptions? options)` | `GET /api/v2/credit-units` | pages of [`CreditUnitList`](Meteroid/Models/CreditUnitList.cs), every [`CreditUnit`](Meteroid/Models/CreditUnit.cs) |
+| `Task<CreditUnit> client.CreditUnits.CreateAsync(CreateCreditUnit createCreditUnit, CreditUnitsCreateOptions? options)` | `POST /api/v2/credit-units` | [`CreditUnit`](Meteroid/Models/CreditUnit.cs) |
+| `Task<CreditUnit> client.CreditUnits.RetrieveAsync(string idOrCode)` | `GET /api/v2/credit-units/{id_or_code}` | [`CreditUnit`](Meteroid/Models/CreditUnit.cs) |
+| `Task<CreditUnit> client.CreditUnits.UpdateAsync(string idOrCode, UpdateCreditUnit updateCreditUnit)` | `PATCH /api/v2/credit-units/{id_or_code}` | [`CreditUnit`](Meteroid/Models/CreditUnit.cs) |
+| `Task<CreditUnit> client.CreditUnits.ArchiveAsync(string idOrCode, CreditUnitsArchiveOptions? options)` | `POST /api/v2/credit-units/{id_or_code}/archive` | [`CreditUnit`](Meteroid/Models/CreditUnit.cs) |
+| `Task<CreditUnit> client.CreditUnits.UnarchiveAsync(string idOrCode, CreditUnitsUnarchiveOptions? options)` | `POST /api/v2/credit-units/{id_or_code}/unarchive` | [`CreditUnit`](Meteroid/Models/CreditUnit.cs) |
 
 ## Credits
 
@@ -128,8 +145,8 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AsyncPager<CreditsListCustomerCreditLedgerPage, LedgerEntry> client.Credits.ListCustomerCreditLedgerAsync(string idOrAlias, CreditsListCustomerCreditLedgerOptions? options)` | `GET /api/v1/customers/{id_or_alias}/credit-ledger` | pages of [`LedgerListResponse`](Meteroid/Models/LedgerListResponse.cs), every [`LedgerEntry`](Meteroid/Models/LedgerEntry.cs) |
-| `Task<TopUpResponse> client.Credits.CreateCustomerTopUpAsync(string idOrAlias, CreateTopUpRequest createTopUpRequest, CreditsCreateCustomerTopUpOptions options)` | `POST /api/v1/customers/{id_or_alias}/top-ups` | [`TopUpResponse`](Meteroid/Models/TopUpResponse.cs) |
+| `AsyncPager<CreditsListLedgerPage, LedgerEntry> client.Credits.ListLedgerAsync(string idOrExternalId, CreditsListLedgerOptions? options)` | `GET /api/v2/customers/{id_or_external_id}/credit-ledger` | pages of [`LedgerEntryList`](Meteroid/Models/LedgerEntryList.cs), every [`LedgerEntry`](Meteroid/Models/LedgerEntry.cs) |
+| `Task<TopUp> client.Credits.CreateTopUpAsync(string idOrExternalId, CreateTopUp createTopUp, CreditsCreateTopUpOptions options)` | `POST /api/v2/customers/{id_or_external_id}/top-ups` | [`TopUp`](Meteroid/Models/TopUp.cs) |
 
 ### Credits grants
 
@@ -137,8 +154,9 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AsyncPager<CreditsGrantsListPage, CreditGrant> client.Credits.Grants.ListAsync(string idOrAlias, CreditsGrantsListOptions? options)` | `GET /api/v1/customers/{id_or_alias}/credit-grants` | pages of [`CreditGrantListResponse`](Meteroid/Models/CreditGrantListResponse.cs), every [`CreditGrant`](Meteroid/Models/CreditGrant.cs) |
-| `Task<CreditGrant> client.Credits.Grants.CreateAsync(string idOrAlias, CreateCreditGrantRequest createCreditGrantRequest, CreditsGrantsCreateOptions options)` | `POST /api/v1/customers/{id_or_alias}/credit-grants` | [`CreditGrant`](Meteroid/Models/CreditGrant.cs) |
+| `AsyncPager<CreditsGrantsListPage, CustomerCreditGrant> client.Credits.Grants.ListAsync(string idOrExternalId, CreditsGrantsListOptions? options)` | `GET /api/v2/customers/{id_or_external_id}/credit-grants` | pages of [`CustomerCreditGrantList`](Meteroid/Models/CustomerCreditGrantList.cs), every [`CustomerCreditGrant`](Meteroid/Models/CustomerCreditGrant.cs) |
+| `Task<CustomerCreditGrant> client.Credits.Grants.CreateAsync(string idOrExternalId, CreateCreditGrant createCreditGrant, CreditsGrantsCreateOptions options)` | `POST /api/v2/customers/{id_or_external_id}/credit-grants` | [`CustomerCreditGrant`](Meteroid/Models/CustomerCreditGrant.cs) |
+| `Task<CustomerCreditGrant> client.Credits.Grants.RetrieveAsync(string idOrExternalId, string id)` | `GET /api/v2/customers/{id_or_external_id}/credit-grants/{id}` | [`CustomerCreditGrant`](Meteroid/Models/CustomerCreditGrant.cs) |
 
 ### Credits wallets
 
@@ -146,21 +164,23 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<WalletListResponse> client.Credits.Wallets.ListAsync(string idOrAlias, CreditsWalletsListOptions? options)` | `GET /api/v1/customers/{id_or_alias}/wallets` | [`WalletListResponse`](Meteroid/Models/WalletListResponse.cs) |
-| `Task<WalletCheck> client.Credits.Wallets.CheckAsync(string idOrAlias, CreditsWalletsCheckOptions? options)` | `GET /api/v1/customers/{id_or_alias}/wallets/check` | [`WalletCheck`](Meteroid/Models/WalletCheck.cs) |
-| `Task<Wallet> client.Credits.Wallets.UpdateAsync(string idOrAlias, string currency, PatchWalletRequest patchWalletRequest, CreditsWalletsUpdateOptions options)` | `PATCH /api/v1/customers/{id_or_alias}/wallets/{currency}` | [`Wallet`](Meteroid/Models/Wallet.cs) |
+| `Task<WalletList> client.Credits.Wallets.ListAsync(string idOrExternalId)` | `GET /api/v2/customers/{id_or_external_id}/wallets` | [`WalletList`](Meteroid/Models/WalletList.cs) |
+| `Task<WalletCheck> client.Credits.Wallets.CheckAsync(string idOrExternalId, CreditsWalletsCheckOptions? options)` | `GET /api/v2/customers/{id_or_external_id}/wallets/check` | [`WalletCheck`](Meteroid/Models/WalletCheck.cs) |
+| `Task<Wallet> client.Credits.Wallets.RetrieveAsync(string idOrExternalId, string wallet)` | `GET /api/v2/customers/{id_or_external_id}/wallets/{wallet}` | [`Wallet`](Meteroid/Models/Wallet.cs) |
+| `Task<Wallet> client.Credits.Wallets.UpdateAsync(string idOrExternalId, string wallet, UpdateWallet updateWallet)` | `PATCH /api/v2/customers/{id_or_external_id}/wallets/{wallet}` | [`Wallet`](Meteroid/Models/Wallet.cs) |
 
-## Custom properties
+## Custom property definitions
 
-[`client.CustomProperties`](Meteroid/Api/CustomPropertiesApi.cs)
+[`client.CustomPropertyDefinitions`](Meteroid/Api/CustomPropertyDefinitionsApi.cs)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AsyncPager<CustomPropertiesListCustomPropertyDefinitionsPage, CustomPropertyDefinition> client.CustomProperties.ListCustomPropertyDefinitionsAsync(CustomPropertiesListCustomPropertyDefinitionsOptions? options)` | `GET /api/v1/custom-property-definitions` | pages of [`CustomPropertyDefinitionListResponse`](Meteroid/Models/CustomPropertyDefinitionListResponse.cs), every [`CustomPropertyDefinition`](Meteroid/Models/CustomPropertyDefinition.cs) |
-| `Task<CustomPropertyDefinition> client.CustomProperties.CreateCustomPropertyDefinitionAsync(CustomPropertyDefinitionCreateRequest customPropertyDefinitionCreateRequest)` | `POST /api/v1/custom-property-definitions` | [`CustomPropertyDefinition`](Meteroid/Models/CustomPropertyDefinition.cs) |
-| `Task<CustomPropertyDefinition> client.CustomProperties.RetrieveCustomPropertyDefinitionAsync(string id)` | `GET /api/v1/custom-property-definitions/{id}` | [`CustomPropertyDefinition`](Meteroid/Models/CustomPropertyDefinition.cs) |
-| `Task<CustomPropertyDefinition> client.CustomProperties.UpdateCustomPropertyDefinitionAsync(string id, CustomPropertyDefinitionUpdateRequest customPropertyDefinitionUpdateRequest)` | `PUT /api/v1/custom-property-definitions/{id}` | [`CustomPropertyDefinition`](Meteroid/Models/CustomPropertyDefinition.cs) |
-| `Task<CustomPropertyDefinition> client.CustomProperties.ArchiveDefinitionAsync(string id)` | `DELETE /api/v1/custom-property-definitions/{id}` | [`CustomPropertyDefinition`](Meteroid/Models/CustomPropertyDefinition.cs) |
+| `AsyncPager<CustomPropertyDefinitionsListPage, CustomPropertyDefinition> client.CustomPropertyDefinitions.ListAsync(CustomPropertyDefinitionsListOptions? options)` | `GET /api/v2/custom-property-definitions` | pages of [`CustomPropertyDefinitionList`](Meteroid/Models/CustomPropertyDefinitionList.cs), every [`CustomPropertyDefinition`](Meteroid/Models/CustomPropertyDefinition.cs) |
+| `Task<CustomPropertyDefinition> client.CustomPropertyDefinitions.CreateAsync(CreateCustomPropertyDefinition createCustomPropertyDefinition, CustomPropertyDefinitionsCreateOptions? options)` | `POST /api/v2/custom-property-definitions` | [`CustomPropertyDefinition`](Meteroid/Models/CustomPropertyDefinition.cs) |
+| `Task<CustomPropertyDefinition> client.CustomPropertyDefinitions.RetrieveAsync(string id)` | `GET /api/v2/custom-property-definitions/{id}` | [`CustomPropertyDefinition`](Meteroid/Models/CustomPropertyDefinition.cs) |
+| `Task<CustomPropertyDefinition> client.CustomPropertyDefinitions.UpdateAsync(string id, UpdateCustomPropertyDefinition updateCustomPropertyDefinition)` | `PATCH /api/v2/custom-property-definitions/{id}` | [`CustomPropertyDefinition`](Meteroid/Models/CustomPropertyDefinition.cs) |
+| `Task<CustomPropertyDefinition> client.CustomPropertyDefinitions.ArchiveAsync(string id, CustomPropertyDefinitionsArchiveOptions? options)` | `POST /api/v2/custom-property-definitions/{id}/archive` | [`CustomPropertyDefinition`](Meteroid/Models/CustomPropertyDefinition.cs) |
+| `Task<CustomPropertyDefinition> client.CustomPropertyDefinitions.UnarchiveAsync(string id, CustomPropertyDefinitionsUnarchiveOptions? options)` | `POST /api/v2/custom-property-definitions/{id}/unarchive` | [`CustomPropertyDefinition`](Meteroid/Models/CustomPropertyDefinition.cs) |
 
 ## Customers
 
@@ -168,15 +188,22 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AsyncPager<CustomersListPage, Customer> client.Customers.ListAsync(CustomersListOptions? options)` | `GET /api/v1/customers` | pages of [`CustomerListResponse`](Meteroid/Models/CustomerListResponse.cs), every [`Customer`](Meteroid/Models/Customer.cs) |
-| `Task<Customer> client.Customers.CreateAsync(CustomerCreateRequest customerCreateRequest)` | `POST /api/v1/customers` | [`Customer`](Meteroid/Models/Customer.cs) |
-| `Task<Customer> client.Customers.RetrieveAsync(string idOrAlias)` | `GET /api/v1/customers/{id_or_alias}` | [`Customer`](Meteroid/Models/Customer.cs) |
-| `Task<Customer> client.Customers.ReplaceAsync(string idOrAlias, CustomerUpdateRequest customerUpdateRequest)` | `PUT /api/v1/customers/{id_or_alias}` | [`Customer`](Meteroid/Models/Customer.cs) |
-| `Task client.Customers.ArchiveAsync(string idOrAlias)` | `DELETE /api/v1/customers/{id_or_alias}` | nothing |
-| `Task<Customer> client.Customers.UpdateAsync(string idOrAlias, CustomerPatchRequest customerPatchRequest)` | `PATCH /api/v1/customers/{id_or_alias}` | [`Customer`](Meteroid/Models/Customer.cs) |
-| `Task<EntitlementSnapshot> client.Customers.ListEntitlementsAsync(string idOrAlias, CustomersListEntitlementsOptions? options)` | `GET /api/v1/customers/{id_or_alias}/entitlements` | [`EntitlementSnapshot`](Meteroid/Models/EntitlementSnapshot.cs) |
-| `Task<CustomerPortalTokenResponse> client.Customers.CreatePortalTokenAsync(string idOrAlias, CustomerPortalTokenRequest customerPortalTokenRequest)` | `POST /api/v1/customers/{id_or_alias}/portal-token` | [`CustomerPortalTokenResponse`](Meteroid/Models/CustomerPortalTokenResponse.cs) |
-| `Task client.Customers.UnarchiveAsync(string idOrAlias)` | `POST /api/v1/customers/{id_or_alias}/unarchive` | nothing |
+| `AsyncPager<CustomersListPage, Customer> client.Customers.ListAsync(CustomersListOptions? options)` | `GET /api/v2/customers` | pages of [`CustomerList`](Meteroid/Models/CustomerList.cs), every [`Customer`](Meteroid/Models/Customer.cs) |
+| `Task<Customer> client.Customers.CreateAsync(CreateCustomer createCustomer, CustomersCreateOptions? options)` | `POST /api/v2/customers` | [`Customer`](Meteroid/Models/Customer.cs) |
+| `Task<Customer> client.Customers.RetrieveAsync(string idOrExternalId)` | `GET /api/v2/customers/{id_or_external_id}` | [`Customer`](Meteroid/Models/Customer.cs) |
+| `Task<Customer> client.Customers.UpdateAsync(string idOrExternalId, UpdateCustomer updateCustomer)` | `PATCH /api/v2/customers/{id_or_external_id}` | [`Customer`](Meteroid/Models/Customer.cs) |
+| `Task<Customer> client.Customers.ArchiveAsync(string idOrExternalId, CustomersArchiveOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/archive` | [`Customer`](Meteroid/Models/Customer.cs) |
+| `Task<PortalToken> client.Customers.CreatePortalTokenAsync(string idOrExternalId, CreatePortalToken createPortalToken, CustomersCreatePortalTokenOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/portal-token` | [`PortalToken`](Meteroid/Models/PortalToken.cs) |
+| `Task<Customer> client.Customers.UnarchiveAsync(string idOrExternalId, CustomersUnarchiveOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/unarchive` | [`Customer`](Meteroid/Models/Customer.cs) |
+
+### Customers payment methods
+
+[`client.Customers.PaymentMethods`](Meteroid/Api/CustomersPaymentMethodsApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `AsyncPager<CustomersPaymentMethodsListPage, PaymentMethod> client.Customers.PaymentMethods.ListAsync(string idOrExternalId, CustomersPaymentMethodsListOptions? options)` | `GET /api/v2/customers/{id_or_external_id}/payment-methods` | pages of [`PaymentMethodList`](Meteroid/Models/PaymentMethodList.cs), every [`PaymentMethod`](Meteroid/Models/PaymentMethod.cs) |
+| `Task<PaymentMethod> client.Customers.PaymentMethods.RetrieveAsync(string idOrExternalId, string id)` | `GET /api/v2/customers/{id_or_external_id}/payment-methods/{id}` | [`PaymentMethod`](Meteroid/Models/PaymentMethod.cs) |
 
 ## Entitlements
 
@@ -184,9 +211,27 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<Entitlement> client.Entitlements.RetrieveAsync(string entitlementId)` | `GET /api/v1/entitlements/{entitlement_id}` | [`Entitlement`](Meteroid/Models/Entitlement.cs) |
-| `Task client.Entitlements.DeleteAsync(string entitlementId)` | `DELETE /api/v1/entitlements/{entitlement_id}` | nothing |
-| `Task<Entitlement> client.Entitlements.UpdateAsync(string entitlementId, UpdateEntitlementRequest updateEntitlementRequest)` | `PATCH /api/v1/entitlements/{entitlement_id}` | [`Entitlement`](Meteroid/Models/Entitlement.cs) |
+| `Task<EntitlementSnapshot> client.Entitlements.ListForCustomerAsync(string idOrExternalId, EntitlementsListForCustomerOptions? options)` | `GET /api/v2/customers/{id_or_external_id}/entitlements` | [`EntitlementSnapshot`](Meteroid/Models/EntitlementSnapshot.cs) |
+| `Task<EntitlementCheck> client.Entitlements.CheckAsync(string idOrExternalId, CheckEntitlement checkEntitlement)` | `POST /api/v2/customers/{id_or_external_id}/entitlements/check` | [`EntitlementCheck`](Meteroid/Models/EntitlementCheck.cs) |
+| `Task<CustomerEntitlementRead> client.Entitlements.RetrieveForCustomerAsync(string idOrExternalId, string feature, EntitlementsRetrieveForCustomerOptions? options)` | `GET /api/v2/customers/{id_or_external_id}/entitlements/{feature}` | [`CustomerEntitlementRead`](Meteroid/Models/CustomerEntitlementRead.cs) |
+| `Task<EntitlementCheck> client.Entitlements.CheckByQueryAsync(string idOrExternalId, string feature, EntitlementsCheckByQueryOptions? options)` | `GET /api/v2/customers/{id_or_external_id}/entitlements/{feature}/check` | [`EntitlementCheck`](Meteroid/Models/EntitlementCheck.cs) |
+| `Task<AppCount> client.Entitlements.ReportUsageAsync(string idOrExternalId, string feature, ReportUsage reportUsage, EntitlementsReportUsageOptions options)` | `POST /api/v2/customers/{id_or_external_id}/entitlements/{feature}/usage` | [`AppCount`](Meteroid/Models/AppCount.cs) |
+| `Task<Entitlement> client.Entitlements.RetrieveAsync(string id)` | `GET /api/v2/entitlements/{id}` | [`Entitlement`](Meteroid/Models/Entitlement.cs) |
+| `AsyncPager<EntitlementsListHistoryPage, Entitlement> client.Entitlements.ListHistoryAsync(string id, EntitlementsListHistoryOptions? options)` | `GET /api/v2/entitlements/{id}/history` | pages of [`EntitlementHistory`](Meteroid/Models/EntitlementHistory.cs), every [`Entitlement`](Meteroid/Models/Entitlement.cs) |
+| `Task<SubscriptionEntitlementList> client.Entitlements.ListForSubscriptionAsync(string idOrExternalId)` | `GET /api/v2/subscriptions/{id_or_external_id}/entitlements` | [`SubscriptionEntitlementList`](Meteroid/Models/SubscriptionEntitlementList.cs) |
+| `Task<SubscriptionEntitlementList> client.Entitlements.RetrieveForSubscriptionAsync(string idOrExternalId, string feature)` | `GET /api/v2/subscriptions/{id_or_external_id}/entitlements/{feature}` | [`SubscriptionEntitlementList`](Meteroid/Models/SubscriptionEntitlementList.cs) |
+
+### Entitlements overrides
+
+[`client.Entitlements.Overrides`](Meteroid/Api/EntitlementsOverridesApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `AsyncPager<EntitlementsOverridesListPage, Entitlement> client.Entitlements.Overrides.ListAsync(string idOrExternalId, EntitlementsOverridesListOptions? options)` | `GET /api/v2/customers/{id_or_external_id}/entitlement-overrides` | pages of [`EntitlementOverrideList`](Meteroid/Models/EntitlementOverrideList.cs), every [`Entitlement`](Meteroid/Models/Entitlement.cs) |
+| `Task<Entitlement> client.Entitlements.Overrides.CreateAsync(string idOrExternalId, CreateEntitlementOverride createEntitlementOverride, EntitlementsOverridesCreateOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/entitlement-overrides` | [`Entitlement`](Meteroid/Models/Entitlement.cs) |
+| `Task<Entitlement> client.Entitlements.Overrides.RetrieveAsync(string idOrExternalId, string id)` | `GET /api/v2/customers/{id_or_external_id}/entitlement-overrides/{id}` | [`Entitlement`](Meteroid/Models/Entitlement.cs) |
+| `Task client.Entitlements.Overrides.DeleteAsync(string idOrExternalId, string id)` | `DELETE /api/v2/customers/{id_or_external_id}/entitlement-overrides/{id}` | nothing |
+| `Task<Entitlement> client.Entitlements.Overrides.UpdateAsync(string idOrExternalId, string id, UpdateEntitlementOverride updateEntitlementOverride)` | `PATCH /api/v2/customers/{id_or_external_id}/entitlement-overrides/{id}` | [`Entitlement`](Meteroid/Models/Entitlement.cs) |
 
 ## Events
 
@@ -194,9 +239,22 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<IngestEventsResponse> client.Events.IngestAsync(IngestEventsRequest ingestEventsRequest)` | `POST /api/v1/events/ingest` | [`IngestEventsResponse`](Meteroid/Models/IngestEventsResponse.cs) |
-| `Task<EventChangeResponse> client.Events.AmendAsync(string eventId, AmendEventRequest amendEventRequest)` | `POST /api/v1/events/{event_id}/amend` | [`EventChangeResponse`](Meteroid/Models/EventChangeResponse.cs) |
-| `Task<EventChangeResponse> client.Events.VoidAsync(string eventId, VoidEventRequest voidEventRequest)` | `POST /api/v1/events/{event_id}/void` | [`EventChangeResponse`](Meteroid/Models/EventChangeResponse.cs) |
+| `Task<IngestEventsResult> client.Events.IngestAsync(IngestEvents ingestEvents, EventsIngestOptions? options)` | `POST /api/v2/events/ingest` | [`IngestEventsResult`](Meteroid/Models/IngestEventsResult.cs) |
+| `Task<IngestEventsResult> client.Events.IngestSegmentAsync(List<SegmentTrackEvent> segmentTrackEvent, EventsIngestSegmentOptions? options)` | `POST /api/v2/events/segment` | [`IngestEventsResult`](Meteroid/Models/IngestEventsResult.cs) |
+| `Task<EventChange> client.Events.AmendAsync(string id, AmendEvent amendEvent, EventsAmendOptions? options)` | `POST /api/v2/events/{id}/amend` | [`EventChange`](Meteroid/Models/EventChange.cs) |
+| `Task<EventChange> client.Events.VoidAsync(string id, VoidEvent voidEvent, EventsVoidOptions? options)` | `POST /api/v2/events/{id}/void` | [`EventChange`](Meteroid/Models/EventChange.cs) |
+
+## Feature requests
+
+[`client.FeatureRequests`](Meteroid/Api/FeatureRequestsApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `AsyncPager<FeatureRequestsListPage, FeatureRequest> client.FeatureRequests.ListAsync(FeatureRequestsListOptions? options)` | `GET /api/v2/feature-requests` | pages of [`FeatureRequestList`](Meteroid/Models/FeatureRequestList.cs), every [`FeatureRequest`](Meteroid/Models/FeatureRequest.cs) |
+| `Task<FeatureRequest> client.FeatureRequests.CreateAsync(CreateFeatureRequest createFeatureRequest, FeatureRequestsCreateOptions? options)` | `POST /api/v2/feature-requests` | [`FeatureRequest`](Meteroid/Models/FeatureRequest.cs) |
+| `Task<FeatureRequest> client.FeatureRequests.RetrieveAsync(string id)` | `GET /api/v2/feature-requests/{id}` | [`FeatureRequest`](Meteroid/Models/FeatureRequest.cs) |
+| `Task<FeatureRequest> client.FeatureRequests.AcceptAsync(string id, AcceptFeatureRequest acceptFeatureRequest, FeatureRequestsAcceptOptions? options)` | `POST /api/v2/feature-requests/{id}/accept` | [`FeatureRequest`](Meteroid/Models/FeatureRequest.cs) |
+| `Task<FeatureRequest> client.FeatureRequests.DeclineAsync(string id, DeclineFeatureRequest declineFeatureRequest, FeatureRequestsDeclineOptions? options)` | `POST /api/v2/feature-requests/{id}/decline` | [`FeatureRequest`](Meteroid/Models/FeatureRequest.cs) |
 
 ## Features
 
@@ -204,12 +262,14 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AsyncPager<FeaturesListPage, Feature> client.Features.ListAsync(FeaturesListOptions? options)` | `GET /api/v1/features` | pages of [`FeatureListResponse`](Meteroid/Models/FeatureListResponse.cs), every [`Feature`](Meteroid/Models/Feature.cs) |
-| `Task<Feature> client.Features.CreateAsync(CreateFeatureRequest createFeatureRequest)` | `POST /api/v1/features` | [`Feature`](Meteroid/Models/Feature.cs) |
-| `Task<Feature> client.Features.RetrieveAsync(string idOrCode)` | `GET /api/v1/features/{id_or_code}` | [`Feature`](Meteroid/Models/Feature.cs) |
-| `Task<Feature> client.Features.UpdateAsync(string idOrCode, UpdateFeatureRequest updateFeatureRequest)` | `PATCH /api/v1/features/{id_or_code}` | [`Feature`](Meteroid/Models/Feature.cs) |
-| `Task client.Features.ArchiveAsync(string idOrCode)` | `POST /api/v1/features/{id_or_code}/archive` | nothing |
-| `Task client.Features.UnarchiveAsync(string idOrCode)` | `POST /api/v1/features/{id_or_code}/unarchive` | nothing |
+| `AsyncPager<FeaturesListPage, Feature> client.Features.ListAsync(FeaturesListOptions? options)` | `GET /api/v2/features` | pages of [`FeatureList`](Meteroid/Models/FeatureList.cs), every [`Feature`](Meteroid/Models/Feature.cs) |
+| `Task<Feature> client.Features.CreateAsync(CreateFeature createFeature, FeaturesCreateOptions? options)` | `POST /api/v2/features` | [`Feature`](Meteroid/Models/Feature.cs) |
+| `Task<Feature> client.Features.RetrieveAsync(string idOrCode)` | `GET /api/v2/features/{id_or_code}` | [`Feature`](Meteroid/Models/Feature.cs) |
+| `Task<Feature> client.Features.UpdateAsync(string idOrCode, UpdateFeature updateFeature)` | `PATCH /api/v2/features/{id_or_code}` | [`Feature`](Meteroid/Models/Feature.cs) |
+| `Task<Feature> client.Features.ArchiveAsync(string idOrCode, FeaturesArchiveOptions? options)` | `POST /api/v2/features/{id_or_code}/archive` | [`Feature`](Meteroid/Models/Feature.cs) |
+| `Task<Feature> client.Features.DisableAsync(string idOrCode, FeaturesDisableOptions? options)` | `POST /api/v2/features/{id_or_code}/disable` | [`Feature`](Meteroid/Models/Feature.cs) |
+| `Task<Feature> client.Features.EnableAsync(string idOrCode, FeaturesEnableOptions? options)` | `POST /api/v2/features/{id_or_code}/enable` | [`Feature`](Meteroid/Models/Feature.cs) |
+| `Task<Feature> client.Features.UnarchiveAsync(string idOrCode, FeaturesUnarchiveOptions? options)` | `POST /api/v2/features/{id_or_code}/unarchive` | [`Feature`](Meteroid/Models/Feature.cs) |
 
 ## Invoices
 
@@ -217,14 +277,18 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AsyncPager<InvoicesListPage, Invoice> client.Invoices.ListAsync(InvoicesListOptions? options)` | `GET /api/v1/invoices` | pages of [`InvoiceListResponse`](Meteroid/Models/InvoiceListResponse.cs), every [`Invoice`](Meteroid/Models/Invoice.cs) |
-| `Task<Invoice> client.Invoices.RetrieveAsync(string invoiceId)` | `GET /api/v1/invoices/{invoice_id}` | [`Invoice`](Meteroid/Models/Invoice.cs) |
-| `Task<Invoice> client.Invoices.UpdateCustomPropertiesAsync(string invoiceId, InvoiceCustomPropertiesRequest invoiceCustomPropertiesRequest)` | `PATCH /api/v1/invoices/{invoice_id}/custom-properties` | [`Invoice`](Meteroid/Models/Invoice.cs) |
-| `Task<BinaryResponse> client.Invoices.DownloadAsync(string invoiceId)` | `GET /api/v1/invoices/{invoice_id}/download` | streamed bytes |
-| `Task<Transaction> client.Invoices.MarkPaidAsync(string invoiceId, RecordInvoicePaymentRequest recordInvoicePaymentRequest, InvoicesMarkPaidOptions options)` | `POST /api/v1/invoices/{invoice_id}/mark-paid` | [`Transaction`](Meteroid/Models/Transaction.cs) |
-| `Task client.Invoices.MarkUncollectibleAsync(string invoiceId, InvoicesMarkUncollectibleOptions options)` | `POST /api/v1/invoices/{invoice_id}/mark-uncollectible` | nothing |
-| `Task<Invoice> client.Invoices.RefreshAsync(string invoiceId)` | `POST /api/v1/invoices/{invoice_id}/refresh` | [`Invoice`](Meteroid/Models/Invoice.cs) |
-| `Task<BinaryResponse> client.Invoices.DownloadXmlAsync(string invoiceId)` | `GET /api/v1/invoices/{invoice_id}/xml` | streamed bytes |
+| `AsyncPager<InvoicesListPage, Invoice> client.Invoices.ListAsync(InvoicesListOptions? options)` | `GET /api/v2/invoices` | pages of [`InvoiceList`](Meteroid/Models/InvoiceList.cs), every [`Invoice`](Meteroid/Models/Invoice.cs) |
+| `Task<Invoice> client.Invoices.CreateAsync(CreateInvoice createInvoice, InvoicesCreateOptions options)` | `POST /api/v2/invoices` | [`Invoice`](Meteroid/Models/Invoice.cs) |
+| `Task<Invoice> client.Invoices.RetrieveAsync(string id)` | `GET /api/v2/invoices/{id}` | [`Invoice`](Meteroid/Models/Invoice.cs) |
+| `Task<Invoice> client.Invoices.UpdateAsync(string id, UpdateInvoice updateInvoice)` | `PATCH /api/v2/invoices/{id}` | [`Invoice`](Meteroid/Models/Invoice.cs) |
+| `Task<Invoice> client.Invoices.FinalizeAsync(string id, InvoicesFinalizeOptions? options)` | `POST /api/v2/invoices/{id}/finalize` | [`Invoice`](Meteroid/Models/Invoice.cs) |
+| `Task<Invoice> client.Invoices.MarkPaidAsync(string id, MarkPaid markPaid, InvoicesMarkPaidOptions? options)` | `POST /api/v2/invoices/{id}/mark-paid` | [`Invoice`](Meteroid/Models/Invoice.cs) |
+| `Task<Invoice> client.Invoices.MarkUncollectibleAsync(string id, InvoicesMarkUncollectibleOptions? options)` | `POST /api/v2/invoices/{id}/mark-uncollectible` | [`Invoice`](Meteroid/Models/Invoice.cs) |
+| `Task<InvoicePaymentLink> client.Invoices.CreatePaymentLinkAsync(string id)` | `POST /api/v2/invoices/{id}/payment-link` | [`InvoicePaymentLink`](Meteroid/Models/InvoicePaymentLink.cs) |
+| `Task<BinaryResponse> client.Invoices.DownloadPdfAsync(string id)` | `GET /api/v2/invoices/{id}/pdf` | streamed bytes |
+| `Task<Invoice> client.Invoices.RefreshAsync(string id, InvoicesRefreshOptions? options)` | `POST /api/v2/invoices/{id}/refresh` | [`Invoice`](Meteroid/Models/Invoice.cs) |
+| `Task<Invoice> client.Invoices.VoidAsync(string id, InvoicesVoidOptions? options)` | `POST /api/v2/invoices/{id}/void` | [`Invoice`](Meteroid/Models/Invoice.cs) |
+| `Task<BinaryResponse> client.Invoices.DownloadXmlAsync(string id)` | `GET /api/v2/invoices/{id}/xml` | streamed bytes |
 
 ### Invoices payments
 
@@ -232,8 +296,17 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<Transaction> client.Invoices.Payments.CreateAsync(string invoiceId, RecordInvoicePaymentRequest recordInvoicePaymentRequest, InvoicesPaymentsCreateOptions options)` | `POST /api/v1/invoices/{invoice_id}/payments` | [`Transaction`](Meteroid/Models/Transaction.cs) |
-| `Task<Transaction> client.Invoices.Payments.ReverseAsync(string invoiceId, string transactionId, ReverseInvoicePaymentRequest reverseInvoicePaymentRequest, InvoicesPaymentsReverseOptions options)` | `POST /api/v1/invoices/{invoice_id}/payments/{transaction_id}/reverse` | [`Transaction`](Meteroid/Models/Transaction.cs) |
+| `Task<Invoice> client.Invoices.Payments.CreateAsync(string id, RecordPayment recordPayment, InvoicesPaymentsCreateOptions options)` | `POST /api/v2/invoices/{id}/payments` | [`Invoice`](Meteroid/Models/Invoice.cs) |
+| `Task<Invoice> client.Invoices.Payments.ReverseAsync(string id, string paymentId, ReversePayment reversePayment, InvoicesPaymentsReverseOptions options)` | `POST /api/v2/invoices/{id}/payments/{payment_id}/reverse` | [`Invoice`](Meteroid/Models/Invoice.cs) |
+
+## Invoicing entities
+
+[`client.InvoicingEntities`](Meteroid/Api/InvoicingEntitiesApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `AsyncPager<InvoicingEntitiesListPage, InvoicingEntity> client.InvoicingEntities.ListAsync(InvoicingEntitiesListOptions? options)` | `GET /api/v2/invoicing-entities` | pages of [`InvoicingEntityList`](Meteroid/Models/InvoicingEntityList.cs), every [`InvoicingEntity`](Meteroid/Models/InvoicingEntity.cs) |
+| `Task<InvoicingEntity> client.InvoicingEntities.RetrieveAsync(string id)` | `GET /api/v2/invoicing-entities/{id}` | [`InvoicingEntity`](Meteroid/Models/InvoicingEntity.cs) |
 
 ## Licenses
 
@@ -241,13 +314,34 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<LicenseListResponse> client.Licenses.ListAsync(LicensesListOptions? options)` | `GET /api/v1/licenses` | [`LicenseListResponse`](Meteroid/Models/LicenseListResponse.cs) |
-| `Task<IssueLicenseResponse> client.Licenses.CreateAsync(IssueLicenseRequest issueLicenseRequest)` | `POST /api/v1/licenses` | [`IssueLicenseResponse`](Meteroid/Models/IssueLicenseResponse.cs) |
-| `Task<License> client.Licenses.RetrieveAsync(string licenseId)` | `GET /api/v1/licenses/{license_id}` | [`License`](Meteroid/Models/License.cs) |
-| `Task<LicenseActivationCode> client.Licenses.RetrieveActivationCodeAsync(string licenseId)` | `GET /api/v1/licenses/{license_id}/activation-code` | [`LicenseActivationCode`](Meteroid/Models/LicenseActivationCode.cs) |
-| `Task<OfflineLicense> client.Licenses.OfflineAsync(string licenseId, IssueOfflineLicenseRequest issueOfflineLicenseRequest)` | `POST /api/v1/licenses/{license_id}/offline` | [`OfflineLicense`](Meteroid/Models/OfflineLicense.cs) |
-| `Task<License> client.Licenses.RevokeAsync(string licenseId, RevokeLicenseRequest revokeLicenseRequest)` | `POST /api/v1/licenses/{license_id}/revoke` | [`License`](Meteroid/Models/License.cs) |
-| `Task<LicenseSigningKeysResponse> client.Licenses.ListLicensingSigningKeysAsync()` | `GET /api/v1/licensing/signing-keys` | [`LicenseSigningKeysResponse`](Meteroid/Models/LicenseSigningKeysResponse.cs) |
+| `AsyncPager<LicensesListPage, License> client.Licenses.ListAsync(LicensesListOptions? options)` | `GET /api/v2/licenses` | pages of [`LicenseList`](Meteroid/Models/LicenseList.cs), every [`License`](Meteroid/Models/License.cs) |
+| `Task<IssuedLicenseResponse> client.Licenses.CreateAsync(CreateLicense createLicense, LicensesCreateOptions? options)` | `POST /api/v2/licenses` | [`IssuedLicenseResponse`](Meteroid/Models/IssuedLicenseResponse.cs) |
+| `Task<License> client.Licenses.RetrieveAsync(string id)` | `GET /api/v2/licenses/{id}` | [`License`](Meteroid/Models/License.cs) |
+| `Task<ActivationCode> client.Licenses.RetrieveActivationCodeAsync(string id)` | `GET /api/v2/licenses/{id}/activation-code` | [`ActivationCode`](Meteroid/Models/ActivationCode.cs) |
+| `Task<OfflineLicense> client.Licenses.SignOfflineAsync(string id, SignOfflineLicense signOfflineLicense, LicensesSignOfflineOptions? options)` | `POST /api/v2/licenses/{id}/offline` | [`OfflineLicense`](Meteroid/Models/OfflineLicense.cs) |
+| `Task<License> client.Licenses.RevokeAsync(string id, RevokeLicense revokeLicense, LicensesRevokeOptions? options)` | `POST /api/v2/licenses/{id}/revoke` | [`License`](Meteroid/Models/License.cs) |
+| `Task<SigningKeys> client.Licenses.ListSigningKeysAsync()` | `GET /api/v2/licensing/signing-keys` | [`SigningKeys`](Meteroid/Models/SigningKeys.cs) |
+
+## Managed quantities
+
+[`client.ManagedQuantities`](Meteroid/Api/ManagedQuantitiesApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `AsyncPager<ManagedQuantitiesListPage, ManagedQuantity> client.ManagedQuantities.ListAsync(ManagedQuantitiesListOptions? options)` | `GET /api/v2/managed-quantities` | pages of [`ManagedQuantityList`](Meteroid/Models/ManagedQuantityList.cs), every [`ManagedQuantity`](Meteroid/Models/ManagedQuantity.cs) |
+| `Task<ManagedQuantity> client.ManagedQuantities.CreateAsync(CreateManagedQuantity createManagedQuantity, ManagedQuantitiesCreateOptions? options)` | `POST /api/v2/managed-quantities` | [`ManagedQuantity`](Meteroid/Models/ManagedQuantity.cs) |
+| `Task<ManagedQuantity> client.ManagedQuantities.RetrieveAsync(string idOrCode)` | `GET /api/v2/managed-quantities/{id_or_code}` | [`ManagedQuantity`](Meteroid/Models/ManagedQuantity.cs) |
+| `Task<ManagedQuantity> client.ManagedQuantities.UpdateAsync(string idOrCode, UpdateManagedQuantity updateManagedQuantity)` | `PATCH /api/v2/managed-quantities/{id_or_code}` | [`ManagedQuantity`](Meteroid/Models/ManagedQuantity.cs) |
+| `Task<ManagedQuantity> client.ManagedQuantities.ArchiveAsync(string idOrCode, ManagedQuantitiesArchiveOptions? options)` | `POST /api/v2/managed-quantities/{id_or_code}/archive` | [`ManagedQuantity`](Meteroid/Models/ManagedQuantity.cs) |
+| `Task<ManagedQuantity> client.ManagedQuantities.UnarchiveAsync(string idOrCode, ManagedQuantitiesUnarchiveOptions? options)` | `POST /api/v2/managed-quantities/{id_or_code}/unarchive` | [`ManagedQuantity`](Meteroid/Models/ManagedQuantity.cs) |
+
+## Me
+
+[`client.Me`](Meteroid/Api/MeApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<Caller> client.Me.RetrieveAsync()` | `GET /api/v2/me` | [`Caller`](Meteroid/Models/Caller.cs) |
 
 ## Metrics
 
@@ -255,22 +349,13 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AsyncPager<MetricsListPage, MetricSummary> client.Metrics.ListAsync(MetricsListOptions? options)` | `GET /api/v1/metrics` | pages of [`MetricListResponse`](Meteroid/Models/MetricListResponse.cs), every [`MetricSummary`](Meteroid/Models/MetricSummary.cs) |
-| `Task<Metric> client.Metrics.CreateAsync(CreateMetricRequest createMetricRequest)` | `POST /api/v1/metrics` | [`Metric`](Meteroid/Models/Metric.cs) |
-| `Task<Metric> client.Metrics.RetrieveAsync(string metricId)` | `GET /api/v1/metrics/{metric_id}` | [`Metric`](Meteroid/Models/Metric.cs) |
-| `Task<Metric> client.Metrics.UpdateAsync(string metricId, UpdateMetricRequest updateMetricRequest)` | `PATCH /api/v1/metrics/{metric_id}` | [`Metric`](Meteroid/Models/Metric.cs) |
-| `Task client.Metrics.ArchiveAsync(string metricId)` | `POST /api/v1/metrics/{metric_id}/archive` | nothing |
-| `Task client.Metrics.UnarchiveAsync(string metricId)` | `POST /api/v1/metrics/{metric_id}/unarchive` | nothing |
-
-## Oauth
-
-[`client.Oauth`](Meteroid/Api/OauthApi.cs)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `Task<TokenIntrospectionResponse> client.Oauth.IntrospectAsync(IntrospectionRequest introspectionRequest)` | `POST /api/v1/oauth/introspect` | [`TokenIntrospectionResponse`](Meteroid/Models/TokenIntrospectionResponse.cs) |
-| `Task client.Oauth.RevokeAsync(RevocationRequest revocationRequest)` | `POST /api/v1/oauth/revoke` | nothing |
-| `Task<TokenResponse> client.Oauth.TokenAsync(TokenRequest tokenRequest)` | `POST /api/v1/oauth/token` | [`TokenResponse`](Meteroid/Models/TokenResponse.cs) |
+| `AsyncPager<MetricsListPage, Metric> client.Metrics.ListAsync(MetricsListOptions? options)` | `GET /api/v2/metrics` | pages of [`MetricList`](Meteroid/Models/MetricList.cs), every [`Metric`](Meteroid/Models/Metric.cs) |
+| `Task<Metric> client.Metrics.CreateAsync(CreateMetric createMetric, MetricsCreateOptions? options)` | `POST /api/v2/metrics` | [`Metric`](Meteroid/Models/Metric.cs) |
+| `Task<Metric> client.Metrics.RetrieveAsync(string idOrCode)` | `GET /api/v2/metrics/{id_or_code}` | [`Metric`](Meteroid/Models/Metric.cs) |
+| `Task<Metric> client.Metrics.UpdateAsync(string idOrCode, UpdateMetric updateMetric)` | `PATCH /api/v2/metrics/{id_or_code}` | [`Metric`](Meteroid/Models/Metric.cs) |
+| `Task<Metric> client.Metrics.ArchiveAsync(string idOrCode, MetricsArchiveOptions? options)` | `POST /api/v2/metrics/{id_or_code}/archive` | [`Metric`](Meteroid/Models/Metric.cs) |
+| `Task<AttributionPreview> client.Metrics.PreviewAttributionAsync(string idOrCode, PreviewAttribution previewAttribution)` | `POST /api/v2/metrics/{id_or_code}/attribution/preview` | [`AttributionPreview`](Meteroid/Models/AttributionPreview.cs) |
+| `Task<Metric> client.Metrics.UnarchiveAsync(string idOrCode, MetricsUnarchiveOptions? options)` | `POST /api/v2/metrics/{id_or_code}/unarchive` | [`Metric`](Meteroid/Models/Metric.cs) |
 
 ## Oauth apps
 
@@ -278,11 +363,24 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<OAuthAppsResponse> client.OauthApps.ListAsync()` | `GET /api/v1/oauth-apps` | [`OAuthAppsResponse`](Meteroid/Models/OAuthAppsResponse.cs) |
-| `Task<OAuthAppWithSecret> client.OauthApps.CreateAsync(CreateOAuthAppRequest createOAuthAppRequest)` | `POST /api/v1/oauth-apps` | [`OAuthAppWithSecret`](Meteroid/Models/OAuthAppWithSecret.cs) |
-| `Task<OAuthApp> client.OauthApps.RetrieveAsync(string id)` | `GET /api/v1/oauth-apps/{id}` | [`OAuthApp`](Meteroid/Models/OAuthApp.cs) |
-| `Task client.OauthApps.DeleteAsync(string id)` | `DELETE /api/v1/oauth-apps/{id}` | nothing |
-| `Task<RotatedSecret> client.OauthApps.RotateAsync(string id)` | `POST /api/v1/oauth-apps/{id}/rotate` | [`RotatedSecret`](Meteroid/Models/RotatedSecret.cs) |
+| `AsyncPager<OauthAppsListPage, OAuthApp> client.OauthApps.ListAsync(OauthAppsListOptions? options)` | `GET /api/v2/oauth-apps` | pages of [`OAuthAppList`](Meteroid/Models/OAuthAppList.cs), every [`OAuthApp`](Meteroid/Models/OAuthApp.cs) |
+| `Task<CreatedOAuthApp> client.OauthApps.CreateAsync(CreateOAuthApp createOAuthApp, OauthAppsCreateOptions? options)` | `POST /api/v2/oauth-apps` | [`CreatedOAuthApp`](Meteroid/Models/CreatedOAuthApp.cs) |
+| `Task<OAuthApp> client.OauthApps.RetrieveAsync(string id)` | `GET /api/v2/oauth-apps/{id}` | [`OAuthApp`](Meteroid/Models/OAuthApp.cs) |
+| `Task client.OauthApps.DeleteAsync(string id)` | `DELETE /api/v2/oauth-apps/{id}` | nothing |
+| `Task<OAuthAppSecret> client.OauthApps.RotateSecretAsync(string id, OauthAppsRotateSecretOptions? options)` | `POST /api/v2/oauth-apps/{id}/rotate-secret` | [`OAuthAppSecret`](Meteroid/Models/OAuthAppSecret.cs) |
+
+## Offers
+
+[`client.Offers`](Meteroid/Api/OffersApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `AsyncPager<OffersListPage, Offer> client.Offers.ListAsync(OffersListOptions? options)` | `GET /api/v2/offers` | pages of [`OfferList`](Meteroid/Models/OfferList.cs), every [`Offer`](Meteroid/Models/Offer.cs) |
+| `Task<Offer> client.Offers.CreateAsync(CreateOffer createOffer, OffersCreateOptions? options)` | `POST /api/v2/offers` | [`Offer`](Meteroid/Models/Offer.cs) |
+| `Task<Offer> client.Offers.RetrieveAsync(string idOrCode)` | `GET /api/v2/offers/{id_or_code}` | [`Offer`](Meteroid/Models/Offer.cs) |
+| `Task<Offer> client.Offers.UpdateAsync(string idOrCode, UpdateOffer updateOffer)` | `PATCH /api/v2/offers/{id_or_code}` | [`Offer`](Meteroid/Models/Offer.cs) |
+| `Task<Offer> client.Offers.ArchiveAsync(string idOrCode, OffersArchiveOptions? options)` | `POST /api/v2/offers/{id_or_code}/archive` | [`Offer`](Meteroid/Models/Offer.cs) |
+| `Task<Offer> client.Offers.UnarchiveAsync(string idOrCode, OffersUnarchiveOptions? options)` | `POST /api/v2/offers/{id_or_code}/unarchive` | [`Offer`](Meteroid/Models/Offer.cs) |
 
 ## Plans
 
@@ -290,26 +388,34 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<ResolvedEntitlementListResponse> client.Plans.ListPlanVersionEntitlementsAsync(string planVersionId)` | `GET /api/v1/plan-versions/{plan_version_id}/entitlements` | [`ResolvedEntitlementListResponse`](Meteroid/Models/ResolvedEntitlementListResponse.cs) |
-| `Task<EntitlementListResponse> client.Plans.CreatePlanVersionEntitlementAsync(string planVersionId, CreateEntitlementsRequest createEntitlementsRequest)` | `POST /api/v1/plan-versions/{plan_version_id}/entitlements` | [`EntitlementListResponse`](Meteroid/Models/EntitlementListResponse.cs) |
-| `AsyncPager<PlansListPage, Plan> client.Plans.ListAsync(PlansListOptions? options)` | `GET /api/v1/plans` | pages of [`PlanListResponse`](Meteroid/Models/PlanListResponse.cs), every [`Plan`](Meteroid/Models/Plan.cs) |
-| `Task<Plan> client.Plans.CreateAsync(CreatePlanRequest createPlanRequest)` | `POST /api/v1/plans` | [`Plan`](Meteroid/Models/Plan.cs) |
-| `Task<Plan> client.Plans.RetrieveAsync(string planId, PlansRetrieveOptions? options)` | `GET /api/v1/plans/{plan_id}` | [`Plan`](Meteroid/Models/Plan.cs) |
-| `Task<Plan> client.Plans.ReplaceAsync(string planId, ReplacePlanRequest replacePlanRequest)` | `PUT /api/v1/plans/{plan_id}` | [`Plan`](Meteroid/Models/Plan.cs) |
-| `Task<Plan> client.Plans.UpdateAsync(string planId, PatchPlanRequest patchPlanRequest)` | `PATCH /api/v1/plans/{plan_id}` | [`Plan`](Meteroid/Models/Plan.cs) |
-| `Task client.Plans.ArchiveAsync(string planId)` | `POST /api/v1/plans/{plan_id}/archive` | nothing |
-| `Task<Plan> client.Plans.PublishAsync(string planId)` | `POST /api/v1/plans/{plan_id}/publish` | [`Plan`](Meteroid/Models/Plan.cs) |
-| `Task client.Plans.UnarchiveAsync(string planId)` | `POST /api/v1/plans/{plan_id}/unarchive` | nothing |
+| `AsyncPager<PlansListPage, Plan> client.Plans.ListAsync(PlansListOptions? options)` | `GET /api/v2/plans` | pages of [`PlanList`](Meteroid/Models/PlanList.cs), every [`Plan`](Meteroid/Models/Plan.cs) |
+| `Task<Plan> client.Plans.CreateAsync(CreatePlan createPlan, PlansCreateOptions? options)` | `POST /api/v2/plans` | [`Plan`](Meteroid/Models/Plan.cs) |
+| `Task<Plan> client.Plans.RetrieveAsync(string idOrCode, PlansRetrieveOptions? options)` | `GET /api/v2/plans/{id_or_code}` | [`Plan`](Meteroid/Models/Plan.cs) |
+| `Task<Plan> client.Plans.UpdateAsync(string idOrCode, UpdatePlan updatePlan)` | `PATCH /api/v2/plans/{id_or_code}` | [`Plan`](Meteroid/Models/Plan.cs) |
+| `Task<Plan> client.Plans.ArchiveAsync(string idOrCode, PlansArchiveOptions? options)` | `POST /api/v2/plans/{id_or_code}/archive` | [`Plan`](Meteroid/Models/Plan.cs) |
+| `Task<Plan> client.Plans.UnarchiveAsync(string idOrCode, PlansUnarchiveOptions? options)` | `POST /api/v2/plans/{id_or_code}/unarchive` | [`Plan`](Meteroid/Models/Plan.cs) |
+| `AsyncPager<PlansListVersionsPage, PlanVersionSummary> client.Plans.ListVersionsAsync(string idOrCode, PlansListVersionsOptions? options)` | `GET /api/v2/plans/{id_or_code}/versions` | pages of [`PlanVersionList`](Meteroid/Models/PlanVersionList.cs), every [`PlanVersionSummary`](Meteroid/Models/PlanVersionSummary.cs) |
 
-### Plans versions
+### Plans draft
 
-[`client.Plans.Versions`](Meteroid/Api/PlansVersionsApi.cs)
+[`client.Plans.Draft`](Meteroid/Api/PlansDraftApi.cs)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<MinimumCommitment> client.Plans.Versions.UpdateMinimumAsync(string planVersionId, MinimumCommitment minimumCommitment)` | `PUT /api/v1/plans/versions/{plan_version_id}/minimum` | [`MinimumCommitment`](Meteroid/Models/MinimumCommitment.cs) |
-| `Task client.Plans.Versions.DeleteMinimumAsync(string planVersionId)` | `DELETE /api/v1/plans/versions/{plan_version_id}/minimum` | nothing |
-| `AsyncPager<PlansVersionsListPage, PlanVersionSummary> client.Plans.Versions.ListAsync(string planId, PlansVersionsListOptions? options)` | `GET /api/v1/plans/{plan_id}/versions` | pages of [`PlanVersionListResponse`](Meteroid/Models/PlanVersionListResponse.cs), every [`PlanVersionSummary`](Meteroid/Models/PlanVersionSummary.cs) |
+| `Task<Plan> client.Plans.Draft.UpdateAsync(string idOrCode, PlanDraft planDraft)` | `PUT /api/v2/plans/{id_or_code}/draft` | [`Plan`](Meteroid/Models/Plan.cs) |
+| `Task client.Plans.Draft.DeleteAsync(string idOrCode)` | `DELETE /api/v2/plans/{id_or_code}/draft` | nothing |
+| `Task<Plan> client.Plans.Draft.UpdatePhasesAsync(string idOrCode, PlanPhasesInput planPhasesInput)` | `PUT /api/v2/plans/{id_or_code}/draft/phases` | [`Plan`](Meteroid/Models/Plan.cs) |
+| `Task<Plan> client.Plans.Draft.PublishAsync(string idOrCode, PlansDraftPublishOptions? options)` | `POST /api/v2/plans/{id_or_code}/draft/publish` | [`Plan`](Meteroid/Models/Plan.cs) |
+| `Task<Plan> client.Plans.Draft.UpdateTermAsync(string idOrCode, QuoteTerm quoteTerm)` | `PUT /api/v2/plans/{id_or_code}/draft/term` | [`Plan`](Meteroid/Models/Plan.cs) |
+| `Task<Plan> client.Plans.Draft.DeleteTermAsync(string idOrCode)` | `DELETE /api/v2/plans/{id_or_code}/draft/term` | [`Plan`](Meteroid/Models/Plan.cs) |
+
+## Pricing pages
+
+[`client.PricingPages`](Meteroid/Api/PricingPagesApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<PricingPage> client.PricingPages.RetrieveAsync(string family, PricingPagesRetrieveOptions? options)` | `GET /api/v2/pricing-pages/{family}` | [`PricingPage`](Meteroid/Models/PricingPage.cs) |
 
 ## Product families
 
@@ -317,9 +423,12 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AsyncPager<ProductFamiliesListPage, ProductFamily> client.ProductFamilies.ListAsync(ProductFamiliesListOptions? options)` | `GET /api/v1/product_families` | pages of [`ProductFamilyListResponse`](Meteroid/Models/ProductFamilyListResponse.cs), every [`ProductFamily`](Meteroid/Models/ProductFamily.cs) |
-| `Task<ProductFamily> client.ProductFamilies.CreateAsync(ProductFamilyCreateRequest productFamilyCreateRequest)` | `POST /api/v1/product_families` | [`ProductFamily`](Meteroid/Models/ProductFamily.cs) |
-| `Task<ProductFamily> client.ProductFamilies.RetrieveAsync(string idOrAlias)` | `GET /api/v1/product_families/{id_or_alias}` | [`ProductFamily`](Meteroid/Models/ProductFamily.cs) |
+| `AsyncPager<ProductFamiliesListPage, ProductFamily> client.ProductFamilies.ListAsync(ProductFamiliesListOptions? options)` | `GET /api/v2/product-families` | pages of [`ProductFamilyList`](Meteroid/Models/ProductFamilyList.cs), every [`ProductFamily`](Meteroid/Models/ProductFamily.cs) |
+| `Task<ProductFamily> client.ProductFamilies.CreateAsync(CreateProductFamily createProductFamily, ProductFamiliesCreateOptions? options)` | `POST /api/v2/product-families` | [`ProductFamily`](Meteroid/Models/ProductFamily.cs) |
+| `Task<ProductFamily> client.ProductFamilies.RetrieveAsync(string idOrCode)` | `GET /api/v2/product-families/{id_or_code}` | [`ProductFamily`](Meteroid/Models/ProductFamily.cs) |
+| `Task<ProductFamily> client.ProductFamilies.UpdateAsync(string idOrCode, UpdateProductFamily updateProductFamily)` | `PATCH /api/v2/product-families/{id_or_code}` | [`ProductFamily`](Meteroid/Models/ProductFamily.cs) |
+| `Task<ProductFamily> client.ProductFamilies.ArchiveAsync(string idOrCode, ProductFamiliesArchiveOptions? options)` | `POST /api/v2/product-families/{id_or_code}/archive` | [`ProductFamily`](Meteroid/Models/ProductFamily.cs) |
+| `Task<ProductFamily> client.ProductFamilies.UnarchiveAsync(string idOrCode, ProductFamiliesUnarchiveOptions? options)` | `POST /api/v2/product-families/{id_or_code}/unarchive` | [`ProductFamily`](Meteroid/Models/ProductFamily.cs) |
 
 ## Products
 
@@ -327,21 +436,96 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AsyncPager<ProductsListPage, Product> client.Products.ListAsync(ProductsListOptions? options)` | `GET /api/v1/products` | pages of [`ProductListResponse`](Meteroid/Models/ProductListResponse.cs), every [`Product`](Meteroid/Models/Product.cs) |
-| `Task<Product> client.Products.CreateAsync(CreateProductRequest createProductRequest)` | `POST /api/v1/products` | [`Product`](Meteroid/Models/Product.cs) |
-| `Task<Product> client.Products.RetrieveAsync(string productId)` | `GET /api/v1/products/{product_id}` | [`Product`](Meteroid/Models/Product.cs) |
-| `Task<Product> client.Products.UpdateAsync(string productId, UpdateProductRequest updateProductRequest)` | `PATCH /api/v1/products/{product_id}` | [`Product`](Meteroid/Models/Product.cs) |
-| `Task client.Products.ArchiveAsync(string productId)` | `POST /api/v1/products/{product_id}/archive` | nothing |
-| `Task client.Products.UnarchiveAsync(string productId)` | `POST /api/v1/products/{product_id}/unarchive` | nothing |
+| `AsyncPager<ProductsListPage, Product> client.Products.ListAsync(ProductsListOptions? options)` | `GET /api/v2/products` | pages of [`ProductList`](Meteroid/Models/ProductList.cs), every [`Product`](Meteroid/Models/Product.cs) |
+| `Task<Product> client.Products.CreateAsync(CreateProduct createProduct, ProductsCreateOptions? options)` | `POST /api/v2/products` | [`Product`](Meteroid/Models/Product.cs) |
+| `Task<Product> client.Products.RetrieveAsync(string idOrCode)` | `GET /api/v2/products/{id_or_code}` | [`Product`](Meteroid/Models/Product.cs) |
+| `Task<Product> client.Products.UpdateAsync(string idOrCode, UpdateProduct updateProduct)` | `PATCH /api/v2/products/{id_or_code}` | [`Product`](Meteroid/Models/Product.cs) |
+| `Task<Product> client.Products.ArchiveAsync(string idOrCode, ProductsArchiveOptions? options)` | `POST /api/v2/products/{id_or_code}/archive` | [`Product`](Meteroid/Models/Product.cs) |
+| `Task<Product> client.Products.UnarchiveAsync(string idOrCode, ProductsUnarchiveOptions? options)` | `POST /api/v2/products/{id_or_code}/unarchive` | [`Product`](Meteroid/Models/Product.cs) |
 
-### Products entitlements
+## Quotes
 
-[`client.Products.Entitlements`](Meteroid/Api/ProductsEntitlementsApi.cs)
+[`client.Quotes`](Meteroid/Api/QuotesApi.cs)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<ResolvedEntitlementListResponse> client.Products.Entitlements.ListAsync(string productId)` | `GET /api/v1/products/{product_id}/entitlements` | [`ResolvedEntitlementListResponse`](Meteroid/Models/ResolvedEntitlementListResponse.cs) |
-| `Task<EntitlementListResponse> client.Products.Entitlements.CreateAsync(string productId, CreateEntitlementsRequest createEntitlementsRequest)` | `POST /api/v1/products/{product_id}/entitlements` | [`EntitlementListResponse`](Meteroid/Models/EntitlementListResponse.cs) |
+| `AsyncPager<QuotesListPage, Quote> client.Quotes.ListAsync(QuotesListOptions? options)` | `GET /api/v2/quotes` | pages of [`QuoteList`](Meteroid/Models/QuoteList.cs), every [`Quote`](Meteroid/Models/Quote.cs) |
+| `Task<Quote> client.Quotes.CreateAsync(CreateQuote createQuote, QuotesCreateOptions? options)` | `POST /api/v2/quotes` | [`Quote`](Meteroid/Models/Quote.cs) |
+| `Task<Quote> client.Quotes.RetrieveAsync(string id)` | `GET /api/v2/quotes/{id}` | [`Quote`](Meteroid/Models/Quote.cs) |
+| `Task<Quote> client.Quotes.UpdateAsync(string id, CreateQuote createQuote)` | `PUT /api/v2/quotes/{id}` | [`Quote`](Meteroid/Models/Quote.cs) |
+| `Task<Quote> client.Quotes.AcceptAsync(string id, AcceptQuote acceptQuote, QuotesAcceptOptions? options)` | `POST /api/v2/quotes/{id}/accept` | [`Quote`](Meteroid/Models/Quote.cs) |
+| `Task<Quote> client.Quotes.CancelAsync(string id, CancelQuote cancelQuote, QuotesCancelOptions? options)` | `POST /api/v2/quotes/{id}/cancel` | [`Quote`](Meteroid/Models/Quote.cs) |
+| `Task<Quote> client.Quotes.ConvertAsync(string id, QuotesConvertOptions? options)` | `POST /api/v2/quotes/{id}/convert` | [`Quote`](Meteroid/Models/Quote.cs) |
+| `Task<Quote> client.Quotes.DuplicateAsync(string id, DuplicateQuote duplicateQuote, QuotesDuplicateOptions? options)` | `POST /api/v2/quotes/{id}/duplicate` | [`Quote`](Meteroid/Models/Quote.cs) |
+| `Task<SentQuote> client.Quotes.SendAsync(string id, SendQuote sendQuote, QuotesSendOptions? options)` | `POST /api/v2/quotes/{id}/send` | [`SentQuote`](Meteroid/Models/SentQuote.cs) |
+
+## Rate cards
+
+[`client.RateCards`](Meteroid/Api/RateCardsApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `AsyncPager<RateCardsListPage, RateCardSummary> client.RateCards.ListAsync(RateCardsListOptions? options)` (beta) | `GET /api/v2/rate-cards` | pages of [`RateCardList`](Meteroid/Models/RateCardList.cs), every [`RateCardSummary`](Meteroid/Models/RateCardSummary.cs) |
+| `Task<RateCard> client.RateCards.CreateAsync(CreateRateCard createRateCard, RateCardsCreateOptions? options)` (beta) | `POST /api/v2/rate-cards` | [`RateCard`](Meteroid/Models/RateCard.cs) |
+| `Task<RateCard> client.RateCards.RetrieveAsync(string idOrCode, RateCardsRetrieveOptions? options)` (beta) | `GET /api/v2/rate-cards/{id_or_code}` | [`RateCard`](Meteroid/Models/RateCard.cs) |
+| `Task<RateCard> client.RateCards.UpdateAsync(string idOrCode, UpdateRateCard updateRateCard)` (beta) | `PATCH /api/v2/rate-cards/{id_or_code}` | [`RateCard`](Meteroid/Models/RateCard.cs) |
+| `Task<RateCard> client.RateCards.ArchiveAsync(string idOrCode, RateCardsArchiveOptions? options)` (beta) | `POST /api/v2/rate-cards/{id_or_code}/archive` | [`RateCard`](Meteroid/Models/RateCard.cs) |
+| `AsyncPager<RateCardsListChangesPage, RateCardChange> client.RateCards.ListChangesAsync(string idOrCode, RateCardsListChangesOptions? options)` (beta) | `GET /api/v2/rate-cards/{id_or_code}/changes` | pages of [`RateCardChangeList`](Meteroid/Models/RateCardChangeList.cs), every [`RateCardChange`](Meteroid/Models/RateCardChange.cs) |
+| `Task<RatesSet> client.RateCards.UpdateRatesAsync(string idOrCode, SetRates setRates, RateCardsUpdateRatesOptions? options)` (beta) | `PATCH /api/v2/rate-cards/{id_or_code}/rates` | [`RatesSet`](Meteroid/Models/RatesSet.cs) |
+| `Task<RateCard> client.RateCards.UnarchiveAsync(string idOrCode, RateCardsUnarchiveOptions? options)` (beta) | `POST /api/v2/rate-cards/{id_or_code}/unarchive` | [`RateCard`](Meteroid/Models/RateCard.cs) |
+
+## Resource types
+
+[`client.ResourceTypes`](Meteroid/Api/ResourceTypesApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<ResourceTypeList> client.ResourceTypes.ListAsync(ResourceTypesListOptions? options)` | `GET /api/v2/resource-types` | [`ResourceTypeList`](Meteroid/Models/ResourceTypeList.cs) |
+| `Task<ResourceType> client.ResourceTypes.CreateAsync(CreateResourceType createResourceType, ResourceTypesCreateOptions? options)` | `POST /api/v2/resource-types` | [`ResourceType`](Meteroid/Models/ResourceType.cs) |
+| `Task<ResourceType> client.ResourceTypes.RetrieveAsync(string idOrCode)` | `GET /api/v2/resource-types/{id_or_code}` | [`ResourceType`](Meteroid/Models/ResourceType.cs) |
+| `Task<ResourceType> client.ResourceTypes.UpdateAsync(string idOrCode, UpdateResourceType updateResourceType)` | `PATCH /api/v2/resource-types/{id_or_code}` | [`ResourceType`](Meteroid/Models/ResourceType.cs) |
+| `Task<ResourceType> client.ResourceTypes.ArchiveAsync(string idOrCode, ResourceTypesArchiveOptions? options)` | `POST /api/v2/resource-types/{id_or_code}/archive` | [`ResourceType`](Meteroid/Models/ResourceType.cs) |
+| `Task<ResourceType> client.ResourceTypes.UnarchiveAsync(string idOrCode, ResourceTypesUnarchiveOptions? options)` | `POST /api/v2/resource-types/{id_or_code}/unarchive` | [`ResourceType`](Meteroid/Models/ResourceType.cs) |
+
+## Resources
+
+[`client.Resources`](Meteroid/Api/ResourcesApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `AsyncPager<ResourcesListPage, Resource> client.Resources.ListAsync(string idOrExternalId, ResourcesListOptions? options)` | `GET /api/v2/customers/{id_or_external_id}/resources` | pages of [`ResourceList`](Meteroid/Models/ResourceList.cs), every [`Resource`](Meteroid/Models/Resource.cs) |
+| `Task<Resource> client.Resources.RetrieveAsync(string idOrExternalId, string type, string key)` | `GET /api/v2/customers/{id_or_external_id}/resources/{type}/{key}` | [`Resource`](Meteroid/Models/Resource.cs) |
+| `Task<Resource> client.Resources.UpdateAsync(string idOrExternalId, string type, string key, PutResource putResource)` | `PUT /api/v2/customers/{id_or_external_id}/resources/{type}/{key}` | [`Resource`](Meteroid/Models/Resource.cs) |
+| `Task client.Resources.DeleteAsync(string idOrExternalId, string type, string key)` | `DELETE /api/v2/customers/{id_or_external_id}/resources/{type}/{key}` | nothing |
+| `Task<Resource> client.Resources.ArchiveAsync(string idOrExternalId, string type, string key, ResourcesArchiveOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/resources/{type}/{key}/archive` | [`Resource`](Meteroid/Models/Resource.cs) |
+| `Task<Resource> client.Resources.UnarchiveAsync(string idOrExternalId, string type, string key, ResourcesUnarchiveOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/resources/{type}/{key}/unarchive` | [`Resource`](Meteroid/Models/Resource.cs) |
+
+## Rollouts
+
+[`client.Rollouts`](Meteroid/Api/RolloutsApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `AsyncPager<RolloutsListPage, Rollout> client.Rollouts.ListAsync(RolloutsListOptions? options)` | `GET /api/v2/rollouts` | pages of [`RolloutList`](Meteroid/Models/RolloutList.cs), every [`Rollout`](Meteroid/Models/Rollout.cs) |
+| `Task<Rollout> client.Rollouts.CreateAsync(CreateRollout createRollout, RolloutsCreateOptions? options)` | `POST /api/v2/rollouts` | [`Rollout`](Meteroid/Models/Rollout.cs) |
+| `Task<Rollout> client.Rollouts.RetrieveAsync(string id)` | `GET /api/v2/rollouts/{id}` | [`Rollout`](Meteroid/Models/Rollout.cs) |
+| `Task<Rollout> client.Rollouts.CancelAsync(string id, CancelRollout cancelRollout, RolloutsCancelOptions? options)` | `POST /api/v2/rollouts/{id}/cancel` | [`Rollout`](Meteroid/Models/Rollout.cs) |
+| `Task<Rollout> client.Rollouts.ScheduleAsync(string id, ScheduleRollout scheduleRollout, RolloutsScheduleOptions? options)` | `POST /api/v2/rollouts/{id}/schedule` | [`Rollout`](Meteroid/Models/Rollout.cs) |
+| `AsyncPager<RolloutsListSubscriptionsPage, RolloutSubscription> client.Rollouts.ListSubscriptionsAsync(string id, RolloutsListSubscriptionsOptions? options)` | `GET /api/v2/rollouts/{id}/subscriptions` | pages of [`RolloutSubscriptionList`](Meteroid/Models/RolloutSubscriptionList.cs), every [`RolloutSubscription`](Meteroid/Models/RolloutSubscription.cs) |
+| `Task<PriceChangeList> client.Rollouts.ListSubscriptionPriceChangesAsync(string idOrExternalId)` | `GET /api/v2/subscriptions/{id_or_external_id}/price-changes` | [`PriceChangeList`](Meteroid/Models/PriceChangeList.cs) |
+
+## Spend limits
+
+[`client.SpendLimits`](Meteroid/Api/SpendLimitsApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `AsyncPager<SpendLimitsListPage, SpendLimit> client.SpendLimits.ListAsync(string idOrExternalId, SpendLimitsListOptions? options)` | `GET /api/v2/customers/{id_or_external_id}/spend-limits` | pages of [`SpendLimitList`](Meteroid/Models/SpendLimitList.cs), every [`SpendLimit`](Meteroid/Models/SpendLimit.cs) |
+| `Task<SpendLimit> client.SpendLimits.CreateAsync(string idOrExternalId, CreateSpendLimit createSpendLimit, SpendLimitsCreateOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/spend-limits` | [`SpendLimit`](Meteroid/Models/SpendLimit.cs) |
+| `Task<SpendLimit> client.SpendLimits.RetrieveAsync(string idOrExternalId, string id)` | `GET /api/v2/customers/{id_or_external_id}/spend-limits/{id}` | [`SpendLimit`](Meteroid/Models/SpendLimit.cs) |
+| `Task<SpendLimit> client.SpendLimits.UpdateAsync(string idOrExternalId, string id, UpdateSpendLimit updateSpendLimit)` | `PATCH /api/v2/customers/{id_or_external_id}/spend-limits/{id}` | [`SpendLimit`](Meteroid/Models/SpendLimit.cs) |
+| `Task<SpendLimit> client.SpendLimits.ArchiveAsync(string idOrExternalId, string id, SpendLimitsArchiveOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/spend-limits/{id}/archive` | [`SpendLimit`](Meteroid/Models/SpendLimit.cs) |
+| `Task<SpendLimit> client.SpendLimits.UnarchiveAsync(string idOrExternalId, string id, SpendLimitsUnarchiveOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/spend-limits/{id}/unarchive` | [`SpendLimit`](Meteroid/Models/SpendLimit.cs) |
 
 ## Subscriptions
 
@@ -349,13 +533,91 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AsyncPager<SubscriptionsListPage, Subscription> client.Subscriptions.ListAsync(SubscriptionsListOptions? options)` | `GET /api/v1/subscriptions` | pages of [`SubscriptionListResponse`](Meteroid/Models/SubscriptionListResponse.cs), every [`Subscription`](Meteroid/Models/Subscription.cs) |
-| `Task<SubscriptionDetails> client.Subscriptions.CreateAsync(SubscriptionCreateRequest subscriptionCreateRequest)` | `POST /api/v1/subscriptions` | [`SubscriptionDetails`](Meteroid/Models/SubscriptionDetails.cs) |
-| `Task<SubscriptionDetails> client.Subscriptions.RetrieveAsync(string subscriptionId)` | `GET /api/v1/subscriptions/{subscription_id}` | [`SubscriptionDetails`](Meteroid/Models/SubscriptionDetails.cs) |
-| `Task<SubscriptionUpdateResponse> client.Subscriptions.UpdateAsync(string subscriptionId, SubscriptionUpdateRequest subscriptionUpdateRequest)` | `PATCH /api/v1/subscriptions/{subscription_id}` | [`SubscriptionUpdateResponse`](Meteroid/Models/SubscriptionUpdateResponse.cs) |
-| `Task<CancelSubscriptionResponse> client.Subscriptions.CancelAsync(string subscriptionId, CancelSubscriptionRequest cancelSubscriptionRequest)` | `POST /api/v1/subscriptions/{subscription_id}/cancel` | [`CancelSubscriptionResponse`](Meteroid/Models/CancelSubscriptionResponse.cs) |
-| `Task<EffectiveEntitlementListResponse> client.Subscriptions.ListEntitlementsAsync(string subscriptionId)` | `GET /api/v1/subscriptions/{subscription_id}/entitlements` | [`EffectiveEntitlementListResponse`](Meteroid/Models/EffectiveEntitlementListResponse.cs) |
-| `Task<Subscription> client.Subscriptions.RetrieveSummaryAsync(string subscriptionId)` | `GET /api/v1/subscriptions/{subscription_id}/summary` | [`Subscription`](Meteroid/Models/Subscription.cs) |
+| `AsyncPager<SubscriptionsListPage, SubscriptionSummary> client.Subscriptions.ListAsync(SubscriptionsListOptions? options)` | `GET /api/v2/subscriptions` | pages of [`SubscriptionList`](Meteroid/Models/SubscriptionList.cs), every [`SubscriptionSummary`](Meteroid/Models/SubscriptionSummary.cs) |
+| `Task<Subscription> client.Subscriptions.CreateAsync(CreateSubscription createSubscription, SubscriptionsCreateOptions options)` | `POST /api/v2/subscriptions` | [`Subscription`](Meteroid/Models/Subscription.cs) |
+| `Task<Subscription> client.Subscriptions.RetrieveAsync(string idOrExternalId)` | `GET /api/v2/subscriptions/{id_or_external_id}` | [`Subscription`](Meteroid/Models/Subscription.cs) |
+| `Task<Subscription> client.Subscriptions.UpdateAsync(string idOrExternalId, UpdateSubscription updateSubscription)` | `PATCH /api/v2/subscriptions/{id_or_external_id}` | [`Subscription`](Meteroid/Models/Subscription.cs) |
+| `Task<ChangeResult> client.Subscriptions.ActivateAsync(string idOrExternalId, SubscriptionsActivateOptions options)` | `POST /api/v2/subscriptions/{id_or_external_id}/activate` | [`ChangeResult`](Meteroid/Models/ChangeResult.cs) |
+| `Task<ChangeResult> client.Subscriptions.CancelAsync(string idOrExternalId, CancelSubscription cancelSubscription, SubscriptionsCancelOptions options)` | `POST /api/v2/subscriptions/{id_or_external_id}/cancel` | [`ChangeResult`](Meteroid/Models/ChangeResult.cs) |
+| `Task<ChangePreview> client.Subscriptions.PreviewCancellationAsync(string idOrExternalId, CancelSubscription cancelSubscription)` | `POST /api/v2/subscriptions/{id_or_external_id}/cancel/preview` | [`ChangePreview`](Meteroid/Models/ChangePreview.cs) |
+| `Task<Subscription> client.Subscriptions.RevokeCancellationAsync(string idOrExternalId, SubscriptionsRevokeCancellationOptions? options)` | `POST /api/v2/subscriptions/{id_or_external_id}/cancel/revoke` | [`Subscription`](Meteroid/Models/Subscription.cs) |
+| `Task<Subscription> client.Subscriptions.EndGrantAsync(string idOrExternalId, string id, SubscriptionsEndGrantOptions? options)` | `POST /api/v2/subscriptions/{id_or_external_id}/grants/{id}/end` | [`Subscription`](Meteroid/Models/Subscription.cs) |
+| `Task<Subscription> client.Subscriptions.ApplyOfferAsync(string idOrExternalId, ApplyOffer applyOffer, SubscriptionsApplyOfferOptions options)` | `POST /api/v2/subscriptions/{id_or_external_id}/offers` | [`Subscription`](Meteroid/Models/Subscription.cs) |
+| `Task<UpcomingInvoice> client.Subscriptions.RetrieveUpcomingInvoiceAsync(string idOrExternalId)` | `GET /api/v2/subscriptions/{id_or_external_id}/upcoming-invoice` | [`UpcomingInvoice`](Meteroid/Models/UpcomingInvoice.cs) |
+
+### Subscriptions amendments
+
+[`client.Subscriptions.Amendments`](Meteroid/Api/SubscriptionsAmendmentsApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<ChangeResult> client.Subscriptions.Amendments.CreateAsync(string idOrExternalId, AmendSubscription amendSubscription, SubscriptionsAmendmentsCreateOptions options)` | `POST /api/v2/subscriptions/{id_or_external_id}/amendments` | [`ChangeResult`](Meteroid/Models/ChangeResult.cs) |
+| `Task<ChangePreview> client.Subscriptions.Amendments.PreviewAsync(string idOrExternalId, AmendSubscription amendSubscription)` | `POST /api/v2/subscriptions/{id_or_external_id}/amendments/preview` | [`ChangePreview`](Meteroid/Models/ChangePreview.cs) |
+
+### Subscriptions coupons
+
+[`client.Subscriptions.Coupons`](Meteroid/Api/SubscriptionsCouponsApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<Subscription> client.Subscriptions.Coupons.RedeemAsync(string idOrExternalId, RedeemCoupon redeemCoupon, SubscriptionsCouponsRedeemOptions options)` | `POST /api/v2/subscriptions/{id_or_external_id}/coupons` | [`Subscription`](Meteroid/Models/Subscription.cs) |
+| `Task<Subscription> client.Subscriptions.Coupons.EndAsync(string idOrExternalId, string coupon, SubscriptionsCouponsEndOptions? options)` | `POST /api/v2/subscriptions/{id_or_external_id}/coupons/{coupon}/end` | [`Subscription`](Meteroid/Models/Subscription.cs) |
+
+### Subscriptions levels
+
+[`client.Subscriptions.Levels`](Meteroid/Api/SubscriptionsLevelsApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<ChangeResult> client.Subscriptions.Levels.UpdateAsync(string idOrExternalId, string product, ChangeLevel changeLevel, SubscriptionsLevelsUpdateOptions options)` | `POST /api/v2/subscriptions/{id_or_external_id}/levels/{product}` | [`ChangeResult`](Meteroid/Models/ChangeResult.cs) |
+| `Task<ChangePreview> client.Subscriptions.Levels.PreviewAsync(string idOrExternalId, string product, ChangeLevel changeLevel)` | `POST /api/v2/subscriptions/{id_or_external_id}/levels/{product}/preview` | [`ChangePreview`](Meteroid/Models/ChangePreview.cs) |
+
+### Subscriptions phases
+
+[`client.Subscriptions.Phases`](Meteroid/Api/SubscriptionsPhasesApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<Timeline> client.Subscriptions.Phases.RetrieveAsync(string idOrExternalId, SubscriptionsPhasesRetrieveOptions? options)` | `GET /api/v2/subscriptions/{id_or_external_id}/phases` | [`Timeline`](Meteroid/Models/Timeline.cs) |
+| `Task<Timeline> client.Subscriptions.Phases.EditAsync(string idOrExternalId, TimelineEdit timelineEdit, SubscriptionsPhasesEditOptions? options)` | `POST /api/v2/subscriptions/{id_or_external_id}/phases` | [`Timeline`](Meteroid/Models/Timeline.cs) |
+| `Task<TimelinePreview> client.Subscriptions.Phases.PreviewAsync(string idOrExternalId, TimelineEdit timelineEdit)` | `POST /api/v2/subscriptions/{id_or_external_id}/phases/preview` | [`TimelinePreview`](Meteroid/Models/TimelinePreview.cs) |
+
+### Subscriptions plan change
+
+[`client.Subscriptions.PlanChange`](Meteroid/Api/SubscriptionsPlanChangeApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<ChangeResult> client.Subscriptions.PlanChange.CreateAsync(string idOrExternalId, ChangePlan changePlan, SubscriptionsPlanChangeCreateOptions options)` | `POST /api/v2/subscriptions/{id_or_external_id}/plan-change` | [`ChangeResult`](Meteroid/Models/ChangeResult.cs) |
+| `Task<ChangePreview> client.Subscriptions.PlanChange.PreviewAsync(string idOrExternalId, ChangePlan changePlan)` | `POST /api/v2/subscriptions/{id_or_external_id}/plan-change/preview` | [`ChangePreview`](Meteroid/Models/ChangePreview.cs) |
+
+### Subscriptions quantities
+
+[`client.Subscriptions.Quantities`](Meteroid/Api/SubscriptionsQuantitiesApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<ChangeResult> client.Subscriptions.Quantities.UpdateAsync(string idOrExternalId, string quantity, ChangeQuantity changeQuantity, SubscriptionsQuantitiesUpdateOptions options)` | `POST /api/v2/subscriptions/{id_or_external_id}/quantities/{quantity}` | [`ChangeResult`](Meteroid/Models/ChangeResult.cs) |
+| `Task<ChangePreview> client.Subscriptions.Quantities.PreviewAsync(string idOrExternalId, string quantity, ChangeQuantity changeQuantity)` | `POST /api/v2/subscriptions/{id_or_external_id}/quantities/{quantity}/preview` | [`ChangePreview`](Meteroid/Models/ChangePreview.cs) |
+
+### Subscriptions schedule
+
+[`client.Subscriptions.Schedule`](Meteroid/Api/SubscriptionsScheduleApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<Schedule> client.Subscriptions.Schedule.RetrieveAsync(string idOrExternalId)` | `GET /api/v2/subscriptions/{id_or_external_id}/schedule` | [`Schedule`](Meteroid/Models/Schedule.cs) |
+| `Task<Subscription> client.Subscriptions.Schedule.RevokeAsync(string idOrExternalId, string id)` | `DELETE /api/v2/subscriptions/{id_or_external_id}/schedule/{id}` | [`Subscription`](Meteroid/Models/Subscription.cs) |
+
+### Subscriptions trial
+
+[`client.Subscriptions.Trial`](Meteroid/Api/SubscriptionsTrialApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<Subscription> client.Subscriptions.Trial.EndAsync(string idOrExternalId, SubscriptionsTrialEndOptions options)` | `POST /api/v2/subscriptions/{id_or_external_id}/trial/end` | [`Subscription`](Meteroid/Models/Subscription.cs) |
+| `Task<TrialEndPreview> client.Subscriptions.Trial.PreviewEndAsync(string idOrExternalId)` | `POST /api/v2/subscriptions/{id_or_external_id}/trial/end/preview` | [`TrialEndPreview`](Meteroid/Models/TrialEndPreview.cs) |
+| `Task<Subscription> client.Subscriptions.Trial.ExtendAsync(string idOrExternalId, ExtendTrial extendTrial, SubscriptionsTrialExtendOptions? options)` | `POST /api/v2/subscriptions/{id_or_external_id}/trial/extend` | [`Subscription`](Meteroid/Models/Subscription.cs) |
 
 ## Usage
 
@@ -363,62 +625,67 @@ the properties of the response body; enumerated, every item of every page. Model
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<UsageResponse> client.Usage.RetrieveSubscriptionAsync(string subscriptionId, UsageRetrieveSubscriptionOptions? options)` | `GET /api/v1/usage/subscription/{subscription_id}` | [`UsageResponse`](Meteroid/Models/UsageResponse.cs) |
-| `Task<UsageResponse> client.Usage.RetrieveSummaryAsync(UsageRetrieveSummaryOptions options)` | `GET /api/v1/usage/summary` | [`UsageResponse`](Meteroid/Models/UsageResponse.cs) |
+| `Task<UsageReport> client.Usage.RetrieveForCustomerAsync(string idOrExternalId, UsageRetrieveForCustomerOptions options)` | `GET /api/v2/customers/{id_or_external_id}/usage` | [`UsageReport`](Meteroid/Models/UsageReport.cs) |
+| `Task<UnattributedUsage> client.Usage.RetrieveUnattributedAsync(string idOrExternalId, UsageRetrieveUnattributedOptions? options)` | `GET /api/v2/customers/{id_or_external_id}/usage/unattributed` | [`UnattributedUsage`](Meteroid/Models/UnattributedUsage.cs) |
+| `Task<UsageReport> client.Usage.RetrieveForSubscriptionAsync(string idOrExternalId, UsageRetrieveForSubscriptionOptions? options)` | `GET /api/v2/subscriptions/{id_or_external_id}/usage` | [`UsageReport`](Meteroid/Models/UsageReport.cs) |
+| `Task<UsageEstimate> client.Usage.EstimateAsync(string idOrExternalId, EstimateUsage estimateUsage)` | `POST /api/v2/subscriptions/{id_or_external_id}/usage/estimate` | [`UsageEstimate`](Meteroid/Models/UsageEstimate.cs) |
+| `Task<UsageReport> client.Usage.RetrieveSummaryAsync(UsageRetrieveSummaryOptions options)` | `GET /api/v2/usage/summary` | [`UsageReport`](Meteroid/Models/UsageReport.cs) |
 
-### Usage customer
+### Usage costs api
 
-[`client.Usage.Customer`](Meteroid/Api/UsageCustomerApi.cs)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `Task<UsageResponse> client.Usage.Customer.RetrieveAsync(string customerId, UsageCustomerRetrieveOptions options)` | `GET /api/v1/usage/customer/{customer_id}` | [`UsageResponse`](Meteroid/Models/UsageResponse.cs) |
-| `Task<UnattributedUsageResponse> client.Usage.Customer.RetrieveUnattributedAsync(string customerId, UsageCustomerRetrieveUnattributedOptions? options)` | `GET /api/v1/usage/customer/{customer_id}/unattributed` | [`UnattributedUsageResponse`](Meteroid/Models/UnattributedUsageResponse.cs) |
-
-## Usage costs
-
-[`client.UsageCosts`](Meteroid/Api/UsageCostsApi.cs)
+[`client.Usage.Costs`](Meteroid/Api/UsageCostsApi.cs)
 
 | Method | Request | Returns |
 | --- | --- | --- |
+| `Task<UsageCosts> client.Usage.Costs.ListForCustomerAsync(string idOrExternalId, UsageCostsApiListForCustomerOptions options)` | `GET /api/v2/customers/{id_or_external_id}/usage/costs` | [`UsageCosts`](Meteroid/Models/UsageCosts.cs) |
+| `Task<UsageCosts> client.Usage.Costs.ListForSubscriptionAsync(string idOrExternalId, UsageCostsApiListForSubscriptionOptions options)` | `GET /api/v2/subscriptions/{id_or_external_id}/usage/costs` | [`UsageCosts`](Meteroid/Models/UsageCosts.cs) |
 
-### Usage costs customer
+### Usage events
 
-[`client.UsageCosts.Customer`](Meteroid/Api/UsageCostsCustomerApi.cs)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `Task<UsageCostListResponse> client.UsageCosts.Customer.ListCostsAsync(string customerId, UsageCostsCustomerListCostsOptions options)` (beta) | `GET /api/v1/usage/customer/{customer_id}/costs` | [`UsageCostListResponse`](Meteroid/Models/UsageCostListResponse.cs) |
-| `AsyncPager<UsageCostsCustomerListEventsPage, UsageEvent> client.UsageCosts.Customer.ListEventsAsync(string customerId, UsageCostsCustomerListEventsOptions options)` (beta) | `GET /api/v1/usage/customer/{customer_id}/events` | pages of [`UsageEventListResponse`](Meteroid/Models/UsageEventListResponse.cs), every [`UsageEvent`](Meteroid/Models/UsageEvent.cs) |
-
-### Usage costs subscription
-
-[`client.UsageCosts.Subscription`](Meteroid/Api/UsageCostsSubscriptionApi.cs)
+[`client.Usage.Events`](Meteroid/Api/UsageEventsApi.cs)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<UsageCostListResponse> client.UsageCosts.Subscription.ListCostsAsync(string subscriptionId, UsageCostsSubscriptionListCostsOptions options)` (beta) | `GET /api/v1/usage/subscription/{subscription_id}/costs` | [`UsageCostListResponse`](Meteroid/Models/UsageCostListResponse.cs) |
-| `AsyncPager<UsageCostsSubscriptionListEventsPage, UsageEvent> client.UsageCosts.Subscription.ListEventsAsync(string subscriptionId, UsageCostsSubscriptionListEventsOptions options)` (beta) | `GET /api/v1/usage/subscription/{subscription_id}/events` | pages of [`UsageEventListResponse`](Meteroid/Models/UsageEventListResponse.cs), every [`UsageEvent`](Meteroid/Models/UsageEvent.cs) |
+| `AsyncPager<UsageEventsListForCustomerPage, UsageEvent> client.Usage.Events.ListForCustomerAsync(string idOrExternalId, UsageEventsListForCustomerOptions options)` | `GET /api/v2/customers/{id_or_external_id}/usage/events` | pages of [`UsageEventList`](Meteroid/Models/UsageEventList.cs), every [`UsageEvent`](Meteroid/Models/UsageEvent.cs) |
+| `AsyncPager<UsageEventsListForSubscriptionPage, UsageEvent> client.Usage.Events.ListForSubscriptionAsync(string idOrExternalId, UsageEventsListForSubscriptionOptions options)` | `GET /api/v2/subscriptions/{id_or_external_id}/usage/events` | pages of [`UsageEventList`](Meteroid/Models/UsageEventList.cs), every [`UsageEvent`](Meteroid/Models/UsageEvent.cs) |
 
-## Webhook endpoints
+## Webhooks
 
-[`client.WebhookEndpoints`](Meteroid/Api/WebhookEndpointsApi.cs)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `Task<WebhookDelivery> client.WebhookEndpoints.ResendWebhookDeliveryAsync(string deliveryId)` | `POST /api/v1/webhooks/deliveries/{delivery_id}/resend` | [`WebhookDelivery`](Meteroid/Models/WebhookDelivery.cs) |
-
-### Webhook endpoints endpoints
-
-[`client.WebhookEndpoints.Endpoints`](Meteroid/Api/WebhookEndpointsEndpointsApi.cs)
+[`client.Webhooks`](Meteroid/Api/WebhooksApi.cs)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<WebhookEndpointListResponse> client.WebhookEndpoints.Endpoints.ListAsync()` | `GET /api/v1/webhooks/endpoints` | [`WebhookEndpointListResponse`](Meteroid/Models/WebhookEndpointListResponse.cs) |
-| `Task<CreatedWebhookEndpoint> client.WebhookEndpoints.Endpoints.CreateAsync(CreateWebhookEndpointRequest createWebhookEndpointRequest)` | `POST /api/v1/webhooks/endpoints` | [`CreatedWebhookEndpoint`](Meteroid/Models/CreatedWebhookEndpoint.cs) |
-| `Task<WebhookEndpoint> client.WebhookEndpoints.Endpoints.RetrieveAsync(string endpointId)` | `GET /api/v1/webhooks/endpoints/{endpoint_id}` | [`WebhookEndpoint`](Meteroid/Models/WebhookEndpoint.cs) |
-| `Task client.WebhookEndpoints.Endpoints.DeleteAsync(string endpointId)` | `DELETE /api/v1/webhooks/endpoints/{endpoint_id}` | nothing |
-| `Task<WebhookEndpoint> client.WebhookEndpoints.Endpoints.UpdateAsync(string endpointId, UpdateWebhookEndpointRequest updateWebhookEndpointRequest)` | `PATCH /api/v1/webhooks/endpoints/{endpoint_id}` | [`WebhookEndpoint`](Meteroid/Models/WebhookEndpoint.cs) |
-| `AsyncPager<WebhookEndpointsEndpointsListDeliveriesPage, WebhookDelivery> client.WebhookEndpoints.Endpoints.ListDeliveriesAsync(string endpointId, WebhookEndpointsEndpointsListDeliveriesOptions? options)` | `GET /api/v1/webhooks/endpoints/{endpoint_id}/deliveries` | pages of [`WebhookDeliveryListResponse`](Meteroid/Models/WebhookDeliveryListResponse.cs), every [`WebhookDelivery`](Meteroid/Models/WebhookDelivery.cs) |
-| `Task<WebhookEndpointSecret> client.WebhookEndpoints.Endpoints.RotateSecretAsync(string endpointId)` | `POST /api/v1/webhooks/endpoints/{endpoint_id}/rotate-secret` | [`WebhookEndpointSecret`](Meteroid/Models/WebhookEndpointSecret.cs) |
-| `Task<WebhookEndpointSecret> client.WebhookEndpoints.Endpoints.RetrieveSecretAsync(string endpointId)` | `GET /api/v1/webhooks/endpoints/{endpoint_id}/secret` | [`WebhookEndpointSecret`](Meteroid/Models/WebhookEndpointSecret.cs) |
+
+### Webhooks deliveries
+
+[`client.Webhooks.Deliveries`](Meteroid/Api/WebhooksDeliveriesApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<WebhookDelivery> client.Webhooks.Deliveries.RetrieveAsync(string id)` | `GET /api/v2/webhooks/deliveries/{id}` | [`WebhookDelivery`](Meteroid/Models/WebhookDelivery.cs) |
+| `Task<WebhookDelivery> client.Webhooks.Deliveries.ResendAsync(string id, WebhooksDeliveriesResendOptions? options)` | `POST /api/v2/webhooks/deliveries/{id}/resend` | [`WebhookDelivery`](Meteroid/Models/WebhookDelivery.cs) |
+
+### Webhooks endpoints
+
+[`client.Webhooks.Endpoints`](Meteroid/Api/WebhooksEndpointsApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `AsyncPager<WebhooksEndpointsListPage, WebhookEndpoint> client.Webhooks.Endpoints.ListAsync(WebhooksEndpointsListOptions? options)` | `GET /api/v2/webhooks/endpoints` | pages of [`WebhookEndpointList`](Meteroid/Models/WebhookEndpointList.cs), every [`WebhookEndpoint`](Meteroid/Models/WebhookEndpoint.cs) |
+| `Task<CreatedWebhookEndpoint> client.Webhooks.Endpoints.CreateAsync(CreateWebhookEndpoint createWebhookEndpoint, WebhooksEndpointsCreateOptions? options)` | `POST /api/v2/webhooks/endpoints` | [`CreatedWebhookEndpoint`](Meteroid/Models/CreatedWebhookEndpoint.cs) |
+| `Task<WebhookEndpoint> client.Webhooks.Endpoints.RetrieveAsync(string id)` | `GET /api/v2/webhooks/endpoints/{id}` | [`WebhookEndpoint`](Meteroid/Models/WebhookEndpoint.cs) |
+| `Task<WebhookEndpoint> client.Webhooks.Endpoints.UpdateAsync(string id, UpdateWebhookEndpoint updateWebhookEndpoint)` | `PATCH /api/v2/webhooks/endpoints/{id}` | [`WebhookEndpoint`](Meteroid/Models/WebhookEndpoint.cs) |
+| `Task<WebhookEndpoint> client.Webhooks.Endpoints.ArchiveAsync(string id, WebhooksEndpointsArchiveOptions? options)` | `POST /api/v2/webhooks/endpoints/{id}/archive` | [`WebhookEndpoint`](Meteroid/Models/WebhookEndpoint.cs) |
+| `AsyncPager<WebhooksEndpointsListDeliveriesPage, WebhookDelivery> client.Webhooks.Endpoints.ListDeliveriesAsync(string id, WebhooksEndpointsListDeliveriesOptions? options)` | `GET /api/v2/webhooks/endpoints/{id}/deliveries` | pages of [`WebhookDeliveryList`](Meteroid/Models/WebhookDeliveryList.cs), every [`WebhookDelivery`](Meteroid/Models/WebhookDelivery.cs) |
+| `Task<WebhookSecret> client.Webhooks.Endpoints.RotateSecretAsync(string id, WebhooksEndpointsRotateSecretOptions? options)` | `POST /api/v2/webhooks/endpoints/{id}/rotate-secret` | [`WebhookSecret`](Meteroid/Models/WebhookSecret.cs) |
+| `Task<WebhookSecret> client.Webhooks.Endpoints.RetrieveSecretAsync(string id)` | `GET /api/v2/webhooks/endpoints/{id}/secret` | [`WebhookSecret`](Meteroid/Models/WebhookSecret.cs) |
+| `Task<WebhookDelivery> client.Webhooks.Endpoints.TestAsync(string id, WebhooksEndpointsTestOptions? options)` | `POST /api/v2/webhooks/endpoints/{id}/test` | [`WebhookDelivery`](Meteroid/Models/WebhookDelivery.cs) |
+
+### Webhooks events
+
+[`client.Webhooks.Events`](Meteroid/Api/WebhooksEventsApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `AsyncPager<WebhooksEventsListPage, WebhookEvent> client.Webhooks.Events.ListAsync(WebhooksEventsListOptions? options)` | `GET /api/v2/webhooks/events` | pages of [`WebhookEventList`](Meteroid/Models/WebhookEventList.cs), every [`WebhookEvent`](Meteroid/Models/WebhookEvent.cs) |
+| `Task<WebhookEvent> client.Webhooks.Events.RetrieveAsync(string id)` | `GET /api/v2/webhooks/events/{id}` | [`WebhookEvent`](Meteroid/Models/WebhookEvent.cs) |

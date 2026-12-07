@@ -9,18 +9,28 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>CreateSubscriptionAddOn</c> object.</summary>
+/// <summary>
+/// An add-on bought with a new subscription or quote: at its catalog price, or at its own
+/// (<c>override</c>).
+/// </summary>
 public sealed partial record CreateSubscriptionAddOn
 {
-    /// <summary>The <c>add_on_id</c> property.</summary>
-    [JsonPropertyName("add_on_id")]
-    public required string AddOnId { get; init; }
+    /// <summary>
+    /// The add-on, by code or id.
+    /// </summary>
+    [JsonPropertyName("add_on")]
+    public required string AddOn { get; init; }
 
-    /// <summary>The <c>customization</c> property.</summary>
-    [JsonPropertyName("customization")]
-    public SubscriptionAddOnCustomization? Customization { get; init; }
+    /// <summary>
+    /// Its price for this subscription in place of its catalog price; the catalog price when left
+    /// out.
+    /// </summary>
+    [JsonPropertyName("override")]
+    public AddOnOverride? Override { get; init; }
 
-    /// <summary>The <c>quantity</c> property.</summary>
+    /// <summary>
+    /// Instances held, a whole number from 1 to 2147483647; 1 when left out.
+    /// </summary>
     [JsonPropertyName("quantity")]
     public int? Quantity { get; init; }
 
@@ -33,8 +43,8 @@ public sealed partial record CreateSubscriptionAddOn
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(CreateSubscriptionAddOn? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(AddOnId, other.AddOnId)
-        && global::Meteroid.Equality.Equal(Customization, other.Customization)
+        && global::Meteroid.Equality.Equal(AddOn, other.AddOn)
+        && global::Meteroid.Equality.Equal(Override, other.Override)
         && global::Meteroid.Equality.Equal(Quantity, other.Quantity)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
@@ -42,8 +52,8 @@ public sealed partial record CreateSubscriptionAddOn
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(AddOnId));
-        hash.Add(global::Meteroid.Equality.Hash(Customization));
+        hash.Add(global::Meteroid.Equality.Hash(AddOn));
+        hash.Add(global::Meteroid.Equality.Hash(Override));
         hash.Add(global::Meteroid.Equality.Hash(Quantity));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();

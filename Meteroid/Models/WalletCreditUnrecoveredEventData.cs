@@ -10,81 +10,50 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// Purchased credit was already spent when its money came back.
+/// Credit bought was spent when its money came back (a reversed payment, a refund): part of it
+/// could not be taken back. Amounts in minor units of the wallet.
 /// </summary>
 public sealed partial record WalletCreditUnrecoveredEventData
 {
-    /// <summary>
-    /// <c>PAYMENT_DISPUTED</c> (lost to a dispute or chargeback), <c>PAYMENT_REVERSED</c> (a failed
-    /// collection clawed back), <c>PAYMENT_REFUNDED</c> (a payment refunded without a credit note, at
-    /// the provider or as an overpayment, after the credit it backed was spent) or
-    /// <c>CREDIT_NOTE_REFUNDED</c>.
-    /// </summary>
+    /// <summary>The <c>cause</c> property.</summary>
     [JsonPropertyName("cause")]
     public required string Cause { get; init; }
 
-    /// <summary>
-    /// The refund credit note that caused the loss; absent for a reversed payment.
-    /// </summary>
-    [JsonPropertyName("credit_note_id")]
-    public string? CreditNoteId { get; init; }
+    /// <summary>The <c>credit_note</c> property.</summary>
+    [JsonPropertyName("credit_note")]
+    public CreditNoteRef? CreditNote { get; init; }
 
-    /// <summary>
-    /// Unspent credit taken back from the wallet at the same time, in minor units.
-    /// </summary>
+    /// <summary>The <c>credit_taken_back</c> property.</summary>
     [JsonPropertyName("credit_taken_back")]
     public required long CreditTakenBack { get; init; }
 
-    /// <summary>
-    /// The credit unit (its code) the amounts are in; absent for a currency.
-    /// </summary>
-    [JsonPropertyName("credit_unit")]
-    public string? CreditUnit { get; init; }
-
-    /// <summary>
-    /// Decimal places of <c>credit_unit</c>: amounts are integers of 10^-precision credit.
-    /// </summary>
-    [JsonPropertyName("credit_unit_precision")]
-    public int? CreditUnitPrecision { get; init; }
-
-    /// <summary>
-    /// Spent credit this event adds to the loss, in minor units. A failed collection reopens its
-    /// invoice, which collects it again; a dispute's loss stays unless the dispute is won.
-    /// <c>wallet.credit_recovered</c> reports what comes back.
-    /// </summary>
+    /// <summary>The <c>credit_unrecovered</c> property.</summary>
     [JsonPropertyName("credit_unrecovered")]
     public required long CreditUnrecovered { get; init; }
 
     /// <summary>
-    /// The loss of this money flow (an invoice's payments, a credit note, or a payment) once
-    /// this event applies.
+    /// What stays unrecovered of this money, every notice of it counted.
     /// </summary>
     [JsonPropertyName("credit_unrecovered_total")]
     public required long CreditUnrecoveredTotal { get; init; }
 
-    /// <summary>
-    /// Absent when the amounts are in a credit unit.
-    /// </summary>
-    [JsonPropertyName("currency")]
-    public string? Currency { get; init; }
+    /// <summary>The <c>customer</c> property.</summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
+    /// <summary>The <c>invoice</c> property.</summary>
+    [JsonPropertyName("invoice")]
+    public InvoiceRef? Invoice { get; init; }
 
-    /// <summary>
-    /// The invoice whose money bought the credit; absent for a payment no invoice took (a
-    /// plan-change payment kept as credit).
-    /// </summary>
-    [JsonPropertyName("invoice_id")]
-    public string? InvoiceId { get; init; }
+    /// <summary>The <c>payment</c> property.</summary>
+    [JsonPropertyName("payment")]
+    public string? Payment { get; init; }
 
     /// <summary>
-    /// The payment whose reversal or reinstatement moved the loss; always set when <c>invoice_id</c>
-    /// is absent.
+    /// The wallet, as <c>GET /customers/{id}/wallets/{wallet}</c> reads it.
     /// </summary>
-    [JsonPropertyName("payment_id")]
-    public string? PaymentId { get; init; }
+    [JsonPropertyName("wallet")]
+    public required Wallet Wallet { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -96,16 +65,14 @@ public sealed partial record WalletCreditUnrecoveredEventData
     public bool Equals(WalletCreditUnrecoveredEventData? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(Cause, other.Cause)
-        && global::Meteroid.Equality.Equal(CreditNoteId, other.CreditNoteId)
+        && global::Meteroid.Equality.Equal(CreditNote, other.CreditNote)
         && global::Meteroid.Equality.Equal(CreditTakenBack, other.CreditTakenBack)
-        && global::Meteroid.Equality.Equal(CreditUnit, other.CreditUnit)
-        && global::Meteroid.Equality.Equal(CreditUnitPrecision, other.CreditUnitPrecision)
         && global::Meteroid.Equality.Equal(CreditUnrecovered, other.CreditUnrecovered)
         && global::Meteroid.Equality.Equal(CreditUnrecoveredTotal, other.CreditUnrecoveredTotal)
-        && global::Meteroid.Equality.Equal(Currency, other.Currency)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
-        && global::Meteroid.Equality.Equal(InvoiceId, other.InvoiceId)
-        && global::Meteroid.Equality.Equal(PaymentId, other.PaymentId)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
+        && global::Meteroid.Equality.Equal(Invoice, other.Invoice)
+        && global::Meteroid.Equality.Equal(Payment, other.Payment)
+        && global::Meteroid.Equality.Equal(Wallet, other.Wallet)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -113,16 +80,14 @@ public sealed partial record WalletCreditUnrecoveredEventData
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(Cause));
-        hash.Add(global::Meteroid.Equality.Hash(CreditNoteId));
+        hash.Add(global::Meteroid.Equality.Hash(CreditNote));
         hash.Add(global::Meteroid.Equality.Hash(CreditTakenBack));
-        hash.Add(global::Meteroid.Equality.Hash(CreditUnit));
-        hash.Add(global::Meteroid.Equality.Hash(CreditUnitPrecision));
         hash.Add(global::Meteroid.Equality.Hash(CreditUnrecovered));
         hash.Add(global::Meteroid.Equality.Hash(CreditUnrecoveredTotal));
-        hash.Add(global::Meteroid.Equality.Hash(Currency));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
-        hash.Add(global::Meteroid.Equality.Hash(InvoiceId));
-        hash.Add(global::Meteroid.Equality.Hash(PaymentId));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
+        hash.Add(global::Meteroid.Equality.Hash(Invoice));
+        hash.Add(global::Meteroid.Equality.Hash(Payment));
+        hash.Add(global::Meteroid.Equality.Hash(Wallet));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

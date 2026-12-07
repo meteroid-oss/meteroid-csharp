@@ -23,26 +23,73 @@ public interface IEventsApi
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Ingest usage events for metering and billing purposes.
+    /// 1 to 500 events a request, the body 1 MB at most. Properties are stored as text (<c>1048576</c>,
+    /// <c>true</c>).
     /// </para>
     /// <para>
-    /// Events are deduplicated by <c>(event_id, customer_id)</c> — re-sending the same pair will not be
-    /// double-counted. The first copy received is kept and later copies are ignored, whatever they change.
+    /// Events are deduplicated by <c>event_id</c> and <c>customer</c> for 35 days: the first copy is kept,
+    /// later ones are ignored even if they differ. An event dated in an invoiced period is stored
+    /// but never billed.
     /// </para>
     /// <para>
-    /// By default, any invalid event rejects the entire batch. Set <c>allow_partial_failures</c> to <c>true</c> to ingest valid events and receive per-event failure details in the response body.
+    /// One rejected event refuses the whole batch (<c>422 validation_failed</c>, each at its pointer in
+    /// <c>errors</c>, like <c>/events/3/customer</c>); resending the fixed batch is safe. With
+    /// <c>allow_partial_failures</c>, the others are ingested and <c>rejected</c> lists the refused ones.
     /// </para>
     /// </remarks>
-    /// <param name="ingestEventsRequest">The request body.</param>
+    /// <param name="ingestEvents">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<IngestEventsResponse> IngestAsync(
-        IngestEventsRequest ingestEventsRequest,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ApiException">413: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<IngestEventsResult> IngestAsync(
+        IngestEvents ingestEvents,
+        EventsIngestOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Ingest Segment events
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// For Segment's Webhooks (Actions) destination: one <c>track</c> event or up to 4,000, the body
+    /// 1 MB at most. <c>messageId</c> is the <c>event_id</c>, <c>event</c> the code, and the customer the alias in
+    /// <c>context.groupId</c> (or <c>groupId</c>), or in <c>userId</c> with <c>customer=user</c>. Timestamps follow
+    /// <c>/events/ingest</c>.
+    /// </para>
+    /// <para>
+    /// <c>rejected</c> lists refused events at their pointer (<c>/3/userId</c>). A <c>429</c> ingests nothing;
+    /// after a <c>503</c>, <c>detail</c> names the first event not ingested. Resending is safe: events are
+    /// deduplicated by <c>messageId</c> and customer for 35 days. Pick <c>customer</c> once per source, or
+    /// the same events are billed again to other customers.
+    /// </para>
+    /// </remarks>
+    /// <param name="segmentTrackEvent">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ApiException">413: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<IngestEventsResult> IngestSegmentAsync(
+        List<SegmentTrackEvent> segmentTrackEvent,
+        EventsIngestSegmentOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -55,37 +102,31 @@ public interface IEventsApi
     /// Plan feature.
     /// </para>
     /// <para>
-    /// Replaces the timestamp and the properties of an ingested event. The code and the customer
-    /// cannot change: void the event and send a new one instead. The change is applied asynchronously,
-    /// in order with the event's other copies.
-    /// </para>
-    /// <para>
-    /// Only events ingested in the last 35 days can be amended, and neither their current nor their
-    /// new timestamp can be in an invoiced period. Tenants that keep the last copy of an event correct
-    /// it by sending it again instead.
-    /// </para>
-    /// <para>
-    /// An event is found once metering has stored it: a just-ingested event can still return <c>404</c>.
-    /// Wait until an amend is visible before sending the next change to the same event; concurrent
-    /// changes resolve by <c>ingested_at</c>, the latest wins.
+    /// Replaces an ingested event's timestamp and properties, asynchronously. To change its code or
+    /// customer, void it and send a new one. Only for events ingested in the last 35 days, neither
+    /// timestamp in an invoiced period; tenants keeping the last copy of events resend instead. A
+    /// just-ingested event can answer <c>404</c>: wait for one change to show before the next (the
+    /// latest <c>ingested_at</c> wins).
     /// </para>
     /// </remarks>
-    /// <param name="eventId">The <c>event_id</c> path parameter.</param>
-    /// <param name="amendEventRequest">The request body.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="amendEvent">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<EventChangeResponse> AmendAsync(
-        string eventId,
-        AmendEventRequest amendEventRequest,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<EventChange> AmendAsync(
+        string id,
+        AmendEvent amendEvent,
+        EventsAmendOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -98,35 +139,30 @@ public interface IEventsApi
     /// Plan feature.
     /// </para>
     /// <para>
-    /// Cancels an ingested event: it no longer counts in usage. The change is applied asynchronously,
-    /// in order with the event's other copies.
-    /// </para>
-    /// <para>
-    /// Only events ingested in the last 35 days, outside an invoiced period, can be voided. Tenants
-    /// that keep the last copy of an event correct it by sending it again instead.
-    /// </para>
-    /// <para>
-    /// An event is found once metering has stored it: a just-ingested event can still return <c>404</c>,
-    /// and so does a retried void once the first one is applied. Wait until a change is visible
-    /// before sending the next one to the same event; concurrent changes resolve by <c>ingested_at</c>.
+    /// Voids an ingested event, asynchronously. Only for events ingested in the last 35 days,
+    /// outside an invoiced period; tenants keeping the last copy of events resend instead. A
+    /// just-ingested event, or a retried void already applied, can answer <c>404</c>: wait for one
+    /// change to show before the next.
     /// </para>
     /// </remarks>
-    /// <param name="eventId">The <c>event_id</c> path parameter.</param>
-    /// <param name="voidEventRequest">The request body.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="voidEvent">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    Task<EventChangeResponse> VoidAsync(
-        string eventId,
-        VoidEventRequest voidEventRequest,
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<EventChange> VoidAsync(
+        string id,
+        VoidEvent voidEvent,
+        EventsVoidOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -136,35 +172,53 @@ public interface IEventsApi
 public interface IEventsApiWithRawResponse
 {
     /// <summary><see cref="IEventsApi.IngestAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="ingestEventsRequest">The request body.</param>
+    /// <param name="ingestEvents">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<IngestEventsResponse>> IngestAsync(
-        IngestEventsRequest ingestEventsRequest,
+    Task<ApiResponse<IngestEventsResult>> IngestAsync(
+        IngestEvents ingestEvents,
+        EventsIngestOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="IEventsApi.IngestSegmentAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="segmentTrackEvent">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<IngestEventsResult>> IngestSegmentAsync(
+        List<SegmentTrackEvent> segmentTrackEvent,
+        EventsIngestSegmentOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IEventsApi.AmendAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="eventId">The <c>event_id</c> path parameter.</param>
-    /// <param name="amendEventRequest">The request body.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="amendEvent">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<EventChangeResponse>> AmendAsync(
-        string eventId,
-        AmendEventRequest amendEventRequest,
+    Task<ApiResponse<EventChange>> AmendAsync(
+        string id,
+        AmendEvent amendEvent,
+        EventsAmendOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IEventsApi.VoidAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="eventId">The <c>event_id</c> path parameter.</param>
-    /// <param name="voidEventRequest">The request body.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="voidEvent">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<EventChangeResponse>> VoidAsync(
-        string eventId,
-        VoidEventRequest voidEventRequest,
+    Task<ApiResponse<EventChange>> VoidAsync(
+        string id,
+        VoidEvent voidEvent,
+        EventsVoidOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -184,42 +238,59 @@ public sealed partial class EventsApi : IEventsApi
     IEventsApiWithRawResponse IEventsApi.WithRawResponse => WithRawResponse;
 
     /// <inheritdoc/>
-    public async Task<IngestEventsResponse> IngestAsync(
-        IngestEventsRequest ingestEventsRequest,
+    public async Task<IngestEventsResult> IngestAsync(
+        IngestEvents ingestEvents,
+        EventsIngestOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .IngestAsync(ingestEventsRequest, requestOptions, cancellationToken)
+            .IngestAsync(ingestEvents, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public async Task<EventChangeResponse> AmendAsync(
-        string eventId,
-        AmendEventRequest amendEventRequest,
+    public async Task<IngestEventsResult> IngestSegmentAsync(
+        List<SegmentTrackEvent> segmentTrackEvent,
+        EventsIngestSegmentOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .AmendAsync(eventId, amendEventRequest, requestOptions, cancellationToken)
+            .IngestSegmentAsync(segmentTrackEvent, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
-    public async Task<EventChangeResponse> VoidAsync(
-        string eventId,
-        VoidEventRequest voidEventRequest,
+    public async Task<EventChange> AmendAsync(
+        string id,
+        AmendEvent amendEvent,
+        EventsAmendOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .VoidAsync(eventId, voidEventRequest, requestOptions, cancellationToken)
+            .AmendAsync(id, amendEvent, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<EventChange> VoidAsync(
+        string id,
+        VoidEvent voidEvent,
+        EventsVoidOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .VoidAsync(id, voidEvent, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
@@ -236,101 +307,142 @@ public sealed class EventsApiWithRawResponse : IEventsApiWithRawResponse
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<IngestEventsResponse>> IngestAsync(
-        IngestEventsRequest ingestEventsRequest,
+    public Task<ApiResponse<IngestEventsResult>> IngestAsync(
+        IngestEvents ingestEvents,
+        EventsIngestOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentNullException.ThrowIfNull(ingestEventsRequest);
+        ArgumentNullException.ThrowIfNull(ingestEvents);
 
-        var request = new ApiRequest(HttpMethod.Post, "/api/v1/events/ingest", "events.ingest");
+        var request = new ApiRequest(HttpMethod.Post, "/api/v2/events/ingest", "events.ingest");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("413", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(ingestEventsRequest, MeteroidJsonContext.Default.IngestEventsRequest);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(ingestEvents, MeteroidJsonContext.Default.IngestEvents);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.IngestEventsResponse,
+            MeteroidJsonContext.Default.IngestEventsResult,
             requestOptions,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<EventChangeResponse>> AmendAsync(
-        string eventId,
-        AmendEventRequest amendEventRequest,
+    public Task<ApiResponse<IngestEventsResult>> IngestSegmentAsync(
+        List<SegmentTrackEvent> segmentTrackEvent,
+        EventsIngestSegmentOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(eventId);
-        ArgumentNullException.ThrowIfNull(amendEventRequest);
+        ArgumentNullException.ThrowIfNull(segmentTrackEvent);
+
+        var request = new ApiRequest(HttpMethod.Post, "/api/v2/events/segment", "events.ingest_segment");
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("413", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.AddQuery("customer", options?.Customer);
+        request.AddQuery("allow_backfilling", options?.AllowBackfilling);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(segmentTrackEvent, MeteroidJsonContext.Default.JsonListSegmentTrackEvent);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.IngestEventsResult,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<EventChange>> AmendAsync(
+        string id,
+        AmendEvent amendEvent,
+        EventsAmendOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(id);
+        ArgumentNullException.ThrowIfNull(amendEvent);
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v1/events/{Uri.EscapeDataString(eventId)}/amend",
+            $"/api/v2/events/{Uri.EscapeDataString(id)}/amend",
             "events.amend"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("409", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(amendEventRequest, MeteroidJsonContext.Default.AmendEventRequest);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(amendEvent, MeteroidJsonContext.Default.AmendEvent);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.EventChangeResponse,
+            MeteroidJsonContext.Default.EventChange,
             requestOptions,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<EventChangeResponse>> VoidAsync(
-        string eventId,
-        VoidEventRequest voidEventRequest,
+    public Task<ApiResponse<EventChange>> VoidAsync(
+        string id,
+        VoidEvent voidEvent,
+        EventsVoidOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(eventId);
-        ArgumentNullException.ThrowIfNull(voidEventRequest);
+        ArgumentException.ThrowIfNullOrEmpty(id);
+        ArgumentNullException.ThrowIfNull(voidEvent);
 
-        var request = new ApiRequest(
-            HttpMethod.Post,
-            $"/api/v1/events/{Uri.EscapeDataString(eventId)}/void",
-            "events.void"
-        );
+        var request = new ApiRequest(HttpMethod.Post, $"/api/v2/events/{Uri.EscapeDataString(id)}/void", "events.void");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("403", MeteroidJsonContext.Default.RestErrorResponse),
-            new("404", MeteroidJsonContext.Default.RestErrorResponse),
-            new("409", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(voidEventRequest, MeteroidJsonContext.Default.VoidEventRequest);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(voidEvent, MeteroidJsonContext.Default.VoidEvent);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.EventChangeResponse,
+            MeteroidJsonContext.Default.EventChange,
             requestOptions,
             cancellationToken
         );

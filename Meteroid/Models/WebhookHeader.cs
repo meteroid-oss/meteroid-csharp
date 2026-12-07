@@ -10,24 +10,33 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A custom header sent with every delivery. A sensitive header never returns its
-/// value; <c>set</c> says whether it has one.
+/// A header sent with every delivery. A sensitive one never reads its value back: <c>set</c> says
+/// whether it has one.
 /// </summary>
 public sealed partial record WebhookHeader
 {
-    /// <summary>The <c>name</c> property.</summary>
+    /// <summary>
+    /// The header's name, as sent.
+    /// </summary>
     [JsonPropertyName("name")]
     public required string Name { get; init; }
 
-    /// <summary>The <c>sensitive</c> property.</summary>
+    /// <summary>
+    /// Write-only: its value is stored encrypted and never read back.
+    /// </summary>
     [JsonPropertyName("sensitive")]
     public required bool Sensitive { get; init; }
 
-    /// <summary>The <c>set</c> property.</summary>
+    /// <summary>
+    /// Whether it has a value. A sensitive header without one keeps the endpoint from being
+    /// enabled (<c>needs_setup</c>).
+    /// </summary>
     [JsonPropertyName("set")]
     public required bool Set { get; init; }
 
-    /// <summary>The <c>value</c> property.</summary>
+    /// <summary>
+    /// Its value; absent on a sensitive header.
+    /// </summary>
     [JsonPropertyName("value")]
     public string? Value { get; init; }
 

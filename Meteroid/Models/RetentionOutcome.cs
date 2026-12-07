@@ -5,35 +5,35 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// How a portal cancel flow ended.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<RetentionOutcome>))]
 public readonly partial record struct RetentionOutcome(string Value) : IStringEnum<RetentionOutcome>
 {
-    /// <summary><c>SAVED</c></summary>
-    public static RetentionOutcome Saved { get; } = new("SAVED");
+    /// <summary><c>saved</c></summary>
+    public static RetentionOutcome Saved { get; } = new("saved");
 
-    /// <summary><c>CONTACT_REQUESTED</c></summary>
-    public static RetentionOutcome ContactRequested { get; } = new("CONTACT_REQUESTED");
+    /// <summary><c>contact_requested</c></summary>
+    public static RetentionOutcome ContactRequested { get; } = new("contact_requested");
 
-    /// <summary><c>CANCELLED</c></summary>
-    public static RetentionOutcome Cancelled { get; } = new("CANCELLED");
+    /// <summary><c>cancelled</c></summary>
+    public static RetentionOutcome Cancelled { get; } = new("cancelled");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "SAVED" or "CONTACT_REQUESTED" or "CANCELLED";
+    public bool IsKnown => Value is "saved" or "contact_requested" or "cancelled";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>SAVED</c></summary>
-        public const string Saved = "SAVED";
+        /// <summary><c>saved</c></summary>
+        public const string Saved = "saved";
 
-        /// <summary><c>CONTACT_REQUESTED</c></summary>
-        public const string ContactRequested = "CONTACT_REQUESTED";
+        /// <summary><c>contact_requested</c></summary>
+        public const string ContactRequested = "contact_requested";
 
-        /// <summary><c>CANCELLED</c></summary>
-        public const string Cancelled = "CANCELLED";
+        /// <summary><c>cancelled</c></summary>
+        public const string Cancelled = "cancelled";
     }
 
     static RetentionOutcome IStringEnum<RetentionOutcome>.FromValue(string value) => new(value);

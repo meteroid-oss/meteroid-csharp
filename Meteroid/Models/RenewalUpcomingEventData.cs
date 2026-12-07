@@ -9,22 +9,15 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>RenewalUpcomingEventData</c> object.</summary>
+/// <summary>
+/// A subscription reached a notice checkpoint before it renews, its term ends or it cancels
+/// (<c>subscription.renewal_upcoming</c>, R-157).
+/// </summary>
 public sealed partial record RenewalUpcomingEventData
 {
-    /// <summary>
-    /// The term's renewal, for a subscription under a contract term.
-    /// </summary>
-    [JsonPropertyName("auto_renew")]
-    public bool? AutoRenew { get; init; }
-
-    /// <summary>The <c>currency</c> property.</summary>
-    [JsonPropertyName("currency")]
-    public required string Currency { get; init; }
-
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
+    /// <summary>The <c>customer</c> property.</summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
     /// <summary>
     /// The checkpoint reached: how many days before the opt-out deadline, else the date.
@@ -36,13 +29,15 @@ public sealed partial record RenewalUpcomingEventData
     [JsonPropertyName("mode")]
     public required RenewalMode Mode { get; init; }
 
-    /// <summary>The <c>mrr_cents</c> property.</summary>
-    [JsonPropertyName("mrr_cents")]
-    public required long MrrCents { get; init; }
+    /// <summary>
+    /// The subscription's monthly recurring revenue when the notice was made, tax excluded.
+    /// </summary>
+    [JsonPropertyName("mrr")]
+    public required Money Mrr { get; init; }
 
-    /// <summary>The <c>notice_days</c> property.</summary>
-    [JsonPropertyName("notice_days")]
-    public int? NoticeDays { get; init; }
+    /// <summary>The <c>notified_at</c> property.</summary>
+    [JsonPropertyName("notified_at")]
+    public required DateTimeOffset NotifiedAt { get; init; }
 
     /// <summary>
     /// The last day the renewal can be opted out of, for a term renewing with notice.
@@ -50,33 +45,27 @@ public sealed partial record RenewalUpcomingEventData
     [JsonPropertyName("opt_out_deadline")]
     public DateOnly? OptOutDeadline { get; init; }
 
-    /// <summary>The <c>plan_name</c> property.</summary>
-    [JsonPropertyName("plan_name")]
-    public required string PlanName { get; init; }
-
     /// <summary>
     /// The day the subscription renews, ends or cancels.
     /// </summary>
     [JsonPropertyName("renewal_date")]
     public required DateOnly RenewalDate { get; init; }
 
-    /// <summary>The <c>renewal_months</c> property.</summary>
-    [JsonPropertyName("renewal_months")]
-    public int? RenewalMonths { get; init; }
-
     /// <summary>The <c>source</c> property.</summary>
     [JsonPropertyName("source")]
     public required RenewalSource Source { get; init; }
 
-    /// <summary>The <c>subscription_id</c> property.</summary>
-    [JsonPropertyName("subscription_id")]
-    public required string SubscriptionId { get; init; }
+    /// <summary>
+    /// The subscription, as <c>GET /subscriptions/{id}</c> reads it.
+    /// </summary>
+    [JsonPropertyName("subscription")]
+    public required Subscription Subscription { get; init; }
 
     /// <summary>
-    /// Percent added at the renewal to each fee priced by one amount, as a decimal string.
+    /// The contract term, for a subscription under one.
     /// </summary>
-    [JsonPropertyName("uplift_percent")]
-    public string? UpliftPercent { get; init; }
+    [JsonPropertyName("term")]
+    public RenewalTerm? Term { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -87,40 +76,32 @@ public sealed partial record RenewalUpcomingEventData
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(RenewalUpcomingEventData? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(AutoRenew, other.AutoRenew)
-        && global::Meteroid.Equality.Equal(Currency, other.Currency)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
         && global::Meteroid.Equality.Equal(DaysBefore, other.DaysBefore)
         && global::Meteroid.Equality.Equal(Mode, other.Mode)
-        && global::Meteroid.Equality.Equal(MrrCents, other.MrrCents)
-        && global::Meteroid.Equality.Equal(NoticeDays, other.NoticeDays)
+        && global::Meteroid.Equality.Equal(Mrr, other.Mrr)
+        && global::Meteroid.Equality.Equal(NotifiedAt, other.NotifiedAt)
         && global::Meteroid.Equality.Equal(OptOutDeadline, other.OptOutDeadline)
-        && global::Meteroid.Equality.Equal(PlanName, other.PlanName)
         && global::Meteroid.Equality.Equal(RenewalDate, other.RenewalDate)
-        && global::Meteroid.Equality.Equal(RenewalMonths, other.RenewalMonths)
         && global::Meteroid.Equality.Equal(Source, other.Source)
-        && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
-        && global::Meteroid.Equality.Equal(UpliftPercent, other.UpliftPercent)
+        && global::Meteroid.Equality.Equal(Subscription, other.Subscription)
+        && global::Meteroid.Equality.Equal(Term, other.Term)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(AutoRenew));
-        hash.Add(global::Meteroid.Equality.Hash(Currency));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
         hash.Add(global::Meteroid.Equality.Hash(DaysBefore));
         hash.Add(global::Meteroid.Equality.Hash(Mode));
-        hash.Add(global::Meteroid.Equality.Hash(MrrCents));
-        hash.Add(global::Meteroid.Equality.Hash(NoticeDays));
+        hash.Add(global::Meteroid.Equality.Hash(Mrr));
+        hash.Add(global::Meteroid.Equality.Hash(NotifiedAt));
         hash.Add(global::Meteroid.Equality.Hash(OptOutDeadline));
-        hash.Add(global::Meteroid.Equality.Hash(PlanName));
         hash.Add(global::Meteroid.Equality.Hash(RenewalDate));
-        hash.Add(global::Meteroid.Equality.Hash(RenewalMonths));
         hash.Add(global::Meteroid.Equality.Hash(Source));
-        hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
-        hash.Add(global::Meteroid.Equality.Hash(UpliftPercent));
+        hash.Add(global::Meteroid.Equality.Hash(Subscription));
+        hash.Add(global::Meteroid.Equality.Hash(Term));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

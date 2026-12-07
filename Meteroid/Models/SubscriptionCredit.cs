@@ -10,19 +10,21 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// Credit on account that only one subscription can use.
+/// Credit that only one subscription can use.
 /// </summary>
 public sealed partial record SubscriptionCredit
 {
     /// <summary>
-    /// In minor units of the wallet.
+    /// Its credit on account, in minor units of the wallet.
     /// </summary>
     [JsonPropertyName("credit_on_account")]
     public required long CreditOnAccount { get; init; }
 
-    /// <summary>The <c>subscription_id</c> property.</summary>
-    [JsonPropertyName("subscription_id")]
-    public required string SubscriptionId { get; init; }
+    /// <summary>
+    /// The subscription it pays the charges of.
+    /// </summary>
+    [JsonPropertyName("subscription")]
+    public required SubscriptionRef Subscription { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -34,7 +36,7 @@ public sealed partial record SubscriptionCredit
     public bool Equals(SubscriptionCredit? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(CreditOnAccount, other.CreditOnAccount)
-        && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
+        && global::Meteroid.Equality.Equal(Subscription, other.Subscription)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -42,7 +44,7 @@ public sealed partial record SubscriptionCredit
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(CreditOnAccount));
-        hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
+        hash.Add(global::Meteroid.Equality.Hash(Subscription));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

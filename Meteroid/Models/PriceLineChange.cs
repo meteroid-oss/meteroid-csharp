@@ -11,35 +11,35 @@ namespace Meteroid.Models;
 [JsonConverter(typeof(StringEnumConverter<PriceLineChange>))]
 public readonly partial record struct PriceLineChange(string Value) : IStringEnum<PriceLineChange>
 {
-    /// <summary><c>REPRICED</c></summary>
-    public static PriceLineChange Repriced { get; } = new("REPRICED");
+    /// <summary><c>repriced</c></summary>
+    public static PriceLineChange Repriced { get; } = new("repriced");
 
-    /// <summary><c>KEPT</c></summary>
-    public static PriceLineChange Kept { get; } = new("KEPT");
+    /// <summary><c>kept</c></summary>
+    public static PriceLineChange Kept { get; } = new("kept");
 
-    /// <summary><c>ADDED</c></summary>
-    public static PriceLineChange Added { get; } = new("ADDED");
+    /// <summary><c>added</c></summary>
+    public static PriceLineChange Added { get; } = new("added");
 
-    /// <summary><c>REMOVED</c></summary>
-    public static PriceLineChange Removed { get; } = new("REMOVED");
+    /// <summary><c>removed</c></summary>
+    public static PriceLineChange Removed { get; } = new("removed");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "REPRICED" or "KEPT" or "ADDED" or "REMOVED";
+    public bool IsKnown => Value is "repriced" or "kept" or "added" or "removed";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>REPRICED</c></summary>
-        public const string Repriced = "REPRICED";
+        /// <summary><c>repriced</c></summary>
+        public const string Repriced = "repriced";
 
-        /// <summary><c>KEPT</c></summary>
-        public const string Kept = "KEPT";
+        /// <summary><c>kept</c></summary>
+        public const string Kept = "kept";
 
-        /// <summary><c>ADDED</c></summary>
-        public const string Added = "ADDED";
+        /// <summary><c>added</c></summary>
+        public const string Added = "added";
 
-        /// <summary><c>REMOVED</c></summary>
-        public const string Removed = "REMOVED";
+        /// <summary><c>removed</c></summary>
+        public const string Removed = "removed";
     }
 
     static PriceLineChange IStringEnum<PriceLineChange>.FromValue(string value) => new(value);

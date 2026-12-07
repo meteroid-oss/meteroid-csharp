@@ -5,41 +5,43 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// Where a top-up stands: <c>succeeded</c> (paid, the credit granted), <c>pending</c> (the charge is
+/// settling), <c>requires_customer_action</c> (the customer authenticates or pays at <c>checkout_url</c>)
+/// or <c>awaiting_payment</c> (the invoice is issued; the credit is granted once it is paid).
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<TopUpStatus>))]
 public readonly partial record struct TopUpStatus(string Value) : IStringEnum<TopUpStatus>
 {
-    /// <summary><c>SUCCEEDED</c></summary>
-    public static TopUpStatus Succeeded { get; } = new("SUCCEEDED");
+    /// <summary><c>succeeded</c></summary>
+    public static TopUpStatus Succeeded { get; } = new("succeeded");
 
-    /// <summary><c>PENDING</c></summary>
-    public static TopUpStatus Pending { get; } = new("PENDING");
+    /// <summary><c>pending</c></summary>
+    public static TopUpStatus Pending { get; } = new("pending");
 
-    /// <summary><c>REQUIRES_CUSTOMER_ACTION</c></summary>
-    public static TopUpStatus RequiresCustomerAction { get; } = new("REQUIRES_CUSTOMER_ACTION");
+    /// <summary><c>requires_customer_action</c></summary>
+    public static TopUpStatus RequiresCustomerAction { get; } = new("requires_customer_action");
 
-    /// <summary><c>AWAITING_PAYMENT</c></summary>
-    public static TopUpStatus AwaitingPayment { get; } = new("AWAITING_PAYMENT");
+    /// <summary><c>awaiting_payment</c></summary>
+    public static TopUpStatus AwaitingPayment { get; } = new("awaiting_payment");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "SUCCEEDED" or "PENDING" or "REQUIRES_CUSTOMER_ACTION" or "AWAITING_PAYMENT";
+    public bool IsKnown => Value is "succeeded" or "pending" or "requires_customer_action" or "awaiting_payment";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>SUCCEEDED</c></summary>
-        public const string Succeeded = "SUCCEEDED";
+        /// <summary><c>succeeded</c></summary>
+        public const string Succeeded = "succeeded";
 
-        /// <summary><c>PENDING</c></summary>
-        public const string Pending = "PENDING";
+        /// <summary><c>pending</c></summary>
+        public const string Pending = "pending";
 
-        /// <summary><c>REQUIRES_CUSTOMER_ACTION</c></summary>
-        public const string RequiresCustomerAction = "REQUIRES_CUSTOMER_ACTION";
+        /// <summary><c>requires_customer_action</c></summary>
+        public const string RequiresCustomerAction = "requires_customer_action";
 
-        /// <summary><c>AWAITING_PAYMENT</c></summary>
-        public const string AwaitingPayment = "AWAITING_PAYMENT";
+        /// <summary><c>awaiting_payment</c></summary>
+        public const string AwaitingPayment = "awaiting_payment";
     }
 
     static TopUpStatus IStringEnum<TopUpStatus>.FromValue(string value) => new(value);

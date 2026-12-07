@@ -9,66 +9,38 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>WalletBalanceLowEvent</c> object.</summary>
+/// <summary>
+/// The payload of <c>wallet.balance_low</c> in API v2's shape, sent to an endpoint whose <c>api_version</c> is <c>2026-12-04</c> or later; <c>data</c> is a <c>WalletBalanceLowEventData</c>.
+/// </summary>
 public sealed partial record WalletBalanceLowEvent
 {
     /// <summary>
-    /// The balance when it fell below <c>threshold</c>, in minor units: the wallet's <c>balance</c>, all
-    /// its credit on account net of the unbilled usage it pays, including credit that belongs to
-    /// a subscription or is limited to usage or products. Sent once per crossing, for the lowest
-    /// threshold crossed; it re-arms once the balance is back at the threshold. Because that
-    /// credit counts here and not in <c>wallet.depleted</c>, a wallet can be depleted without this
-    /// event firing.
+    /// The version the payload is rendered at: the endpoint's <c>api_version</c> when the event was processed.
     /// </summary>
-    [JsonPropertyName("balance")]
-    public required long Balance { get; init; }
+    [JsonPropertyName("api_version")]
+    public required string ApiVersion { get; init; }
 
     /// <summary>
-    /// The credit unit (its code) the amounts are in; absent for a currency.
+    /// When the event was recorded.
     /// </summary>
-    [JsonPropertyName("credit_unit")]
-    public string? CreditUnit { get; init; }
+    [JsonPropertyName("created_at")]
+    public required DateTimeOffset CreatedAt { get; init; }
+
+    /// <summary>The <c>data</c> property.</summary>
+    [JsonPropertyName("data")]
+    public required WalletBalanceLowEventData Data { get; init; }
 
     /// <summary>
-    /// Decimal places of <c>credit_unit</c>: amounts are integers of 10^-precision credit.
+    /// The event's id, also its <c>webhook-id</c> header: the same on every retry and to every endpoint.
     /// </summary>
-    [JsonPropertyName("credit_unit_precision")]
-    public int? CreditUnitPrecision { get; init; }
-
-    /// <summary>
-    /// Absent when the amounts are in a credit unit.
-    /// </summary>
-    [JsonPropertyName("currency")]
-    public string? Currency { get; init; }
-
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
-
-    /// <summary>
-    /// The part of <c>balance</c> that pays any charge of any subscription: what automatic top-ups
-    /// refill and <c>wallet.depleted</c> watches. Absent on events recorded before it was reported.
-    /// </summary>
-    [JsonPropertyName("shared_balance")]
-    public long? SharedBalance { get; init; }
-
-    /// <summary>
-    /// The low-balance threshold crossed, in the same minor units.
-    /// </summary>
-    [JsonPropertyName("threshold")]
-    public required long Threshold { get; init; }
-
-    /// <summary>The <c>id</c> property.</summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
-    /// <summary>The <c>timestamp</c> property.</summary>
-    [JsonPropertyName("timestamp")]
-    public required DateTimeOffset Timestamp { get; init; }
-
-    /// <summary>The <c>type</c> property.</summary>
+    /// <summary>
+    /// The event type, which tells the payloads of <c>WebhookEvent</c> apart.
+    /// </summary>
     [JsonPropertyName("type")]
-    public required EventType Type { get; init; }
+    public string Type { get; init; } = "wallet.balance_low";
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -79,15 +51,10 @@ public sealed partial record WalletBalanceLowEvent
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(WalletBalanceLowEvent? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(Balance, other.Balance)
-        && global::Meteroid.Equality.Equal(CreditUnit, other.CreditUnit)
-        && global::Meteroid.Equality.Equal(CreditUnitPrecision, other.CreditUnitPrecision)
-        && global::Meteroid.Equality.Equal(Currency, other.Currency)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
-        && global::Meteroid.Equality.Equal(SharedBalance, other.SharedBalance)
-        && global::Meteroid.Equality.Equal(Threshold, other.Threshold)
+        && global::Meteroid.Equality.Equal(ApiVersion, other.ApiVersion)
+        && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
+        && global::Meteroid.Equality.Equal(Data, other.Data)
         && global::Meteroid.Equality.Equal(Id, other.Id)
-        && global::Meteroid.Equality.Equal(Timestamp, other.Timestamp)
         && global::Meteroid.Equality.Equal(Type, other.Type)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
@@ -95,15 +62,10 @@ public sealed partial record WalletBalanceLowEvent
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(Balance));
-        hash.Add(global::Meteroid.Equality.Hash(CreditUnit));
-        hash.Add(global::Meteroid.Equality.Hash(CreditUnitPrecision));
-        hash.Add(global::Meteroid.Equality.Hash(Currency));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
-        hash.Add(global::Meteroid.Equality.Hash(SharedBalance));
-        hash.Add(global::Meteroid.Equality.Hash(Threshold));
+        hash.Add(global::Meteroid.Equality.Hash(ApiVersion));
+        hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
+        hash.Add(global::Meteroid.Equality.Hash(Data));
         hash.Add(global::Meteroid.Equality.Hash(Id));
-        hash.Add(global::Meteroid.Equality.Hash(Timestamp));
         hash.Add(global::Meteroid.Equality.Hash(Type));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();

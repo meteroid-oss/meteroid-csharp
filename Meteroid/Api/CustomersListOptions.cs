@@ -12,25 +12,44 @@ namespace Meteroid;
 public sealed record CustomersListOptions
 {
     /// <summary>
-    /// Sort order. Format: <c>column.direction</c>. Allowed columns: <c>name</c>, <c>email</c>, <c>alias</c>, <c>created_at</c>. Direction: <c>asc</c> or <c>desc</c>. Default: <c>created_at.desc</c>.
+    /// Matched anywhere in the name, the external id or the email, ignoring case.
     /// </summary>
-    public string? OrderBy { get; init; }
-
-    /// <summary>
-    /// Page number (0-indexed)
-    /// </summary>
-    public int? Page { get; init; }
-
-    /// <summary>
-    /// Number of items per page
-    /// </summary>
-    public int? PerPage { get; init; }
-
-    /// <summary>The <c>search</c> query parameter.</summary>
     public string? Search { get; init; }
 
     /// <summary>
-    /// Flattened into the list's query, a value reads as text: parsed from it.
+    /// The archived customers too; <c>false</c> by default.
     /// </summary>
-    public bool? Archived { get; init; }
+    public bool? IncludeArchived { get; init; }
+
+    /// <summary>
+    /// Only those changed after this moment (RFC 3339), to sync changes since a last read. A
+    /// change can commit under a time earlier than one already read: ask from the latest
+    /// <c>updated_at</c> read minus 5 minutes, and skip what reads again unchanged.
+    /// </summary>
+    public DateTimeOffset? UpdatedAfter { get; init; }
+
+    /// <summary>
+    /// Only those created after this moment (RFC 3339).
+    /// </summary>
+    public DateTimeOffset? CreatedAfter { get; init; }
+
+    /// <summary>
+    /// Only those created before this moment (RFC 3339).
+    /// </summary>
+    public DateTimeOffset? CreatedBefore { get; init; }
+
+    /// <summary>
+    /// How many items, 1 to 100; 20 by default.
+    /// </summary>
+    public int? Limit { get; init; }
+
+    /// <summary>
+    /// The <c>next_cursor</c> of the previous page; omit it for the first page. Send it back as is, with the same filters and <c>order</c>: pages never repeat or skip an item as the list changes. A cursor from another list is refused (<c>422 validation_failed</c>, <c>invalid</c> at <c>after</c>).
+    /// </summary>
+    public string? After { get; init; }
+
+    /// <summary>
+    /// <c>desc</c>, newest first (the default), or <c>asc</c>, oldest first.
+    /// </summary>
+    public Order? Order { get; init; }
 }

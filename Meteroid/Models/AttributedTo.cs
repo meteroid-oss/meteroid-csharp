@@ -10,9 +10,9 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// <c>customer</c>: the customer's own subscriptions bill every event. <c>type</c>: the subscriptions of the
-/// resource whose key the event carries (<c>property</c>, else the type's keys, canonical first) bill
-/// it; events naming no subscribed resource go to the customer's own subscriptions.
+/// Whose subscriptions bill the metric's events. <c>customer</c>: the customer's own. <c>resource_type</c>:
+/// the subscriptions of the resource whose key the event carries (<c>property</c>, else the type's
+/// keys, canonical first); an event naming no subscribed resource goes to the customer's own.
 /// </summary>
 /// <remarks>
 /// Match on the nested variant records. <see cref="Unrecognized"/> holds variants added to the API
@@ -23,40 +23,40 @@ public abstract partial record AttributedTo
 {
     private AttributedTo() { }
 
-    /// <summary>The <c>kind</c> tag of this variant.</summary>
-    public abstract string Kind { get; }
+    /// <summary>The <c>type</c> tag of this variant.</summary>
+    public abstract string Type { get; }
 
     /// <summary>The <c>customer</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
-    public sealed record Customer(AttributedToCustomerVariant Value) : AttributedTo
+    public sealed record Customer(CustomerAttribution Value) : AttributedTo
     {
         /// <inheritdoc/>
-        public override string Kind => "customer";
+        public override string Type => "customer";
     }
 
     /// <summary>Wraps <paramref name="value"/> in <see cref="Customer"/>.</summary>
     /// <param name="value">The fields of the variant.</param>
-    public static implicit operator AttributedTo(AttributedToCustomerVariant value) => new Customer(value);
+    public static implicit operator AttributedTo(CustomerAttribution value) => new Customer(value);
 
-    /// <summary>The <c>type</c> variant.</summary>
+    /// <summary>The <c>resource_type</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
-    public sealed record Type(AttributedToTypeVariant Value) : AttributedTo
+    public sealed record ResourceType(ResourceTypeAttribution Value) : AttributedTo
     {
         /// <inheritdoc/>
-        public override string Kind => "type";
+        public override string Type => "resource_type";
     }
 
-    /// <summary>Wraps <paramref name="value"/> in <see cref="Type"/>.</summary>
+    /// <summary>Wraps <paramref name="value"/> in <see cref="ResourceType"/>.</summary>
     /// <param name="value">The fields of the variant.</param>
-    public static implicit operator AttributedTo(AttributedToTypeVariant value) => new Type(value);
+    public static implicit operator AttributedTo(ResourceTypeAttribution value) => new ResourceType(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
-    /// <param name="Tag">The <c>kind</c> of the variant.</param>
+    /// <param name="Tag">The <c>type</c> of the variant.</param>
     /// <param name="Raw">The whole JSON object.</param>
     public sealed record Unrecognized(string Tag, JsonElement Raw) : AttributedTo
     {
         /// <inheritdoc/>
-        public override string Kind => Tag;
+        public override string Type => Tag;
 
         /// <inheritdoc/>
         public bool Equals(Unrecognized? other) =>
@@ -76,10 +76,10 @@ internal sealed class AttributedToConverter : JsonConverter<AttributedTo>
     {
         using var document = JsonDocument.ParseValue(ref reader);
         var root = document.RootElement;
-        return Json.Tag(root, "kind") switch
+        return Json.Tag(root, "type") switch
         {
-            "customer" => new AttributedTo.Customer(Json.Deserialize<AttributedToCustomerVariant>(root, options)),
-            "type" => new AttributedTo.Type(Json.Deserialize<AttributedToTypeVariant>(root, options)),
+            "customer" => new AttributedTo.Customer(Json.Deserialize<CustomerAttribution>(root, options)),
+            "resource_type" => new AttributedTo.ResourceType(Json.Deserialize<ResourceTypeAttribution>(root, options)),
             var tag => new AttributedTo.Unrecognized(tag ?? string.Empty, root.Clone()),
         };
     }
@@ -97,10 +97,10 @@ internal sealed class AttributedToConverter : JsonConverter<AttributedTo>
             case AttributedTo.Customer variant:
                 fields.AddRange(Json.ToObject(variant.Value, options));
                 break;
-            case AttributedTo.Type variant:
+            case AttributedTo.ResourceType variant:
                 fields.AddRange(Json.ToObject(variant.Value, options));
                 break;
         }
-        Json.WriteTagged(writer, "kind", value.Kind, fields, options);
+        Json.WriteTagged(writer, "type", value.Type, fields, options);
     }
 }

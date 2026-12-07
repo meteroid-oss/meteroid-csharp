@@ -21,17 +21,22 @@ public interface IProductFamiliesApi
     /// <summary>
     /// List product families
     /// </summary>
+    /// <remarks>
+    /// The tenant's product families newest first unless <c>order=asc</c>, paged by cursor. Archived ones
+    /// are left out unless <c>include_archived</c>.
+    /// </remarks>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>Awaited, the first <see cref="ProductFamiliesListPage"/>; enumerated with <c>await foreach</c>,
     /// every item of every page, each page fetched as the enumeration reaches it.</returns>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     AsyncPager<ProductFamiliesListPage, ProductFamily> ListAsync(
         ProductFamiliesListOptions? options = null,
         RequestOptions? requestOptions = null,
@@ -39,40 +44,126 @@ public interface IProductFamiliesApi
     );
 
     /// <summary>
-    /// Create product family
+    /// Create a product family
     /// </summary>
-    /// <param name="productFamilyCreateRequest">The request body.</param>
+    /// <remarks>
+    /// A new product line, live, taking products, plans and metrics.
+    /// </remarks>
+    /// <param name="createProductFamily">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<ProductFamily> CreateAsync(
-        ProductFamilyCreateRequest productFamilyCreateRequest,
+        CreateProductFamily createProductFamily,
+        ProductFamiliesCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Get product family
+    /// Get a product family
     /// </summary>
     /// <remarks>
-    /// Retrieve a single product family by ID or alias.
+    /// By id or code, archived or not.
     /// </remarks>
-    /// <param name="idOrAlias">The <c>id_or_alias</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
-    /// <exception cref="ApiException">Any other status: <c>Error</c> is the <see cref="Models.RestErrorResponse"/> body.</exception>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<ProductFamily> RetrieveAsync(
-        string idOrAlias,
+        string idOrCode,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Update a product family
+    /// </summary>
+    /// <remarks>
+    /// A JSON merge patch of its name; the code never changes.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="updateProductFamily">The request body.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<ProductFamily> UpdateAsync(
+        string idOrCode,
+        UpdateProductFamily updateProductFamily,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Archive a product family
+    /// </summary>
+    /// <remarks>
+    /// Off the catalog for new products, plans and metrics; what is in it keeps selling and
+    /// billing, and its pricing page is still read.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<ProductFamily> ArchiveAsync(
+        string idOrCode,
+        ProductFamiliesArchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Unarchive a product family
+    /// </summary>
+    /// <remarks>
+    /// It takes new products, plans and metrics again. Unarchiving a live family changes nothing.
+    /// </remarks>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<ProductFamily> UnarchiveAsync(
+        string idOrCode,
+        ProductFamiliesUnarchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -85,28 +176,66 @@ public interface IProductFamiliesApiWithRawResponse
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<ProductFamilyListResponse>> ListAsync(
+    Task<ApiResponse<ProductFamilyList>> ListAsync(
         ProductFamiliesListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IProductFamiliesApi.CreateAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="productFamilyCreateRequest">The request body.</param>
+    /// <param name="createProductFamily">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<ProductFamily>> CreateAsync(
-        ProductFamilyCreateRequest productFamilyCreateRequest,
+        CreateProductFamily createProductFamily,
+        ProductFamiliesCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary><see cref="IProductFamiliesApi.RetrieveAsync"/>, with the status and headers of the response.</summary>
-    /// <param name="idOrAlias">The <c>id_or_alias</c> path parameter.</param>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<ProductFamily>> RetrieveAsync(
-        string idOrAlias,
+        string idOrCode,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="IProductFamiliesApi.UpdateAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="updateProductFamily">The request body.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<ProductFamily>> UpdateAsync(
+        string idOrCode,
+        UpdateProductFamily updateProductFamily,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="IProductFamiliesApi.ArchiveAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<ProductFamily>> ArchiveAsync(
+        string idOrCode,
+        ProductFamiliesArchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="IProductFamiliesApi.UnarchiveAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<ProductFamily>> UnarchiveAsync(
+        string idOrCode,
+        ProductFamiliesUnarchiveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -132,41 +261,82 @@ public sealed partial class ProductFamiliesApi : IProductFamiliesApi
         CancellationToken cancellationToken = default
     )
     {
-        return Paging.Numbered<ProductFamiliesListPage, ProductFamilyListResponse, ProductFamily>(
-            options?.Page ?? 0,
-            0,
-            pages: true,
-            (param, ct) => WithRawResponse.ListAsync((options ?? new()) with { Page = (int)param }, requestOptions, ct),
+        return Paging.Cursor<ProductFamiliesListPage, ProductFamilyList, ProductFamily>(
+            options?.After,
+            (cursor, ct) => WithRawResponse.ListAsync((options ?? new()) with { After = cursor }, requestOptions, ct),
             (body, items, next) => new(body, items, next),
             body => body.Data,
-            null,
-            body => (long?)body.PaginationMeta?.TotalPages,
+            body => body.HasMore,
+            (body, _) => body.NextCursor,
             cancellationToken
         );
     }
 
     /// <inheritdoc/>
     public async Task<ProductFamily> CreateAsync(
-        ProductFamilyCreateRequest productFamilyCreateRequest,
+        CreateProductFamily createProductFamily,
+        ProductFamiliesCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .CreateAsync(productFamilyCreateRequest, requestOptions, cancellationToken)
+            .CreateAsync(createProductFamily, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
 
     /// <inheritdoc/>
     public async Task<ProductFamily> RetrieveAsync(
-        string idOrAlias,
+        string idOrCode,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .RetrieveAsync(idOrAlias, requestOptions, cancellationToken)
+            .RetrieveAsync(idOrCode, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<ProductFamily> UpdateAsync(
+        string idOrCode,
+        UpdateProductFamily updateProductFamily,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .UpdateAsync(idOrCode, updateProductFamily, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<ProductFamily> ArchiveAsync(
+        string idOrCode,
+        ProductFamiliesArchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .ArchiveAsync(idOrCode, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<ProductFamily> UnarchiveAsync(
+        string idOrCode,
+        ProductFamiliesUnarchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .UnarchiveAsync(idOrCode, options, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
@@ -183,29 +353,30 @@ public sealed class ProductFamiliesApiWithRawResponse : IProductFamiliesApiWithR
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<ProductFamilyListResponse>> ListAsync(
+    public Task<ApiResponse<ProductFamilyList>> ListAsync(
         ProductFamiliesListOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        var request = new ApiRequest(HttpMethod.Get, "/api/v1/product_families", "product_families.list");
+        var request = new ApiRequest(HttpMethod.Get, "/api/v2/product-families", "product_families.list");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.AddQuery("order_by", options?.OrderBy);
-        request.AddQuery("page", options?.Page);
-        request.AddQuery("per_page", options?.PerPage);
-        request.AddQuery("search", options?.Search);
+        request.AddQuery("include_archived", options?.IncludeArchived);
+        request.AddQuery("limit", options?.Limit);
+        request.AddQuery("after", options?.After);
+        request.AddQuery("order", options?.Order);
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.ProductFamilyListResponse,
+            MeteroidJsonContext.Default.ProductFamilyList,
             requestOptions,
             cancellationToken
         );
@@ -213,24 +384,28 @@ public sealed class ProductFamiliesApiWithRawResponse : IProductFamiliesApiWithR
 
     /// <inheritdoc/>
     public Task<ApiResponse<ProductFamily>> CreateAsync(
-        ProductFamilyCreateRequest productFamilyCreateRequest,
+        CreateProductFamily createProductFamily,
+        ProductFamiliesCreateOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentNullException.ThrowIfNull(productFamilyCreateRequest);
+        ArgumentNullException.ThrowIfNull(createProductFamily);
 
-        var request = new ApiRequest(HttpMethod.Post, "/api/v1/product_families", "product_families.create");
+        var request = new ApiRequest(HttpMethod.Post, "/api/v2/product-families", "product_families.create");
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
-        request.SetJsonBody(productFamilyCreateRequest, MeteroidJsonContext.Default.ProductFamilyCreateRequest);
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(createProductFamily, MeteroidJsonContext.Default.CreateProductFamily);
         return _transport.SendJsonAsync(
             request,
             MeteroidJsonContext.Default.ProductFamily,
@@ -241,27 +416,136 @@ public sealed class ProductFamiliesApiWithRawResponse : IProductFamiliesApiWithR
 
     /// <inheritdoc/>
     public Task<ApiResponse<ProductFamily>> RetrieveAsync(
-        string idOrAlias,
+        string idOrCode,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(idOrAlias);
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
 
         var request = new ApiRequest(
             HttpMethod.Get,
-            $"/api/v1/product_families/{Uri.EscapeDataString(idOrAlias)}",
+            $"/api/v2/product-families/{Uri.EscapeDataString(idOrCode)}",
             "product_families.retrieve"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
-            new("400", MeteroidJsonContext.Default.RestErrorResponse),
-            new("401", MeteroidJsonContext.Default.RestErrorResponse),
-            new("429", MeteroidJsonContext.Default.RestErrorResponse),
-            new("500", MeteroidJsonContext.Default.RestErrorResponse),
-            new("503", MeteroidJsonContext.Default.RestErrorResponse),
-            new("default", MeteroidJsonContext.Default.RestErrorResponse),
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
         };
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.ProductFamily,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<ProductFamily>> UpdateAsync(
+        string idOrCode,
+        UpdateProductFamily updateProductFamily,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
+        ArgumentNullException.ThrowIfNull(updateProductFamily);
+
+        var request = new ApiRequest(
+            HttpMethod.Patch,
+            $"/api/v2/product-families/{Uri.EscapeDataString(idOrCode)}",
+            "product_families.update"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetJsonBody(updateProductFamily, MeteroidJsonContext.Default.UpdateProductFamily);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.ProductFamily,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<ProductFamily>> ArchiveAsync(
+        string idOrCode,
+        ProductFamiliesArchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
+
+        var request = new ApiRequest(
+            HttpMethod.Post,
+            $"/api/v2/product-families/{Uri.EscapeDataString(idOrCode)}/archive",
+            "product_families.archive"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.ProductFamily,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<ProductFamily>> UnarchiveAsync(
+        string idOrCode,
+        ProductFamiliesUnarchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrCode);
+
+        var request = new ApiRequest(
+            HttpMethod.Post,
+            $"/api/v2/product-families/{Uri.EscapeDataString(idOrCode)}/unarchive",
+            "product_families.unarchive"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
         return _transport.SendJsonAsync(
             request,
             MeteroidJsonContext.Default.ProductFamily,
@@ -271,24 +555,27 @@ public sealed class ProductFamiliesApiWithRawResponse : IProductFamiliesApiWithR
     }
 }
 
-/// <summary>A page of <see cref="ProductFamiliesApi.ListAsync"/>: its <see cref="ProductFamilyListResponse"/> body,
+/// <summary>A page of <see cref="ProductFamiliesApi.ListAsync"/>: its <see cref="ProductFamilyList"/> body,
 /// whose properties it repeats, and the paging members.</summary>
-public sealed class ProductFamiliesListPage : Page<ProductFamiliesListPage, ProductFamilyListResponse, ProductFamily>
+public sealed class ProductFamiliesListPage : Page<ProductFamiliesListPage, ProductFamilyList, ProductFamily>
 {
     /// <summary>A page of <paramref name="items"/> from <paramref name="body"/>, for fakes of the operation in tests.</summary>
     /// <param name="body">The decoded response body.</param>
     /// <param name="items">The items of the page.</param>
     /// <param name="next">Fetches the next page; <c>null</c> on the last page.</param>
     public ProductFamiliesListPage(
-        ProductFamilyListResponse body,
+        ProductFamilyList body,
         IReadOnlyList<ProductFamily> items,
         Func<CancellationToken, Task<ProductFamiliesListPage>>? next = null
     )
         : base(body, items, next) { }
 
-    /// <inheritdoc cref="ProductFamilyListResponse.Data"/>
+    /// <inheritdoc cref="ProductFamilyList.Data"/>
     public IReadOnlyList<ProductFamily> Data => Body.Data;
 
-    /// <inheritdoc cref="ProductFamilyListResponse.PaginationMeta"/>
-    public PaginationResponse PaginationMeta => Body.PaginationMeta;
+    /// <inheritdoc cref="ProductFamilyList.HasMore"/>
+    public bool HasMore => Body.HasMore;
+
+    /// <inheritdoc cref="ProductFamilyList.NextCursor"/>
+    public string? NextCursor => Body.NextCursor;
 }

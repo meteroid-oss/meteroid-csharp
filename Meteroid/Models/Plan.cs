@@ -9,125 +9,102 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>Plan</c> object.</summary>
+/// <summary>
+/// A plan: a price sheet sold in versions. Its live fields (name, description, listing) change
+/// in place; what it bills is in its versions, written through a draft and published.
+/// </summary>
 public sealed partial record Plan
 {
-    /// <summary>The <c>available_parameters</c> property.</summary>
-    [JsonPropertyName("available_parameters")]
-    public required AvailableParameters AvailableParameters { get; init; }
+    /// <summary>
+    /// The number of the version new subscriptions get.
+    /// </summary>
+    [JsonPropertyName("active_version")]
+    public int? ActiveVersion { get; init; }
 
-    /// <summary>The <c>billing_cycles</c> property.</summary>
-    [JsonPropertyName("billing_cycles")]
-    public int? BillingCycles { get; init; }
+    /// <summary>
+    /// <c>status</c> is <c>archived</c>, as every archivable resource says it.
+    /// </summary>
+    [JsonPropertyName("archived")]
+    public required bool Archived { get; init; }
 
-    /// <summary>The <c>created_at</c> property.</summary>
+    /// <summary>
+    /// Unique per tenant, immutable; paths take it in place of the id.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public required string Code { get; init; }
+
+    /// <summary>
+    /// When the plan was created.
+    /// </summary>
     [JsonPropertyName("created_at")]
     public required DateTimeOffset CreatedAt { get; init; }
 
     /// <summary>
-    /// What usage does once the credit it draws on runs out. Absent on a draft whose rule was not
-    /// chosen yet: publishing sets the default (<c>pause</c> when the version grants credit or prices
-    /// usage in a credit unit, <c>invoice</c> otherwise).
+    /// What the plan is, in the tenant's words.
     /// </summary>
-    [JsonPropertyName("credit_exhausted_rule")]
-    public CreditExhaustedRule? CreditExhaustedRule { get; init; }
-
-    /// <summary>The <c>currency</c> property.</summary>
-    [JsonPropertyName("currency")]
-    public required Currency Currency { get; init; }
-
-    /// <summary>The <c>description</c> property.</summary>
     [JsonPropertyName("description")]
     public string? Description { get; init; }
 
-    /// <summary>The <c>entitlements</c> property.</summary>
-    [JsonPropertyName("entitlements")]
-    public IReadOnlyList<Entitlement>? Entitlements { get; init; }
+    /// <summary>
+    /// The product family it is sold in.
+    /// </summary>
+    [JsonPropertyName("family")]
+    public required ProductFamilyRef Family { get; init; }
 
-    /// <summary>The <c>id</c> property.</summary>
+    /// <summary>
+    /// A draft is being written: read it with <c>?version=draft</c>.
+    /// </summary>
+    [JsonPropertyName("has_draft")]
+    public required bool HasDraft { get; init; }
+
+    /// <summary>
+    /// The plan's id, <c>plan_…</c>.
+    /// </summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
     /// <summary>
-    /// Subscriptions to this plan are issued a software license automatically.
+    /// How it reads on its family's pricing page and self-serve ladder.
     /// </summary>
-    [JsonPropertyName("issues_license")]
-    public bool? IssuesLicense { get; init; }
+    [JsonPropertyName("listing")]
+    public required Listing Listing { get; init; }
 
     /// <summary>
-    /// Plan-level minimum commitment. When a billing period's charges in scope, before discounts,
-    /// total less than <c>minimum_commitment.amount</c>, the invoice that closes the period adds a
-    /// "Minimum commitment" true-up line for the difference. A partial period is prorated by day.
+    /// What a buyer reads, on the pricing page, the portal and invoices.
     /// </summary>
-    [JsonPropertyName("minimum_commitment")]
-    public MinimumCommitment? MinimumCommitment { get; init; }
-
-    /// <summary>The <c>name</c> property.</summary>
     [JsonPropertyName("name")]
     public required string Name { get; init; }
 
-    /// <summary>The <c>net_terms</c> property.</summary>
-    [JsonPropertyName("net_terms")]
-    public required int NetTerms { get; init; }
+    /// <summary>
+    /// Its start offer, the same on every version: a trial, grants or both; absent when it has
+    /// none.
+    /// </summary>
+    [JsonPropertyName("offer")]
+    public PlanOffer? Offer { get; init; }
 
     /// <summary>
-    /// What a buyer picks when buying the plan, e.g. "Annual"; the first is the default. Pass an
-    /// option's <c>alias</c> as <c>option</c> when creating a subscription or a checkout session.
+    /// The resource type its subscriptions are for; none: the customer.
     /// </summary>
-    [JsonPropertyName("options")]
-    public IReadOnlyList<PlanOption>? Options { get; init; }
-
-    /// <summary>The <c>period_start_day</c> property.</summary>
-    [JsonPropertyName("period_start_day")]
-    public int? PeriodStartDay { get; init; }
-
-    /// <summary>The <c>plan_type</c> property.</summary>
-    [JsonPropertyName("plan_type")]
-    public required PlanTypeEnum PlanType { get; init; }
-
-    /// <summary>The <c>price_components</c> property.</summary>
-    [JsonPropertyName("price_components")]
-    public required IReadOnlyList<PriceComponent> PriceComponents { get; init; }
-
-    /// <summary>The <c>product_family</c> property.</summary>
-    [JsonPropertyName("product_family")]
-    public required ProductFamily ProductFamily { get; init; }
-
-    /// <summary>The <c>self_service_rank</c> property.</summary>
-    [JsonPropertyName("self_service_rank")]
-    public int? SelfServiceRank { get; init; }
+    [JsonPropertyName("sold_for")]
+    public ResourceTypeRef? SoldFor { get; init; }
 
     /// <summary>
-    /// The resource type its subscriptions are for; absent for the customer. A mismatch at
-    /// subscription creation is a warning, never a refusal.
+    /// Draft, active, inactive or archived.
     /// </summary>
-    [JsonPropertyName("sold_for_resource_type_id")]
-    public string? SoldForResourceTypeId { get; init; }
-
-    /// <summary>The <c>status</c> property.</summary>
     [JsonPropertyName("status")]
-    public required PlanStatusEnum Status { get; init; }
+    public required PlanStatus Status { get; init; }
 
     /// <summary>
-    /// The plan's amounts are quoted tax-included ("9.99 incl. VAT"): tax is carved out of
-    /// them at invoice time instead of being added on top, so the customer pays the quoted
-    /// price whatever rate applies. A customer who bears no tax (reverse charge, exempt,
-    /// export) still pays it in full. Defaults to <c>false</c>.
+    /// Standard, free or custom.
     /// </summary>
-    [JsonPropertyName("tax_inclusive")]
-    public required bool TaxInclusive { get; init; }
+    [JsonPropertyName("type")]
+    public required PlanType Type { get; init; }
 
-    /// <summary>The <c>trial</c> property.</summary>
-    [JsonPropertyName("trial")]
-    public TrialConfig? Trial { get; init; }
-
-    /// <summary>The <c>version</c> property.</summary>
+    /// <summary>
+    /// The version asked (<c>?version=</c>); left out of lists.
+    /// </summary>
     [JsonPropertyName("version")]
-    public required int Version { get; init; }
-
-    /// <summary>The <c>version_id</c> property.</summary>
-    [JsonPropertyName("version_id")]
-    public required string VersionId { get; init; }
+    public PlanVersion? Version { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -138,60 +115,42 @@ public sealed partial record Plan
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(Plan? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(AvailableParameters, other.AvailableParameters)
-        && global::Meteroid.Equality.Equal(BillingCycles, other.BillingCycles)
+        && global::Meteroid.Equality.Equal(ActiveVersion, other.ActiveVersion)
+        && global::Meteroid.Equality.Equal(Archived, other.Archived)
+        && global::Meteroid.Equality.Equal(Code, other.Code)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
-        && global::Meteroid.Equality.Equal(CreditExhaustedRule, other.CreditExhaustedRule)
-        && global::Meteroid.Equality.Equal(Currency, other.Currency)
         && global::Meteroid.Equality.Equal(Description, other.Description)
-        && global::Meteroid.Equality.Equal(Entitlements, other.Entitlements)
+        && global::Meteroid.Equality.Equal(Family, other.Family)
+        && global::Meteroid.Equality.Equal(HasDraft, other.HasDraft)
         && global::Meteroid.Equality.Equal(Id, other.Id)
-        && global::Meteroid.Equality.Equal(IssuesLicense, other.IssuesLicense)
-        && global::Meteroid.Equality.Equal(MinimumCommitment, other.MinimumCommitment)
+        && global::Meteroid.Equality.Equal(Listing, other.Listing)
         && global::Meteroid.Equality.Equal(Name, other.Name)
-        && global::Meteroid.Equality.Equal(NetTerms, other.NetTerms)
-        && global::Meteroid.Equality.Equal(Options, other.Options)
-        && global::Meteroid.Equality.Equal(PeriodStartDay, other.PeriodStartDay)
-        && global::Meteroid.Equality.Equal(PlanType, other.PlanType)
-        && global::Meteroid.Equality.Equal(PriceComponents, other.PriceComponents)
-        && global::Meteroid.Equality.Equal(ProductFamily, other.ProductFamily)
-        && global::Meteroid.Equality.Equal(SelfServiceRank, other.SelfServiceRank)
-        && global::Meteroid.Equality.Equal(SoldForResourceTypeId, other.SoldForResourceTypeId)
+        && global::Meteroid.Equality.Equal(Offer, other.Offer)
+        && global::Meteroid.Equality.Equal(SoldFor, other.SoldFor)
         && global::Meteroid.Equality.Equal(Status, other.Status)
-        && global::Meteroid.Equality.Equal(TaxInclusive, other.TaxInclusive)
-        && global::Meteroid.Equality.Equal(Trial, other.Trial)
+        && global::Meteroid.Equality.Equal(Type, other.Type)
         && global::Meteroid.Equality.Equal(Version, other.Version)
-        && global::Meteroid.Equality.Equal(VersionId, other.VersionId)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(AvailableParameters));
-        hash.Add(global::Meteroid.Equality.Hash(BillingCycles));
+        hash.Add(global::Meteroid.Equality.Hash(ActiveVersion));
+        hash.Add(global::Meteroid.Equality.Hash(Archived));
+        hash.Add(global::Meteroid.Equality.Hash(Code));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
-        hash.Add(global::Meteroid.Equality.Hash(CreditExhaustedRule));
-        hash.Add(global::Meteroid.Equality.Hash(Currency));
         hash.Add(global::Meteroid.Equality.Hash(Description));
-        hash.Add(global::Meteroid.Equality.Hash(Entitlements));
+        hash.Add(global::Meteroid.Equality.Hash(Family));
+        hash.Add(global::Meteroid.Equality.Hash(HasDraft));
         hash.Add(global::Meteroid.Equality.Hash(Id));
-        hash.Add(global::Meteroid.Equality.Hash(IssuesLicense));
-        hash.Add(global::Meteroid.Equality.Hash(MinimumCommitment));
+        hash.Add(global::Meteroid.Equality.Hash(Listing));
         hash.Add(global::Meteroid.Equality.Hash(Name));
-        hash.Add(global::Meteroid.Equality.Hash(NetTerms));
-        hash.Add(global::Meteroid.Equality.Hash(Options));
-        hash.Add(global::Meteroid.Equality.Hash(PeriodStartDay));
-        hash.Add(global::Meteroid.Equality.Hash(PlanType));
-        hash.Add(global::Meteroid.Equality.Hash(PriceComponents));
-        hash.Add(global::Meteroid.Equality.Hash(ProductFamily));
-        hash.Add(global::Meteroid.Equality.Hash(SelfServiceRank));
-        hash.Add(global::Meteroid.Equality.Hash(SoldForResourceTypeId));
+        hash.Add(global::Meteroid.Equality.Hash(Offer));
+        hash.Add(global::Meteroid.Equality.Hash(SoldFor));
         hash.Add(global::Meteroid.Equality.Hash(Status));
-        hash.Add(global::Meteroid.Equality.Hash(TaxInclusive));
-        hash.Add(global::Meteroid.Equality.Hash(Trial));
+        hash.Add(global::Meteroid.Equality.Hash(Type));
         hash.Add(global::Meteroid.Equality.Hash(Version));
-        hash.Add(global::Meteroid.Equality.Hash(VersionId));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

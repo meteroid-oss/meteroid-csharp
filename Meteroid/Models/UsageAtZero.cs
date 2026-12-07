@@ -5,36 +5,37 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// What a customer's usage does once the credit it can use runs out: what the subscription's plan
-/// says (<c>FOLLOW_PLAN</c>), or always or never refused for this customer.
+/// What a customer's usage does once the credit it can use runs out, in the words of a feature's
+/// <c>at_limit</c>: what each subscription's plan says, or for this customer always refused at zero or
+/// always invoiced past it.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<UsageAtZero>))]
 public readonly partial record struct UsageAtZero(string Value) : IStringEnum<UsageAtZero>
 {
-    /// <summary><c>FOLLOW_PLAN</c></summary>
-    public static UsageAtZero FollowPlan { get; } = new("FOLLOW_PLAN");
+    /// <summary><c>follow_plan</c></summary>
+    public static UsageAtZero FollowPlan { get; } = new("follow_plan");
 
-    /// <summary><c>ALWAYS_PAUSE</c></summary>
-    public static UsageAtZero AlwaysPause { get; } = new("ALWAYS_PAUSE");
+    /// <summary><c>deny_new</c></summary>
+    public static UsageAtZero DenyNew { get; } = new("deny_new");
 
-    /// <summary><c>NEVER_PAUSE</c></summary>
-    public static UsageAtZero NeverPause { get; } = new("NEVER_PAUSE");
+    /// <summary><c>allow_and_bill</c></summary>
+    public static UsageAtZero AllowAndBill { get; } = new("allow_and_bill");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "FOLLOW_PLAN" or "ALWAYS_PAUSE" or "NEVER_PAUSE";
+    public bool IsKnown => Value is "follow_plan" or "deny_new" or "allow_and_bill";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>FOLLOW_PLAN</c></summary>
-        public const string FollowPlan = "FOLLOW_PLAN";
+        /// <summary><c>follow_plan</c></summary>
+        public const string FollowPlan = "follow_plan";
 
-        /// <summary><c>ALWAYS_PAUSE</c></summary>
-        public const string AlwaysPause = "ALWAYS_PAUSE";
+        /// <summary><c>deny_new</c></summary>
+        public const string DenyNew = "deny_new";
 
-        /// <summary><c>NEVER_PAUSE</c></summary>
-        public const string NeverPause = "NEVER_PAUSE";
+        /// <summary><c>allow_and_bill</c></summary>
+        public const string AllowAndBill = "allow_and_bill";
     }
 
     static UsageAtZero IStringEnum<UsageAtZero>.FromValue(string value) => new(value);

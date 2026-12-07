@@ -1,0 +1,85 @@
+// this file is @generated
+#pragma warning disable CS0612, CS0618 // generated code may use deprecated API
+#pragma warning disable CA1707, CA1711, CA1716, CA1720 // identifiers follow the API's own names
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+
+namespace Meteroid.Models;
+
+/// <summary>
+/// A phase of the quote's price schedule, from <c>offset_months</c> after the billing start.
+/// </summary>
+public sealed partial record QuotePhase
+{
+    /// <summary>The <c>add_ons</c> property.</summary>
+    [JsonPropertyName("add_ons")]
+    public required IReadOnlyList<PhaseAddOn> AddOns { get; init; }
+
+    /// <summary>The <c>charges</c> property.</summary>
+    [JsonPropertyName("charges")]
+    public required IReadOnlyList<PhaseCharge> Charges { get; init; }
+
+    /// <summary>The <c>label</c> property.</summary>
+    [JsonPropertyName("label")]
+    public string? Label { get; init; }
+
+    /// <summary>The <c>min_seats</c> property.</summary>
+    [JsonPropertyName("min_seats")]
+    public required IReadOnlyList<PhaseSeatFloor> MinSeats { get; init; }
+
+    /// <summary>The <c>minimum</c> property.</summary>
+    [JsonPropertyName("minimum")]
+    public required PhaseMinimum Minimum { get; init; }
+
+    /// <summary>The <c>offset_months</c> property.</summary>
+    [JsonPropertyName("offset_months")]
+    public required int OffsetMonths { get; init; }
+
+    /// <summary>
+    /// The plan switched to from the phase's start.
+    /// </summary>
+    [JsonPropertyName("plan")]
+    public PhasePlan? Plan { get; init; }
+
+    /// <summary>The <c>promotions</c> property.</summary>
+    [JsonPropertyName("promotions")]
+    public required IReadOnlyList<PhasePromotion> Promotions { get; init; }
+
+    /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
+    [JsonExtensionData]
+    public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }
+
+    /// <summary>Whether <paramref name="other"/> holds the same values, collections and JSON compared by content.</summary>
+    /// <param name="other">The record to compare with.</param>
+    /// <returns>Whether the records are equal.</returns>
+    public bool Equals(QuotePhase? other) =>
+        other is not null
+        && global::Meteroid.Equality.Equal(AddOns, other.AddOns)
+        && global::Meteroid.Equality.Equal(Charges, other.Charges)
+        && global::Meteroid.Equality.Equal(Label, other.Label)
+        && global::Meteroid.Equality.Equal(MinSeats, other.MinSeats)
+        && global::Meteroid.Equality.Equal(Minimum, other.Minimum)
+        && global::Meteroid.Equality.Equal(OffsetMonths, other.OffsetMonths)
+        && global::Meteroid.Equality.Equal(Plan, other.Plan)
+        && global::Meteroid.Equality.Equal(Promotions, other.Promotions)
+        && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
+
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(global::Meteroid.Equality.Hash(AddOns));
+        hash.Add(global::Meteroid.Equality.Hash(Charges));
+        hash.Add(global::Meteroid.Equality.Hash(Label));
+        hash.Add(global::Meteroid.Equality.Hash(MinSeats));
+        hash.Add(global::Meteroid.Equality.Hash(Minimum));
+        hash.Add(global::Meteroid.Equality.Hash(OffsetMonths));
+        hash.Add(global::Meteroid.Equality.Hash(Plan));
+        hash.Add(global::Meteroid.Equality.Hash(Promotions));
+        hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
+        return hash.ToHashCode();
+    }
+}

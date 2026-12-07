@@ -5,30 +5,30 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// How a top-up is paid: CHARGE a saved payment method now, or SEND_INVOICE and grant the credit
-/// once the invoice is paid.
+/// How a top-up is paid: <c>charge</c> a saved payment method now, or <c>send_invoice</c> and grant the
+/// credit once it is paid.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<TopUpCollection>))]
 public readonly partial record struct TopUpCollection(string Value) : IStringEnum<TopUpCollection>
 {
-    /// <summary><c>CHARGE</c></summary>
-    public static TopUpCollection Charge { get; } = new("CHARGE");
+    /// <summary><c>charge</c></summary>
+    public static TopUpCollection Charge { get; } = new("charge");
 
-    /// <summary><c>SEND_INVOICE</c></summary>
-    public static TopUpCollection SendInvoice { get; } = new("SEND_INVOICE");
+    /// <summary><c>send_invoice</c></summary>
+    public static TopUpCollection SendInvoice { get; } = new("send_invoice");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "CHARGE" or "SEND_INVOICE";
+    public bool IsKnown => Value is "charge" or "send_invoice";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>CHARGE</c></summary>
-        public const string Charge = "CHARGE";
+        /// <summary><c>charge</c></summary>
+        public const string Charge = "charge";
 
-        /// <summary><c>SEND_INVOICE</c></summary>
-        public const string SendInvoice = "SEND_INVOICE";
+        /// <summary><c>send_invoice</c></summary>
+        public const string SendInvoice = "send_invoice";
     }
 
     static TopUpCollection IStringEnum<TopUpCollection>.FromValue(string value) => new(value);

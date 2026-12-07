@@ -5,67 +5,76 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// Where a row sits in the order rows apply in, first to last: the feature's defaults for
+/// everyone, its defaults where held, the plan, the plan version, the subscription, its add-ons,
+/// the customer's override, and an override for one resource.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<EntitlementTier>))]
 public readonly partial record struct EntitlementTier(string Value) : IStringEnum<EntitlementTier>
 {
-    /// <summary><c>DEFAULT</c></summary>
-    public static EntitlementTier Default { get; } = new("DEFAULT");
+    /// <summary><c>default_for_everyone</c></summary>
+    public static EntitlementTier DefaultForEveryone { get; } = new("default_for_everyone");
 
-    /// <summary><c>PLAN</c></summary>
-    public static EntitlementTier Plan { get; } = new("PLAN");
+    /// <summary><c>default</c></summary>
+    public static EntitlementTier Default { get; } = new("default");
 
-    /// <summary><c>PLAN_VERSION</c></summary>
-    public static EntitlementTier PlanVersion { get; } = new("PLAN_VERSION");
+    /// <summary><c>plan</c></summary>
+    public static EntitlementTier Plan { get; } = new("plan");
 
-    /// <summary><c>SUBSCRIPTION</c></summary>
-    public static EntitlementTier Subscription { get; } = new("SUBSCRIPTION");
+    /// <summary><c>plan_version</c></summary>
+    public static EntitlementTier PlanVersion { get; } = new("plan_version");
 
-    /// <summary><c>ADD_ON</c></summary>
-    public static EntitlementTier AddOn { get; } = new("ADD_ON");
+    /// <summary><c>subscription</c></summary>
+    public static EntitlementTier Subscription { get; } = new("subscription");
 
-    /// <summary><c>CUSTOMER</c></summary>
-    public static EntitlementTier Customer { get; } = new("CUSTOMER");
+    /// <summary><c>add_on</c></summary>
+    public static EntitlementTier AddOn { get; } = new("add_on");
 
-    /// <summary><c>RESOURCE_OVERRIDE</c></summary>
-    public static EntitlementTier ResourceOverride { get; } = new("RESOURCE_OVERRIDE");
+    /// <summary><c>customer_override</c></summary>
+    public static EntitlementTier CustomerOverride { get; } = new("customer_override");
+
+    /// <summary><c>override_for_resource</c></summary>
+    public static EntitlementTier OverrideForResource { get; } = new("override_for_resource");
 
     /// <summary>Whether this SDK version knows the value.</summary>
     public bool IsKnown =>
         Value
-            is "DEFAULT"
-                or "PLAN"
-                or "PLAN_VERSION"
-                or "SUBSCRIPTION"
-                or "ADD_ON"
-                or "CUSTOMER"
-                or "RESOURCE_OVERRIDE";
+            is "default_for_everyone"
+                or "default"
+                or "plan"
+                or "plan_version"
+                or "subscription"
+                or "add_on"
+                or "customer_override"
+                or "override_for_resource";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>DEFAULT</c></summary>
-        public const string Default = "DEFAULT";
+        /// <summary><c>default_for_everyone</c></summary>
+        public const string DefaultForEveryone = "default_for_everyone";
 
-        /// <summary><c>PLAN</c></summary>
-        public const string Plan = "PLAN";
+        /// <summary><c>default</c></summary>
+        public const string Default = "default";
 
-        /// <summary><c>PLAN_VERSION</c></summary>
-        public const string PlanVersion = "PLAN_VERSION";
+        /// <summary><c>plan</c></summary>
+        public const string Plan = "plan";
 
-        /// <summary><c>SUBSCRIPTION</c></summary>
-        public const string Subscription = "SUBSCRIPTION";
+        /// <summary><c>plan_version</c></summary>
+        public const string PlanVersion = "plan_version";
 
-        /// <summary><c>ADD_ON</c></summary>
-        public const string AddOn = "ADD_ON";
+        /// <summary><c>subscription</c></summary>
+        public const string Subscription = "subscription";
 
-        /// <summary><c>CUSTOMER</c></summary>
-        public const string Customer = "CUSTOMER";
+        /// <summary><c>add_on</c></summary>
+        public const string AddOn = "add_on";
 
-        /// <summary><c>RESOURCE_OVERRIDE</c></summary>
-        public const string ResourceOverride = "RESOURCE_OVERRIDE";
+        /// <summary><c>customer_override</c></summary>
+        public const string CustomerOverride = "customer_override";
+
+        /// <summary><c>override_for_resource</c></summary>
+        public const string OverrideForResource = "override_for_resource";
     }
 
     static EntitlementTier IStringEnum<EntitlementTier>.FromValue(string value) => new(value);

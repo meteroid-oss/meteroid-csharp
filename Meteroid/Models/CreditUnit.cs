@@ -10,66 +10,72 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A tenant-defined denomination usage can be priced or credit granted in, instead of money.
-/// <c>code</c> and <c>precision</c> are immutable once created.
+/// A denomination usage is priced and credit granted in instead of money, with its selling price
+/// per currency.
 /// </summary>
 public sealed partial record CreditUnit
 {
     /// <summary>
-    /// Archived units take no new prices, packs or grants; existing ones keep working.
+    /// No new price, pack or grant may use it; what uses it keeps working.
     /// </summary>
     [JsonPropertyName("archived")]
     public required bool Archived { get; init; }
 
     /// <summary>
-    /// Upper-case code naming the unit in wallets, grants and webhooks, e.g. <c>CREDITS</c>.
+    /// 4 to 64 characters A-Z, 0-9 or <c>_</c>, starting with a letter; immutable.
     /// </summary>
     [JsonPropertyName("code")]
     public required string Code { get; init; }
 
-    /// <summary>
-    /// The unit's id (<c>cun_…</c>).
-    /// </summary>
+    /// <summary>The <c>created_at</c> property.</summary>
+    [JsonPropertyName("created_at")]
+    public required DateTimeOffset CreatedAt { get; init; }
+
+    /// <summary>The <c>id</c> property.</summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
     /// <summary>
-    /// Singular display name, e.g. "Credit".
+    /// "Credit".
     /// </summary>
     [JsonPropertyName("name")]
     public required string Name { get; init; }
 
     /// <summary>
-    /// Plural display name, e.g. "Credits".
+    /// "Credits".
     /// </summary>
     [JsonPropertyName("plural_name")]
     public required string PluralName { get; init; }
 
     /// <summary>
-    /// Minor-unit exponent: amounts of this unit are integers of 10^-precision credit.
+    /// Decimal places of an amount in the unit, 0 to 6; immutable.
     /// </summary>
     [JsonPropertyName("precision")]
     public required int Precision { get; init; }
 
     /// <summary>
-    /// The active selling prices, one per currency.
+    /// The price of one unit per currency, in its major unit.
     /// </summary>
     [JsonPropertyName("prices")]
-    public required IReadOnlyList<CreditUnitPrice> Prices { get; init; }
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public required IReadOnlyDictionary<string, decimal> Prices { get; init; }
 
     /// <summary>
-    /// The product sales of this unit are booked under: their tax category and accounting code.
-    /// The unit can be sold (top-ups) only once it is set.
+    /// The product its sales are booked under (tax category, accounting code); none: the unit is
+    /// not sold.
     /// </summary>
-    [JsonPropertyName("product_id")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required string? ProductId { get; init; }
+    [JsonPropertyName("product")]
+    public ProductRef? Product { get; init; }
 
     /// <summary>
-    /// Short display symbol, e.g. "cr".
+    /// Printed beside amounts in the unit, at most 8 characters.
     /// </summary>
     [JsonPropertyName("symbol")]
     public string? Symbol { get; init; }
+
+    /// <summary>The <c>updated_at</c> property.</summary>
+    [JsonPropertyName("updated_at")]
+    public required DateTimeOffset UpdatedAt { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -82,13 +88,15 @@ public sealed partial record CreditUnit
         other is not null
         && global::Meteroid.Equality.Equal(Archived, other.Archived)
         && global::Meteroid.Equality.Equal(Code, other.Code)
+        && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
         && global::Meteroid.Equality.Equal(Id, other.Id)
         && global::Meteroid.Equality.Equal(Name, other.Name)
         && global::Meteroid.Equality.Equal(PluralName, other.PluralName)
         && global::Meteroid.Equality.Equal(Precision, other.Precision)
         && global::Meteroid.Equality.Equal(Prices, other.Prices)
-        && global::Meteroid.Equality.Equal(ProductId, other.ProductId)
+        && global::Meteroid.Equality.Equal(Product, other.Product)
         && global::Meteroid.Equality.Equal(Symbol, other.Symbol)
+        && global::Meteroid.Equality.Equal(UpdatedAt, other.UpdatedAt)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -97,13 +105,15 @@ public sealed partial record CreditUnit
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(Archived));
         hash.Add(global::Meteroid.Equality.Hash(Code));
+        hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
         hash.Add(global::Meteroid.Equality.Hash(Id));
         hash.Add(global::Meteroid.Equality.Hash(Name));
         hash.Add(global::Meteroid.Equality.Hash(PluralName));
         hash.Add(global::Meteroid.Equality.Hash(Precision));
         hash.Add(global::Meteroid.Equality.Hash(Prices));
-        hash.Add(global::Meteroid.Equality.Hash(ProductId));
+        hash.Add(global::Meteroid.Equality.Hash(Product));
         hash.Add(global::Meteroid.Equality.Hash(Symbol));
+        hash.Add(global::Meteroid.Equality.Hash(UpdatedAt));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

@@ -9,6 +9,10 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
+/// <summary>
+/// What a feature is. Its type, <c>value_type</c>, <c>counted_by</c>, <c>metric</c> and <c>credit_unit</c> are fixed
+/// once created.
+/// </summary>
 /// <remarks>
 /// Match on the nested variant records. <see cref="Unrecognized"/> holds variants added to the API
 /// after this SDK version, as raw JSON.
@@ -21,41 +25,41 @@ public abstract partial record FeatureType
     /// <summary>The <c>type</c> tag of this variant.</summary>
     public abstract string Type { get; }
 
-    /// <summary>The <c>BOOLEAN</c> variant.</summary>
+    /// <summary>The <c>boolean</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
-    public sealed record Boolean(BooleanFeatureType Value) : FeatureType
+    public sealed record Boolean(BooleanFeature Value) : FeatureType
     {
         /// <inheritdoc/>
-        public override string Type => "BOOLEAN";
+        public override string Type => "boolean";
     }
 
     /// <summary>Wraps <paramref name="value"/> in <see cref="Boolean"/>.</summary>
     /// <param name="value">The fields of the variant.</param>
-    public static implicit operator FeatureType(BooleanFeatureType value) => new Boolean(value);
+    public static implicit operator FeatureType(BooleanFeature value) => new Boolean(value);
 
-    /// <summary>The <c>METERED</c> variant.</summary>
+    /// <summary>The <c>value</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
-    public sealed record Metered(MeteredFeatureType Value) : FeatureType
+    public sealed record ValueVariant(ValueFeature Value) : FeatureType
     {
         /// <inheritdoc/>
-        public override string Type => "METERED";
+        public override string Type => "value";
     }
 
-    /// <summary>Wraps <paramref name="value"/> in <see cref="Metered"/>.</summary>
+    /// <summary>Wraps <paramref name="value"/> in <see cref="ValueVariant"/>.</summary>
     /// <param name="value">The fields of the variant.</param>
-    public static implicit operator FeatureType(MeteredFeatureType value) => new Metered(value);
+    public static implicit operator FeatureType(ValueFeature value) => new ValueVariant(value);
 
-    /// <summary>The <c>CONFIG</c> variant.</summary>
+    /// <summary>The <c>limit</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
-    public sealed record Config(ConfigFeatureType Value) : FeatureType
+    public sealed record Limit(LimitFeature Value) : FeatureType
     {
         /// <inheritdoc/>
-        public override string Type => "CONFIG";
+        public override string Type => "limit";
     }
 
-    /// <summary>Wraps <paramref name="value"/> in <see cref="Config"/>.</summary>
+    /// <summary>Wraps <paramref name="value"/> in <see cref="Limit"/>.</summary>
     /// <param name="value">The fields of the variant.</param>
-    public static implicit operator FeatureType(ConfigFeatureType value) => new Config(value);
+    public static implicit operator FeatureType(LimitFeature value) => new Limit(value);
 
     /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
     /// <param name="Tag">The <c>type</c> of the variant.</param>
@@ -85,9 +89,9 @@ internal sealed class FeatureTypeConverter : JsonConverter<FeatureType>
         var root = document.RootElement;
         return Json.Tag(root, "type") switch
         {
-            "BOOLEAN" => new FeatureType.Boolean(Json.Deserialize<BooleanFeatureType>(root, options)),
-            "METERED" => new FeatureType.Metered(Json.Deserialize<MeteredFeatureType>(root, options)),
-            "CONFIG" => new FeatureType.Config(Json.Deserialize<ConfigFeatureType>(root, options)),
+            "boolean" => new FeatureType.Boolean(Json.Deserialize<BooleanFeature>(root, options)),
+            "value" => new FeatureType.ValueVariant(Json.Deserialize<ValueFeature>(root, options)),
+            "limit" => new FeatureType.Limit(Json.Deserialize<LimitFeature>(root, options)),
             var tag => new FeatureType.Unrecognized(tag ?? string.Empty, root.Clone()),
         };
     }
@@ -105,10 +109,10 @@ internal sealed class FeatureTypeConverter : JsonConverter<FeatureType>
             case FeatureType.Boolean variant:
                 fields.AddRange(Json.ToObject(variant.Value, options));
                 break;
-            case FeatureType.Metered variant:
+            case FeatureType.ValueVariant variant:
                 fields.AddRange(Json.ToObject(variant.Value, options));
                 break;
-            case FeatureType.Config variant:
+            case FeatureType.Limit variant:
                 fields.AddRange(Json.ToObject(variant.Value, options));
                 break;
         }

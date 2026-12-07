@@ -14,19 +14,27 @@ namespace Meteroid.Models;
 /// </summary>
 public sealed partial record LicensingEndpoints
 {
-    /// <summary>The <c>activate_url</c> property.</summary>
+    /// <summary>
+    /// Where an installation activates a license with its activation code.
+    /// </summary>
     [JsonPropertyName("activate_url")]
     public required string ActivateUrl { get; init; }
 
-    /// <summary>The <c>events_url</c> property.</summary>
+    /// <summary>
+    /// Where an installation reports usage events with its license credentials.
+    /// </summary>
     [JsonPropertyName("events_url")]
     public required string EventsUrl { get; init; }
 
-    /// <summary>The <c>jwks_url</c> property.</summary>
+    /// <summary>
+    /// The JWKS of the signing keys, to verify licenses with.
+    /// </summary>
     [JsonPropertyName("jwks_url")]
     public required string JwksUrl { get; init; }
 
-    /// <summary>The <c>refresh_url</c> property.</summary>
+    /// <summary>
+    /// Where an installation refreshes its license.
+    /// </summary>
     [JsonPropertyName("refresh_url")]
     public required string RefreshUrl { get; init; }
 

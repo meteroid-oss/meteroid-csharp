@@ -12,35 +12,48 @@ namespace Meteroid;
 public sealed record CreditNotesListOptions
 {
     /// <summary>
-    /// Filter by customer ID
+    /// Only this customer's: its id or external id.
     /// </summary>
-    public string? CustomerId { get; init; }
+    public string? Customer { get; init; }
 
     /// <summary>
-    /// Filter by invoice ID
+    /// Only those crediting this invoice, by id.
     /// </summary>
-    public string? InvoiceId { get; init; }
-
-    /// <summary>The <c>status</c> query parameter.</summary>
-    public CreditNoteStatus? Status { get; init; }
+    public string? Invoice { get; init; }
 
     /// <summary>
-    /// Free-text search over credit note number.
+    /// Only this subscription's, by id or external id.
     /// </summary>
-    public string? Search { get; init; }
+    public string? Subscription { get; init; }
 
     /// <summary>
-    /// Sort order. Format: <c>column.direction</c>. Allowed columns: <c>created_at</c>, <c>credit_note_number</c>, <c>total</c>, <c>status</c>. Direction: <c>asc</c> or <c>desc</c>. Default: <c>created_at.desc</c>.
+    /// Only those in one of these statuses: repeat the parameter for several
+    /// (<c>?status=draft&amp;status=finalized</c>).
     /// </summary>
-    public string? OrderBy { get; init; }
+    public List<CreditNoteStatus>? Status { get; init; }
 
     /// <summary>
-    /// Page number (0-indexed)
+    /// Only those created after this moment (RFC 3339).
     /// </summary>
-    public int? Page { get; init; }
+    public DateTimeOffset? CreatedAfter { get; init; }
 
     /// <summary>
-    /// Number of items per page
+    /// Only those created before this moment (RFC 3339).
     /// </summary>
-    public int? PerPage { get; init; }
+    public DateTimeOffset? CreatedBefore { get; init; }
+
+    /// <summary>
+    /// How many items, 1 to 100; 20 by default.
+    /// </summary>
+    public int? Limit { get; init; }
+
+    /// <summary>
+    /// The <c>next_cursor</c> of the previous page; omit it for the first page. Send it back as is, with the same filters and <c>order</c>: pages never repeat or skip an item as the list changes. A cursor from another list is refused (<c>422 validation_failed</c>, <c>invalid</c> at <c>after</c>).
+    /// </summary>
+    public string? After { get; init; }
+
+    /// <summary>
+    /// <c>desc</c>, newest first (the default), or <c>asc</c>, oldest first.
+    /// </summary>
+    public Order? Order { get; init; }
 }

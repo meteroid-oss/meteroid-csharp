@@ -13,10 +13,10 @@ public class ProductFamiliesTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"data\":[{\"id\":\"product_family_id_9\",\"name\":\"sample\"}],\"pagination_meta\":{\"page\":-123456789,\"per_page\":-123456789,\"total_items\":-9007199254740993,\"total_pages\":123456789}}"
+            "{\"data\":[{\"archived\":false,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"id\":\"product_family_id_90\",\"name\":\"sample\"}],\"has_more\":true,\"next_cursor\":\"sample\"}"
         );
         await mock.Client.ProductFamilies.ListAsync();
-        Assert.Equal(new[] { "GET /api/v1/product_families" }, mock.Requests);
+        Assert.Equal(new[] { "GET /api/v2/product-families" }, mock.Requests);
     }
 
     [Fact]
@@ -25,12 +25,12 @@ public class ProductFamiliesTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"id\":\"product_family_id_35\",\"name\":\"sample\"}"
+            "{\"archived\":false,\"code\":\"sample\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"id\":\"product_family_id_44\",\"name\":\"sample\"}"
         );
         await mock.Client.ProductFamilies.CreateAsync(
-            PerseidMock.Decode<global::Meteroid.Models.ProductFamilyCreateRequest>("{\"name\":\"sample\"}")
+            PerseidMock.Decode<global::Meteroid.Models.CreateProductFamily>("{\"name\":\"sample\"}")
         );
-        Assert.Equal(new[] { "POST /api/v1/product_families" }, mock.Requests);
+        Assert.Equal(new[] { "POST /api/v2/product-families" }, mock.Requests);
     }
 
     [Fact]
@@ -39,9 +39,48 @@ public class ProductFamiliesTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"id\":\"product_family_id_35\",\"name\":\"sample\"}"
+            "{\"archived\":false,\"code\":\"sample\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"id\":\"product_family_id_44\",\"name\":\"sample\"}"
         );
-        await mock.Client.ProductFamilies.RetrieveAsync("id_or_alias");
-        Assert.Equal(new[] { "GET /api/v1/product_families/id_or_alias" }, mock.Requests);
+        await mock.Client.ProductFamilies.RetrieveAsync("id_or_code");
+        Assert.Equal(new[] { "GET /api/v2/product-families/id_or_code" }, mock.Requests);
+    }
+
+    [Fact]
+    public async Task Update()
+    {
+        using var mock = new PerseidMock(
+            200,
+            "application/json",
+            "{\"archived\":false,\"code\":\"sample\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"id\":\"product_family_id_44\",\"name\":\"sample\"}"
+        );
+        await mock.Client.ProductFamilies.UpdateAsync(
+            "id_or_code",
+            PerseidMock.Decode<global::Meteroid.Models.UpdateProductFamily>("{}")
+        );
+        Assert.Equal(new[] { "PATCH /api/v2/product-families/id_or_code" }, mock.Requests);
+    }
+
+    [Fact]
+    public async Task Archive()
+    {
+        using var mock = new PerseidMock(
+            200,
+            "application/json",
+            "{\"archived\":false,\"code\":\"sample\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"id\":\"product_family_id_44\",\"name\":\"sample\"}"
+        );
+        await mock.Client.ProductFamilies.ArchiveAsync("id_or_code");
+        Assert.Equal(new[] { "POST /api/v2/product-families/id_or_code/archive" }, mock.Requests);
+    }
+
+    [Fact]
+    public async Task Unarchive()
+    {
+        using var mock = new PerseidMock(
+            200,
+            "application/json",
+            "{\"archived\":false,\"code\":\"sample\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"id\":\"product_family_id_44\",\"name\":\"sample\"}"
+        );
+        await mock.Client.ProductFamilies.UnarchiveAsync("id_or_code");
+        Assert.Equal(new[] { "POST /api/v2/product-families/id_or_code/unarchive" }, mock.Requests);
     }
 }

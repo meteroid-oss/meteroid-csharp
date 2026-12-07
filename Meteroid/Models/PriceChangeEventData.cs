@@ -10,71 +10,29 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A rollout's price change on a subscription: written on it to apply on <c>effective_date</c>
-/// (<c>.scheduled</c>), in force (<c>.applied</c>), or withdrawn before its date (<c>.withdrawn</c>).
+/// A rollout's price change on a subscription: written on it to apply on its date
+/// (<c>subscription.price_change.scheduled</c>), in force (<c>.applied</c>), or withdrawn before it
+/// (<c>.withdrawn</c>; a ramp withdrawn after its first step stays at that step's prices).
 /// </summary>
 public sealed partial record PriceChangeEventData
 {
-    /// <summary>
-    /// The same after the change.
-    /// </summary>
-    [JsonPropertyName("after_amount")]
-    public long? AfterAmount { get; init; }
-
-    /// <summary>
-    /// A billing period's recurring amount before the change, in minor units, coupons taken off
-    /// and usage aside; absent when the date is past what can be projected.
-    /// </summary>
-    [JsonPropertyName("before_amount")]
-    public long? BeforeAmount { get; init; }
-
-    /// <summary>The <c>currency</c> property.</summary>
-    [JsonPropertyName("currency")]
-    public required string Currency { get; init; }
-
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
-
-    /// <summary>
-    /// When the whole change is in force: a renewal, or a contract's term end.
-    /// </summary>
-    [JsonPropertyName("effective_date")]
-    public required DateOnly EffectiveDate { get; init; }
-
-    /// <summary>
-    /// The same at a ramp's first step.
-    /// </summary>
-    [JsonPropertyName("first_step_amount")]
-    public long? FirstStepAmount { get; init; }
-
-    /// <summary>The <c>lines</c> property.</summary>
-    [JsonPropertyName("lines")]
-    public required IReadOnlyList<PriceChangeLine> Lines { get; init; }
+    /// <summary>The <c>customer</c> property.</summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
     /// <summary>The <c>occurred_at</c> property.</summary>
     [JsonPropertyName("occurred_at")]
     public required DateTimeOffset OccurredAt { get; init; }
 
-    /// <summary>
-    /// Months in the billing period the amounts are of.
-    /// </summary>
-    [JsonPropertyName("period_months")]
-    public required int PeriodMonths { get; init; }
+    /// <summary>The <c>price_change</c> property.</summary>
+    [JsonPropertyName("price_change")]
+    public required PriceChange PriceChange { get; init; }
 
     /// <summary>
-    /// A ramp's first step, half of each price change, before <c>effective_date</c>.
+    /// The subscription, as <c>GET /subscriptions/{id}</c> reads it.
     /// </summary>
-    [JsonPropertyName("ramp_from")]
-    public DateOnly? RampFrom { get; init; }
-
-    /// <summary>The <c>rollout_id</c> property.</summary>
-    [JsonPropertyName("rollout_id")]
-    public required string RolloutId { get; init; }
-
-    /// <summary>The <c>subscription_id</c> property.</summary>
-    [JsonPropertyName("subscription_id")]
-    public required string SubscriptionId { get; init; }
+    [JsonPropertyName("subscription")]
+    public required Subscription Subscription { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -85,36 +43,20 @@ public sealed partial record PriceChangeEventData
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(PriceChangeEventData? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(AfterAmount, other.AfterAmount)
-        && global::Meteroid.Equality.Equal(BeforeAmount, other.BeforeAmount)
-        && global::Meteroid.Equality.Equal(Currency, other.Currency)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
-        && global::Meteroid.Equality.Equal(EffectiveDate, other.EffectiveDate)
-        && global::Meteroid.Equality.Equal(FirstStepAmount, other.FirstStepAmount)
-        && global::Meteroid.Equality.Equal(Lines, other.Lines)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
         && global::Meteroid.Equality.Equal(OccurredAt, other.OccurredAt)
-        && global::Meteroid.Equality.Equal(PeriodMonths, other.PeriodMonths)
-        && global::Meteroid.Equality.Equal(RampFrom, other.RampFrom)
-        && global::Meteroid.Equality.Equal(RolloutId, other.RolloutId)
-        && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
+        && global::Meteroid.Equality.Equal(PriceChange, other.PriceChange)
+        && global::Meteroid.Equality.Equal(Subscription, other.Subscription)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(AfterAmount));
-        hash.Add(global::Meteroid.Equality.Hash(BeforeAmount));
-        hash.Add(global::Meteroid.Equality.Hash(Currency));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
-        hash.Add(global::Meteroid.Equality.Hash(EffectiveDate));
-        hash.Add(global::Meteroid.Equality.Hash(FirstStepAmount));
-        hash.Add(global::Meteroid.Equality.Hash(Lines));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
         hash.Add(global::Meteroid.Equality.Hash(OccurredAt));
-        hash.Add(global::Meteroid.Equality.Hash(PeriodMonths));
-        hash.Add(global::Meteroid.Equality.Hash(RampFrom));
-        hash.Add(global::Meteroid.Equality.Hash(RolloutId));
-        hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
+        hash.Add(global::Meteroid.Equality.Hash(PriceChange));
+        hash.Add(global::Meteroid.Equality.Hash(Subscription));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

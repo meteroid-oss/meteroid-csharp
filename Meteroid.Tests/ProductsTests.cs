@@ -13,10 +13,10 @@ public class ProductsTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"data\":[{\"catalog\":false,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"id\":\"product_id_47\",\"name\":\"sample\",\"product_family_id\":\"product_family_id_39\"}],\"pagination_meta\":{\"page\":-123456789,\"per_page\":-123456789,\"total_items\":-9007199254740993,\"total_pages\":123456789}}"
+            "{\"data\":[{\"archived\":false,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"entitlements\":[{\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"effect\":\"raise_to\",\"feature\":\"sample\",\"id\":\"entitlement_id_94\",\"level\":\"resource_type\",\"owner\":{\"id\":\"sample\",\"type\":\"feature_everyone\"},\"updated_at\":\"2024-03-15T10:30:45.123+02:00\",\"value\":{\"type\":\"on\"}}],\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_23\"},\"id\":\"product_id_47\",\"name\":\"sample\"}],\"has_more\":true,\"next_cursor\":\"sample\"}"
         );
         await mock.Client.Products.ListAsync();
-        Assert.Equal(new[] { "GET /api/v1/products" }, mock.Requests);
+        Assert.Equal(new[] { "GET /api/v2/products" }, mock.Requests);
     }
 
     [Fact]
@@ -25,14 +25,12 @@ public class ProductsTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"catalog\":true,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"id\":\"product_id_99\",\"name\":\"sample\",\"product_family_id\":\"product_family_id_1\"}"
+            "{\"archived\":false,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"entitlements\":[{\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"effect\":\"set\",\"feature\":\"sample\",\"id\":\"entitlement_id_58\",\"level\":\"resource_type\",\"owner\":{\"id\":\"sample\",\"type\":\"quote\"},\"updated_at\":\"2023-12-31T23:59:59.999-05:30\",\"value\":{\"type\":\"on\"}}],\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_58\"},\"id\":\"product_id_99\",\"name\":\"sample\"}"
         );
         await mock.Client.Products.CreateAsync(
-            PerseidMock.Decode<global::Meteroid.Models.CreateProductRequest>(
-                "{\"name\":\"sample\",\"product_family_id\":\"product_family_id_47\"}"
-            )
+            PerseidMock.Decode<global::Meteroid.Models.CreateProduct>("{\"name\":\"sample\"}")
         );
-        Assert.Equal(new[] { "POST /api/v1/products" }, mock.Requests);
+        Assert.Equal(new[] { "POST /api/v2/products" }, mock.Requests);
     }
 
     [Fact]
@@ -41,10 +39,10 @@ public class ProductsTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"catalog\":true,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"id\":\"product_id_99\",\"name\":\"sample\",\"product_family_id\":\"product_family_id_1\"}"
+            "{\"archived\":false,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"entitlements\":[{\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"effect\":\"set\",\"feature\":\"sample\",\"id\":\"entitlement_id_58\",\"level\":\"resource_type\",\"owner\":{\"id\":\"sample\",\"type\":\"quote\"},\"updated_at\":\"2023-12-31T23:59:59.999-05:30\",\"value\":{\"type\":\"on\"}}],\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_58\"},\"id\":\"product_id_99\",\"name\":\"sample\"}"
         );
-        await mock.Client.Products.RetrieveAsync("product_id");
-        Assert.Equal(new[] { "GET /api/v1/products/product_id" }, mock.Requests);
+        await mock.Client.Products.RetrieveAsync("id_or_code");
+        Assert.Equal(new[] { "GET /api/v2/products/id_or_code" }, mock.Requests);
     }
 
     [Fact]
@@ -53,28 +51,36 @@ public class ProductsTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"catalog\":true,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"id\":\"product_id_99\",\"name\":\"sample\",\"product_family_id\":\"product_family_id_1\"}"
+            "{\"archived\":false,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"entitlements\":[{\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"effect\":\"set\",\"feature\":\"sample\",\"id\":\"entitlement_id_58\",\"level\":\"resource_type\",\"owner\":{\"id\":\"sample\",\"type\":\"quote\"},\"updated_at\":\"2023-12-31T23:59:59.999-05:30\",\"value\":{\"type\":\"on\"}}],\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_58\"},\"id\":\"product_id_99\",\"name\":\"sample\"}"
         );
         await mock.Client.Products.UpdateAsync(
-            "product_id",
-            PerseidMock.Decode<global::Meteroid.Models.UpdateProductRequest>("{}")
+            "id_or_code",
+            PerseidMock.Decode<global::Meteroid.Models.UpdateProduct>("{}")
         );
-        Assert.Equal(new[] { "PATCH /api/v1/products/product_id" }, mock.Requests);
+        Assert.Equal(new[] { "PATCH /api/v2/products/id_or_code" }, mock.Requests);
     }
 
     [Fact]
     public async Task Archive()
     {
-        using var mock = new PerseidMock(204, null, "");
-        await mock.Client.Products.ArchiveAsync("product_id");
-        Assert.Equal(new[] { "POST /api/v1/products/product_id/archive" }, mock.Requests);
+        using var mock = new PerseidMock(
+            200,
+            "application/json",
+            "{\"archived\":false,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"entitlements\":[{\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"effect\":\"set\",\"feature\":\"sample\",\"id\":\"entitlement_id_58\",\"level\":\"resource_type\",\"owner\":{\"id\":\"sample\",\"type\":\"quote\"},\"updated_at\":\"2023-12-31T23:59:59.999-05:30\",\"value\":{\"type\":\"on\"}}],\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_58\"},\"id\":\"product_id_99\",\"name\":\"sample\"}"
+        );
+        await mock.Client.Products.ArchiveAsync("id_or_code");
+        Assert.Equal(new[] { "POST /api/v2/products/id_or_code/archive" }, mock.Requests);
     }
 
     [Fact]
     public async Task Unarchive()
     {
-        using var mock = new PerseidMock(204, null, "");
-        await mock.Client.Products.UnarchiveAsync("product_id");
-        Assert.Equal(new[] { "POST /api/v1/products/product_id/unarchive" }, mock.Requests);
+        using var mock = new PerseidMock(
+            200,
+            "application/json",
+            "{\"archived\":false,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"entitlements\":[{\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"effect\":\"set\",\"feature\":\"sample\",\"id\":\"entitlement_id_58\",\"level\":\"resource_type\",\"owner\":{\"id\":\"sample\",\"type\":\"quote\"},\"updated_at\":\"2023-12-31T23:59:59.999-05:30\",\"value\":{\"type\":\"on\"}}],\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_58\"},\"id\":\"product_id_99\",\"name\":\"sample\"}"
+        );
+        await mock.Client.Products.UnarchiveAsync("id_or_code");
+        Assert.Equal(new[] { "POST /api/v2/products/id_or_code/unarchive" }, mock.Requests);
     }
 }

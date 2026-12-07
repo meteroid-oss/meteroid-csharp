@@ -11,24 +11,28 @@ namespace Meteroid;
 /// <summary>Query and header parameters of <see cref="ProductsApi.ListAsync"/>.</summary>
 public sealed record ProductsListOptions
 {
-    /// <summary>The <c>product_family_id</c> query parameter.</summary>
-    public string? ProductFamilyId { get; init; }
-
-    /// <summary>The <c>search</c> query parameter.</summary>
-    public string? Search { get; init; }
+    /// <summary>
+    /// Only the products of this family, by code or id.
+    /// </summary>
+    public string? Family { get; init; }
 
     /// <summary>
-    /// Sort order. Format: <c>column.direction</c>. Allowed columns: <c>name</c>, <c>created_at</c>. Direction: <c>asc</c> or <c>desc</c>. Default: <c>name.asc</c>.
+    /// Archived products too.
     /// </summary>
-    public string? OrderBy { get; init; }
+    public bool? IncludeArchived { get; init; }
 
     /// <summary>
-    /// Page number (0-indexed)
+    /// How many items, 1 to 100; 20 by default.
     /// </summary>
-    public int? Page { get; init; }
+    public int? Limit { get; init; }
 
     /// <summary>
-    /// Number of items per page
+    /// The <c>next_cursor</c> of the previous page; omit it for the first page. Send it back as is, with the same filters and <c>order</c>: pages never repeat or skip an item as the list changes. A cursor from another list is refused (<c>422 validation_failed</c>, <c>invalid</c> at <c>after</c>).
     /// </summary>
-    public int? PerPage { get; init; }
+    public string? After { get; init; }
+
+    /// <summary>
+    /// <c>desc</c>, newest first (the default), or <c>asc</c>, oldest first.
+    /// </summary>
+    public Order? Order { get; init; }
 }

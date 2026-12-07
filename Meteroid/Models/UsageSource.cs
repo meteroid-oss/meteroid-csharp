@@ -5,9 +5,9 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// Where the usage came from: <c>read</c> when checking, else <c>live</c>, kept up to date as usage arrives.
-/// A credit balance read is the balance as invoiced, before the usage not invoiced yet; a live one
-/// takes that usage out.
+/// Where the usage came from: <c>read</c> when checking, or <c>live</c>: kept up to date as usage events
+/// arrive (a plan feature). A credit balance read is the balance as invoiced, before the usage
+/// not invoiced yet; a live one takes that usage out.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<UsageSource>))]

@@ -11,35 +11,35 @@ namespace Meteroid.Models;
 [JsonConverter(typeof(StringEnumConverter<RetentionOfferKind>))]
 public readonly partial record struct RetentionOfferKind(string Value) : IStringEnum<RetentionOfferKind>
 {
-    /// <summary><c>COUPON</c></summary>
-    public static RetentionOfferKind Coupon { get; } = new("COUPON");
+    /// <summary><c>coupon</c></summary>
+    public static RetentionOfferKind Coupon { get; } = new("coupon");
 
-    /// <summary><c>PLAN_CHANGE</c></summary>
-    public static RetentionOfferKind PlanChange { get; } = new("PLAN_CHANGE");
+    /// <summary><c>plan_change</c></summary>
+    public static RetentionOfferKind PlanChange { get; } = new("plan_change");
 
-    /// <summary><c>CONTACT</c></summary>
-    public static RetentionOfferKind Contact { get; } = new("CONTACT");
+    /// <summary><c>contact</c></summary>
+    public static RetentionOfferKind Contact { get; } = new("contact");
 
-    /// <summary><c>CATALOG_OFFER</c></summary>
-    public static RetentionOfferKind CatalogOffer { get; } = new("CATALOG_OFFER");
+    /// <summary><c>catalog_offer</c></summary>
+    public static RetentionOfferKind CatalogOffer { get; } = new("catalog_offer");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "COUPON" or "PLAN_CHANGE" or "CONTACT" or "CATALOG_OFFER";
+    public bool IsKnown => Value is "coupon" or "plan_change" or "contact" or "catalog_offer";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>COUPON</c></summary>
-        public const string Coupon = "COUPON";
+        /// <summary><c>coupon</c></summary>
+        public const string Coupon = "coupon";
 
-        /// <summary><c>PLAN_CHANGE</c></summary>
-        public const string PlanChange = "PLAN_CHANGE";
+        /// <summary><c>plan_change</c></summary>
+        public const string PlanChange = "plan_change";
 
-        /// <summary><c>CONTACT</c></summary>
-        public const string Contact = "CONTACT";
+        /// <summary><c>contact</c></summary>
+        public const string Contact = "contact";
 
-        /// <summary><c>CATALOG_OFFER</c></summary>
-        public const string CatalogOffer = "CATALOG_OFFER";
+        /// <summary><c>catalog_offer</c></summary>
+        public const string CatalogOffer = "catalog_offer";
     }
 
     static RetentionOfferKind IStringEnum<RetentionOfferKind>.FromValue(string value) => new(value);

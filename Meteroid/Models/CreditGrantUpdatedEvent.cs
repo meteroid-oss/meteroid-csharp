@@ -9,77 +9,38 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>CreditGrantUpdatedEvent</c> object.</summary>
+/// <summary>
+/// The payload of <c>credit_grant.updated</c> in API v2's shape, sent to an endpoint whose <c>api_version</c> is <c>2026-12-04</c> or later; <c>data</c> is a <c>CreditGrantUpdatedEventData</c>.
+/// </summary>
 public sealed partial record CreditGrantUpdatedEvent
 {
     /// <summary>
-    /// The products whose charges the grant pays; empty when it pays every product.
+    /// The version the payload is rendered at: the endpoint's <c>api_version</c> when the event was processed.
     /// </summary>
-    [JsonPropertyName("applicable_product_ids")]
-    public required IReadOnlyList<string> ApplicableProductIds { get; init; }
+    [JsonPropertyName("api_version")]
+    public required string ApiVersion { get; init; }
 
     /// <summary>
-    /// What the grant pays: ALL any charge, USAGE only usage charges.
+    /// When the event was recorded.
     /// </summary>
-    [JsonPropertyName("applies_to")]
-    public required CreditAppliesTo AppliesTo { get; init; }
+    [JsonPropertyName("created_at")]
+    public required DateTimeOffset CreatedAt { get; init; }
 
-    /// <summary>The <c>credit_grant_id</c> property.</summary>
-    [JsonPropertyName("credit_grant_id")]
-    public required string CreditGrantId { get; init; }
+    /// <summary>The <c>data</c> property.</summary>
+    [JsonPropertyName("data")]
+    public required CreditGrantUpdatedEventData Data { get; init; }
 
     /// <summary>
-    /// The credit unit (its code) the grant is in; absent for a currency.
+    /// The event's id, also its <c>webhook-id</c> header: the same on every retry and to every endpoint.
     /// </summary>
-    [JsonPropertyName("credit_unit")]
-    public string? CreditUnit { get; init; }
-
-    /// <summary>
-    /// Decimal places of <c>credit_unit</c>.
-    /// </summary>
-    [JsonPropertyName("credit_unit_precision")]
-    public int? CreditUnitPrecision { get; init; }
-
-    /// <summary>
-    /// Absent when the grant is in a credit unit.
-    /// </summary>
-    [JsonPropertyName("currency")]
-    public string? Currency { get; init; }
-
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
-
-    /// <summary>
-    /// When the grant's credit becomes usable.
-    /// </summary>
-    [JsonPropertyName("effective_at")]
-    public required DateTimeOffset EffectiveAt { get; init; }
-
-    /// <summary>
-    /// When its credit expires; null when it never does.
-    /// </summary>
-    [JsonPropertyName("expires_at")]
-    public DateTimeOffset? ExpiresAt { get; init; }
-
-    /// <summary>
-    /// The subscription the grant belongs to: it pays only that subscription's charges. Null when
-    /// it pays any of the customer's subscriptions.
-    /// </summary>
-    [JsonPropertyName("subscription_id")]
-    public string? SubscriptionId { get; init; }
-
-    /// <summary>The <c>id</c> property.</summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
-    /// <summary>The <c>timestamp</c> property.</summary>
-    [JsonPropertyName("timestamp")]
-    public required DateTimeOffset Timestamp { get; init; }
-
-    /// <summary>The <c>type</c> property.</summary>
+    /// <summary>
+    /// The event type, which tells the payloads of <c>WebhookEvent</c> apart.
+    /// </summary>
     [JsonPropertyName("type")]
-    public required EventType Type { get; init; }
+    public string Type { get; init; } = "credit_grant.updated";
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -90,18 +51,10 @@ public sealed partial record CreditGrantUpdatedEvent
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(CreditGrantUpdatedEvent? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(ApplicableProductIds, other.ApplicableProductIds)
-        && global::Meteroid.Equality.Equal(AppliesTo, other.AppliesTo)
-        && global::Meteroid.Equality.Equal(CreditGrantId, other.CreditGrantId)
-        && global::Meteroid.Equality.Equal(CreditUnit, other.CreditUnit)
-        && global::Meteroid.Equality.Equal(CreditUnitPrecision, other.CreditUnitPrecision)
-        && global::Meteroid.Equality.Equal(Currency, other.Currency)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
-        && global::Meteroid.Equality.Equal(EffectiveAt, other.EffectiveAt)
-        && global::Meteroid.Equality.Equal(ExpiresAt, other.ExpiresAt)
-        && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
+        && global::Meteroid.Equality.Equal(ApiVersion, other.ApiVersion)
+        && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
+        && global::Meteroid.Equality.Equal(Data, other.Data)
         && global::Meteroid.Equality.Equal(Id, other.Id)
-        && global::Meteroid.Equality.Equal(Timestamp, other.Timestamp)
         && global::Meteroid.Equality.Equal(Type, other.Type)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
@@ -109,18 +62,10 @@ public sealed partial record CreditGrantUpdatedEvent
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(ApplicableProductIds));
-        hash.Add(global::Meteroid.Equality.Hash(AppliesTo));
-        hash.Add(global::Meteroid.Equality.Hash(CreditGrantId));
-        hash.Add(global::Meteroid.Equality.Hash(CreditUnit));
-        hash.Add(global::Meteroid.Equality.Hash(CreditUnitPrecision));
-        hash.Add(global::Meteroid.Equality.Hash(Currency));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
-        hash.Add(global::Meteroid.Equality.Hash(EffectiveAt));
-        hash.Add(global::Meteroid.Equality.Hash(ExpiresAt));
-        hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
+        hash.Add(global::Meteroid.Equality.Hash(ApiVersion));
+        hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
+        hash.Add(global::Meteroid.Equality.Hash(Data));
         hash.Add(global::Meteroid.Equality.Hash(Id));
-        hash.Add(global::Meteroid.Equality.Hash(Timestamp));
         hash.Add(global::Meteroid.Equality.Hash(Type));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();

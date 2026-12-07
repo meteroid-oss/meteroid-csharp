@@ -10,41 +10,41 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// Promotional credit added to the customer's credit balance when the subscription the coupon is
-/// redeemed on starts. It never discounts an invoice and applies before tax. A customer redeems
-/// it at most once, so the coupon cannot be <c>reusable</c>. Its code is case-insensitive: it is stored
-/// upper-case and redeemed whatever the case.
+/// Credit added to the customer's balance when the subscription it is redeemed on starts; never
+/// an invoice discount. Redeemed once per customer, its code matched whatever the case.
 /// </summary>
 public sealed partial record CreditDiscount
 {
     /// <summary>
-    /// Credit added per redemption, in major units (e.g. "25.00").
+    /// Positive, in the major unit of <c>currency</c>.
     /// </summary>
-    [JsonPropertyName("amount")]
-    public required string Amount { get; init; }
+    [JsonPropertyName("amount_decimal")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public required decimal AmountDecimal { get; init; }
 
     /// <summary>
-    /// ISO 4217 code; it must match the currency of the subscription the coupon is redeemed on.
+    /// The currency of the subscriptions that may redeem it.
     /// </summary>
     [JsonPropertyName("currency")]
     public required string Currency { get; init; }
 
     /// <summary>
-    /// Days the credit stays spendable after redemption, 1 to 3660. Absent: it never expires.
+    /// Days the credit stays spendable, 1 to 3660; none: it never expires.
     /// </summary>
     [JsonPropertyName("expires_in_days")]
     public int? ExpiresInDays { get; init; }
 
     /// <summary>
-    /// CUSTOMER (default): the credit pays any of the customer's subscriptions. SUBSCRIPTION: the
-    /// credit pays only the subscription the code is redeemed on, and ends with it.
+    /// <c>customer</c> when left out.
     /// </summary>
     [JsonPropertyName("scope")]
-    public CouponCreditScope? Scope { get; init; }
+    public CreditScope? Scope { get; init; }
 
-    /// <summary>The <c>type</c> property.</summary>
+    /// <summary>
+    /// <c>credit</c>: names this variant of <c>CouponDiscount</c>.
+    /// </summary>
     [JsonPropertyName("type")]
-    public string Type { get; init; } = "CREDIT";
+    public string Type { get; init; } = "credit";
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -55,7 +55,7 @@ public sealed partial record CreditDiscount
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(CreditDiscount? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(Amount, other.Amount)
+        && global::Meteroid.Equality.Equal(AmountDecimal, other.AmountDecimal)
         && global::Meteroid.Equality.Equal(Currency, other.Currency)
         && global::Meteroid.Equality.Equal(ExpiresInDays, other.ExpiresInDays)
         && global::Meteroid.Equality.Equal(Scope, other.Scope)
@@ -66,7 +66,7 @@ public sealed partial record CreditDiscount
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(Amount));
+        hash.Add(global::Meteroid.Equality.Hash(AmountDecimal));
         hash.Add(global::Meteroid.Equality.Hash(Currency));
         hash.Add(global::Meteroid.Equality.Hash(ExpiresInDays));
         hash.Add(global::Meteroid.Equality.Hash(Scope));

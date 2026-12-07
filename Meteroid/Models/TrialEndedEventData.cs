@@ -10,38 +10,38 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A subscription's trial ended, and how; sent again when an outcome awaiting a payment or a
-/// decision resolves.
+/// A subscription's trial ended, and where it stands (<c>status</c>). Sent again when a trial
+/// awaiting a payment or a decision resolves.
 /// </summary>
 public sealed partial record TrialEndedEventData
 {
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
-
-    /// <summary>The <c>ended_at</c> property.</summary>
-    [JsonPropertyName("ended_at")]
-    public required DateTimeOffset EndedAt { get; init; }
-
-    /// <summary>The <c>outcome</c> property.</summary>
-    [JsonPropertyName("outcome")]
-    public required TrialEndOutcome Outcome { get; init; }
-
-    /// <summary>The <c>subscription_id</c> property.</summary>
-    [JsonPropertyName("subscription_id")]
-    public required string SubscriptionId { get; init; }
+    /// <summary>The <c>customer</c> property.</summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
     /// <summary>
     /// The trial's end, exclusive.
     /// </summary>
-    [JsonPropertyName("trial_end")]
-    public required DateOnly TrialEnd { get; init; }
+    [JsonPropertyName("end_date")]
+    public required DateOnly EndDate { get; init; }
 
     /// <summary>
-    /// The trial offer it was redeemed from.
+    /// When it ended.
     /// </summary>
-    [JsonPropertyName("trial_offer_id")]
-    public string? TrialOfferId { get; init; }
+    [JsonPropertyName("ended_at")]
+    public required DateTimeOffset EndedAt { get; init; }
+
+    /// <summary>
+    /// Where it stands once ended.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public required TrialStatus Status { get; init; }
+
+    /// <summary>
+    /// The subscription, as <c>GET /subscriptions/{id}</c> reads it.
+    /// </summary>
+    [JsonPropertyName("subscription")]
+    public required Subscription Subscription { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -52,24 +52,22 @@ public sealed partial record TrialEndedEventData
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(TrialEndedEventData? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
+        && global::Meteroid.Equality.Equal(EndDate, other.EndDate)
         && global::Meteroid.Equality.Equal(EndedAt, other.EndedAt)
-        && global::Meteroid.Equality.Equal(Outcome, other.Outcome)
-        && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
-        && global::Meteroid.Equality.Equal(TrialEnd, other.TrialEnd)
-        && global::Meteroid.Equality.Equal(TrialOfferId, other.TrialOfferId)
+        && global::Meteroid.Equality.Equal(Status, other.Status)
+        && global::Meteroid.Equality.Equal(Subscription, other.Subscription)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
+        hash.Add(global::Meteroid.Equality.Hash(EndDate));
         hash.Add(global::Meteroid.Equality.Hash(EndedAt));
-        hash.Add(global::Meteroid.Equality.Hash(Outcome));
-        hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
-        hash.Add(global::Meteroid.Equality.Hash(TrialEnd));
-        hash.Add(global::Meteroid.Equality.Hash(TrialOfferId));
+        hash.Add(global::Meteroid.Equality.Hash(Status));
+        hash.Add(global::Meteroid.Equality.Hash(Subscription));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

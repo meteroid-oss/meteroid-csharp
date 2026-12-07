@@ -5,35 +5,36 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// One of the known values below, or any other string a newer API version sends.
+/// Where a license is: <c>pending</c>, issued and waiting for an installation to activate it with its
+/// activation code; <c>active</c>, in force; <c>revoked</c>, no longer renewed.
 /// </summary>
 /// <param name="Value">The JSON value.</param>
 [JsonConverter(typeof(StringEnumConverter<LicenseStatus>))]
 public readonly partial record struct LicenseStatus(string Value) : IStringEnum<LicenseStatus>
 {
-    /// <summary><c>PENDING</c></summary>
-    public static LicenseStatus Pending { get; } = new("PENDING");
+    /// <summary><c>pending</c></summary>
+    public static LicenseStatus Pending { get; } = new("pending");
 
-    /// <summary><c>ACTIVE</c></summary>
-    public static LicenseStatus Active { get; } = new("ACTIVE");
+    /// <summary><c>active</c></summary>
+    public static LicenseStatus Active { get; } = new("active");
 
-    /// <summary><c>REVOKED</c></summary>
-    public static LicenseStatus Revoked { get; } = new("REVOKED");
+    /// <summary><c>revoked</c></summary>
+    public static LicenseStatus Revoked { get; } = new("revoked");
 
     /// <summary>Whether this SDK version knows the value.</summary>
-    public bool IsKnown => Value is "PENDING" or "ACTIVE" or "REVOKED";
+    public bool IsKnown => Value is "pending" or "active" or "revoked";
 
     /// <summary>The known values as constants, to <c>switch</c> on <see cref="Value"/>.</summary>
     public static class Values
     {
-        /// <summary><c>PENDING</c></summary>
-        public const string Pending = "PENDING";
+        /// <summary><c>pending</c></summary>
+        public const string Pending = "pending";
 
-        /// <summary><c>ACTIVE</c></summary>
-        public const string Active = "ACTIVE";
+        /// <summary><c>active</c></summary>
+        public const string Active = "active";
 
-        /// <summary><c>REVOKED</c></summary>
-        public const string Revoked = "REVOKED";
+        /// <summary><c>revoked</c></summary>
+        public const string Revoked = "revoked";
     }
 
     static LicenseStatus IStringEnum<LicenseStatus>.FromValue(string value) => new(value);

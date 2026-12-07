@@ -9,104 +9,171 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>CreditNote</c> object.</summary>
+/// <summary>
+/// A credit note, its amounts in minor units of its currency and negative, as it gives back.
+/// Lists carry what the note itself holds; <c>lines</c> are read on a single one.
+/// </summary>
 public sealed partial record CreditNote
 {
-    /// <summary>The <c>created_at</c> property.</summary>
+    /// <summary>
+    /// When it was created.
+    /// </summary>
     [JsonPropertyName("created_at")]
     public required DateTimeOffset CreatedAt { get; init; }
 
-    /// <summary>The <c>credit_note_number</c> property.</summary>
-    [JsonPropertyName("credit_note_number")]
-    public required string CreditNoteNumber { get; init; }
-
-    /// <summary>The <c>credit_type</c> property.</summary>
-    [JsonPropertyName("credit_type")]
-    public required CreditType CreditType { get; init; }
-
-    /// <summary>The <c>credited_amount_cents</c> property.</summary>
-    [JsonPropertyName("credited_amount_cents")]
-    public required long CreditedAmountCents { get; init; }
-
-    /// <summary>The <c>currency</c> property.</summary>
-    [JsonPropertyName("currency")]
-    public required Currency Currency { get; init; }
+    /// <summary>
+    /// Of the total, what went to the customer's credit balance (positive).
+    /// </summary>
+    [JsonPropertyName("credited")]
+    public required long Credited { get; init; }
 
     /// <summary>
-    /// User-defined custom property values, keyed by definition <c>key</c>.
+    /// ISO 4217, its invoice's.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public required string Currency { get; init; }
+
+    /// <summary>
+    /// Values of the tenant's credit note properties, by key.
     /// </summary>
     [JsonPropertyName("custom_properties")]
-    public required JsonNode CustomProperties { get; init; }
+    public required IReadOnlyDictionary<string, JsonNode> CustomProperties { get; init; }
 
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
+    /// <summary>
+    /// The customer credited.
+    /// </summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
-    /// <summary>The <c>finalized_at</c> property.</summary>
+    /// <summary>
+    /// The customer as the note prints it.
+    /// </summary>
+    [JsonPropertyName("customer_details")]
+    public required DocumentCustomer CustomerDetails { get; init; }
+
+    /// <summary>
+    /// Of the total, the invoice's debt it cancelled (positive).
+    /// </summary>
+    [JsonPropertyName("debt_cancelled")]
+    public required long DebtCancelled { get; init; }
+
+    /// <summary>
+    /// Whether the structured e-invoice was produced; none when e-invoicing was off.
+    /// </summary>
+    [JsonPropertyName("einvoicing_status")]
+    public EInvoicingStatus? EinvoicingStatus { get; init; }
+
+    /// <summary>
+    /// Which of its files (PDF, e-invoice XML) are ready to download.
+    /// </summary>
+    [JsonPropertyName("files")]
+    public required DocumentFiles Files { get; init; }
+
+    /// <summary>
+    /// When it was issued.
+    /// </summary>
     [JsonPropertyName("finalized_at")]
     public DateTimeOffset? FinalizedAt { get; init; }
 
-    /// <summary>The <c>id</c> property.</summary>
+    /// <summary>
+    /// The credit note's id.
+    /// </summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
-    /// <summary>The <c>invoice_id</c> property.</summary>
-    [JsonPropertyName("invoice_id")]
-    public required string InvoiceId { get; init; }
+    /// <summary>
+    /// The invoice it credits: <c>GET /api/v2/invoices/{id}</c>.
+    /// </summary>
+    [JsonPropertyName("invoice")]
+    public required InvoiceRef Invoice { get; init; }
 
-    /// <summary>The <c>invoice_number</c> property.</summary>
-    [JsonPropertyName("invoice_number")]
-    public required string InvoiceNumber { get; init; }
+    /// <summary>
+    /// Its lines, as issued; read on a single note, absent from lists.
+    /// </summary>
+    [JsonPropertyName("lines")]
+    public IReadOnlyList<DocumentLine>? Lines { get; init; }
 
-    /// <summary>The <c>line_items</c> property.</summary>
-    [JsonPropertyName("line_items")]
-    public required IReadOnlyList<InvoiceLineItem> LineItems { get; init; }
-
-    /// <summary>The <c>memo</c> property.</summary>
+    /// <summary>
+    /// A note printed on it.
+    /// </summary>
     [JsonPropertyName("memo")]
     public string? Memo { get; init; }
 
-    /// <summary>The <c>plan_version_id</c> property.</summary>
-    [JsonPropertyName("plan_version_id")]
-    public string? PlanVersionId { get; init; }
+    /// <summary>
+    /// Its number as printed.
+    /// </summary>
+    [JsonPropertyName("number")]
+    public required string Number { get; init; }
 
-    /// <summary>The <c>reason</c> property.</summary>
+    /// <summary>
+    /// Who issued it, and why.
+    /// </summary>
+    [JsonPropertyName("origin")]
+    public required CreditNoteOrigin Origin { get; init; }
+
+    /// <summary>
+    /// Why it was issued.
+    /// </summary>
     [JsonPropertyName("reason")]
     public string? Reason { get; init; }
 
-    /// <summary>The <c>refunded_amount_cents</c> property.</summary>
-    [JsonPropertyName("refunded_amount_cents")]
-    public required long RefundedAmountCents { get; init; }
+    /// <summary>
+    /// Of the total, what was refunded in money (positive).
+    /// </summary>
+    [JsonPropertyName("refunded")]
+    public required long Refunded { get; init; }
 
-    /// <summary>The <c>status</c> property.</summary>
+    /// <summary>
+    /// Where it is.
+    /// </summary>
     [JsonPropertyName("status")]
     public required CreditNoteStatus Status { get; init; }
 
-    /// <summary>The <c>subscription_id</c> property.</summary>
-    [JsonPropertyName("subscription_id")]
-    public string? SubscriptionId { get; init; }
+    /// <summary>
+    /// The subscription its invoice bills; absent for a one-off invoice's.
+    /// </summary>
+    [JsonPropertyName("subscription")]
+    public SubscriptionRef? Subscription { get; init; }
 
-    /// <summary>The <c>subtotal</c> property.</summary>
+    /// <summary>
+    /// Before tax.
+    /// </summary>
     [JsonPropertyName("subtotal")]
     public required long Subtotal { get; init; }
 
-    /// <summary>The <c>tax_amount</c> property.</summary>
-    [JsonPropertyName("tax_amount")]
-    public required long TaxAmount { get; init; }
+    /// <summary>
+    /// The tax given back.
+    /// </summary>
+    [JsonPropertyName("tax")]
+    public required long Tax { get; init; }
 
-    /// <summary>The <c>tax_breakdown</c> property.</summary>
-    [JsonPropertyName("tax_breakdown")]
-    public required IReadOnlyList<TaxBreakdownItem> TaxBreakdown { get; init; }
+    /// <summary>
+    /// Its tax, one entry per rate.
+    /// </summary>
+    [JsonPropertyName("taxes")]
+    public required IReadOnlyList<DocumentTax> Taxes { get; init; }
 
-    /// <summary>The <c>total</c> property.</summary>
+    /// <summary>
+    /// <c>subtotal + tax</c>.
+    /// </summary>
     [JsonPropertyName("total")]
     public required long Total { get; init; }
 
-    /// <summary>The <c>updated_at</c> property.</summary>
+    /// <summary>
+    /// How the credited amount goes back to the customer.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required CreditNoteType Type { get; init; }
+
+    /// <summary>
+    /// When it last changed.
+    /// </summary>
     [JsonPropertyName("updated_at")]
     public DateTimeOffset? UpdatedAt { get; init; }
 
-    /// <summary>The <c>voided_at</c> property.</summary>
+    /// <summary>
+    /// When it was voided.
+    /// </summary>
     [JsonPropertyName("voided_at")]
     public DateTimeOffset? VoidedAt { get; init; }
 
@@ -120,27 +187,30 @@ public sealed partial record CreditNote
     public bool Equals(CreditNote? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
-        && global::Meteroid.Equality.Equal(CreditNoteNumber, other.CreditNoteNumber)
-        && global::Meteroid.Equality.Equal(CreditType, other.CreditType)
-        && global::Meteroid.Equality.Equal(CreditedAmountCents, other.CreditedAmountCents)
+        && global::Meteroid.Equality.Equal(Credited, other.Credited)
         && global::Meteroid.Equality.Equal(Currency, other.Currency)
         && global::Meteroid.Equality.Equal(CustomProperties, other.CustomProperties)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
+        && global::Meteroid.Equality.Equal(CustomerDetails, other.CustomerDetails)
+        && global::Meteroid.Equality.Equal(DebtCancelled, other.DebtCancelled)
+        && global::Meteroid.Equality.Equal(EinvoicingStatus, other.EinvoicingStatus)
+        && global::Meteroid.Equality.Equal(Files, other.Files)
         && global::Meteroid.Equality.Equal(FinalizedAt, other.FinalizedAt)
         && global::Meteroid.Equality.Equal(Id, other.Id)
-        && global::Meteroid.Equality.Equal(InvoiceId, other.InvoiceId)
-        && global::Meteroid.Equality.Equal(InvoiceNumber, other.InvoiceNumber)
-        && global::Meteroid.Equality.Equal(LineItems, other.LineItems)
+        && global::Meteroid.Equality.Equal(Invoice, other.Invoice)
+        && global::Meteroid.Equality.Equal(Lines, other.Lines)
         && global::Meteroid.Equality.Equal(Memo, other.Memo)
-        && global::Meteroid.Equality.Equal(PlanVersionId, other.PlanVersionId)
+        && global::Meteroid.Equality.Equal(Number, other.Number)
+        && global::Meteroid.Equality.Equal(Origin, other.Origin)
         && global::Meteroid.Equality.Equal(Reason, other.Reason)
-        && global::Meteroid.Equality.Equal(RefundedAmountCents, other.RefundedAmountCents)
+        && global::Meteroid.Equality.Equal(Refunded, other.Refunded)
         && global::Meteroid.Equality.Equal(Status, other.Status)
-        && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
+        && global::Meteroid.Equality.Equal(Subscription, other.Subscription)
         && global::Meteroid.Equality.Equal(Subtotal, other.Subtotal)
-        && global::Meteroid.Equality.Equal(TaxAmount, other.TaxAmount)
-        && global::Meteroid.Equality.Equal(TaxBreakdown, other.TaxBreakdown)
+        && global::Meteroid.Equality.Equal(Tax, other.Tax)
+        && global::Meteroid.Equality.Equal(Taxes, other.Taxes)
         && global::Meteroid.Equality.Equal(Total, other.Total)
+        && global::Meteroid.Equality.Equal(Type, other.Type)
         && global::Meteroid.Equality.Equal(UpdatedAt, other.UpdatedAt)
         && global::Meteroid.Equality.Equal(VoidedAt, other.VoidedAt)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
@@ -150,27 +220,30 @@ public sealed partial record CreditNote
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
-        hash.Add(global::Meteroid.Equality.Hash(CreditNoteNumber));
-        hash.Add(global::Meteroid.Equality.Hash(CreditType));
-        hash.Add(global::Meteroid.Equality.Hash(CreditedAmountCents));
+        hash.Add(global::Meteroid.Equality.Hash(Credited));
         hash.Add(global::Meteroid.Equality.Hash(Currency));
         hash.Add(global::Meteroid.Equality.Hash(CustomProperties));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
+        hash.Add(global::Meteroid.Equality.Hash(CustomerDetails));
+        hash.Add(global::Meteroid.Equality.Hash(DebtCancelled));
+        hash.Add(global::Meteroid.Equality.Hash(EinvoicingStatus));
+        hash.Add(global::Meteroid.Equality.Hash(Files));
         hash.Add(global::Meteroid.Equality.Hash(FinalizedAt));
         hash.Add(global::Meteroid.Equality.Hash(Id));
-        hash.Add(global::Meteroid.Equality.Hash(InvoiceId));
-        hash.Add(global::Meteroid.Equality.Hash(InvoiceNumber));
-        hash.Add(global::Meteroid.Equality.Hash(LineItems));
+        hash.Add(global::Meteroid.Equality.Hash(Invoice));
+        hash.Add(global::Meteroid.Equality.Hash(Lines));
         hash.Add(global::Meteroid.Equality.Hash(Memo));
-        hash.Add(global::Meteroid.Equality.Hash(PlanVersionId));
+        hash.Add(global::Meteroid.Equality.Hash(Number));
+        hash.Add(global::Meteroid.Equality.Hash(Origin));
         hash.Add(global::Meteroid.Equality.Hash(Reason));
-        hash.Add(global::Meteroid.Equality.Hash(RefundedAmountCents));
+        hash.Add(global::Meteroid.Equality.Hash(Refunded));
         hash.Add(global::Meteroid.Equality.Hash(Status));
-        hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
+        hash.Add(global::Meteroid.Equality.Hash(Subscription));
         hash.Add(global::Meteroid.Equality.Hash(Subtotal));
-        hash.Add(global::Meteroid.Equality.Hash(TaxAmount));
-        hash.Add(global::Meteroid.Equality.Hash(TaxBreakdown));
+        hash.Add(global::Meteroid.Equality.Hash(Tax));
+        hash.Add(global::Meteroid.Equality.Hash(Taxes));
         hash.Add(global::Meteroid.Equality.Hash(Total));
+        hash.Add(global::Meteroid.Equality.Hash(Type));
         hash.Add(global::Meteroid.Equality.Hash(UpdatedAt));
         hash.Add(global::Meteroid.Equality.Hash(VoidedAt));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));

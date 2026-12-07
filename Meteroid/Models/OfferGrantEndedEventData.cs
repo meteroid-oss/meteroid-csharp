@@ -10,39 +10,42 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A grant of an offer applied to a subscription ended: its window over, or before it.
+/// A grant of an offer applied to a subscription ended: its window over, its subscription
+/// ended or never started, or ended early on request.
 /// </summary>
 public sealed partial record OfferGrantEndedEventData
 {
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
+    /// <summary>The <c>customer</c> property.</summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
-    /// <summary>The <c>ended_at</c> property.</summary>
+    /// <summary>
+    /// When it ended.
+    /// </summary>
     [JsonPropertyName("ended_at")]
     public required DateTimeOffset EndedAt { get; init; }
 
-    /// <summary>The <c>grant_id</c> property.</summary>
-    [JsonPropertyName("grant_id")]
-    public required string GrantId { get; init; }
+    /// <summary>
+    /// The grant, as the subscription's <c>grants</c> read it.
+    /// </summary>
+    [JsonPropertyName("grant")]
+    public required SubscriptionGrant Grant { get; init; }
 
     /// <summary>
-    /// What it gave; absent for a kind this version does not know.
+    /// The offer that gave it.
     /// </summary>
-    [JsonPropertyName("kind")]
-    public OfferGrantType? Kind { get; init; }
-
-    /// <summary>The <c>offer_id</c> property.</summary>
-    [JsonPropertyName("offer_id")]
-    public required string OfferId { get; init; }
+    [JsonPropertyName("offer")]
+    public required OfferRef Offer { get; init; }
 
     /// <summary>The <c>reason</c> property.</summary>
     [JsonPropertyName("reason")]
     public required OfferGrantEndReason Reason { get; init; }
 
-    /// <summary>The <c>subscription_id</c> property.</summary>
-    [JsonPropertyName("subscription_id")]
-    public required string SubscriptionId { get; init; }
+    /// <summary>
+    /// The subscription, as <c>GET /subscriptions/{id}</c> reads it.
+    /// </summary>
+    [JsonPropertyName("subscription")]
+    public required Subscription Subscription { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -53,26 +56,24 @@ public sealed partial record OfferGrantEndedEventData
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(OfferGrantEndedEventData? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
         && global::Meteroid.Equality.Equal(EndedAt, other.EndedAt)
-        && global::Meteroid.Equality.Equal(GrantId, other.GrantId)
-        && global::Meteroid.Equality.Equal(Kind, other.Kind)
-        && global::Meteroid.Equality.Equal(OfferId, other.OfferId)
+        && global::Meteroid.Equality.Equal(Grant, other.Grant)
+        && global::Meteroid.Equality.Equal(Offer, other.Offer)
         && global::Meteroid.Equality.Equal(Reason, other.Reason)
-        && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
+        && global::Meteroid.Equality.Equal(Subscription, other.Subscription)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
         hash.Add(global::Meteroid.Equality.Hash(EndedAt));
-        hash.Add(global::Meteroid.Equality.Hash(GrantId));
-        hash.Add(global::Meteroid.Equality.Hash(Kind));
-        hash.Add(global::Meteroid.Equality.Hash(OfferId));
+        hash.Add(global::Meteroid.Equality.Hash(Grant));
+        hash.Add(global::Meteroid.Equality.Hash(Offer));
         hash.Add(global::Meteroid.Equality.Hash(Reason));
-        hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
+        hash.Add(global::Meteroid.Equality.Hash(Subscription));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

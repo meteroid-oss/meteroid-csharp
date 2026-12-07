@@ -25,10 +25,13 @@ internal sealed class ApiTransport : IDisposable
 
     /// <summary>Whether the API deduplicates POSTs by <c>Idempotency-Key</c>, so that each gets one to
     /// be retried.</summary>
-    private static readonly bool AutoIdempotencyKey = bool.Parse("false");
+    private static readonly bool AutoIdempotencyKey = bool.Parse("true");
 
     /// <summary>Sent with every request unless the call sets them, such as the API version.</summary>
-    private static readonly (string Name, string Value)[] FixedHeaders = Array.Empty<(string Name, string Value)>();
+    private static readonly (string Name, string Value)[] FixedHeaders = new (string Name, string Value)[]
+    {
+        ("Meteroid-Version", "2026-12-04"),
+    };
 
     internal static readonly string Version =
         typeof(ApiTransport)

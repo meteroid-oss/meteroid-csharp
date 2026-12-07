@@ -13,71 +13,38 @@ namespace Meteroid.Models;
 public sealed partial record CreateFeatureRequest
 {
     /// <summary>
-    /// Unique key used to reference this feature in your code. Cannot be changed after creation.
+    /// The customer, by id or external id.
     /// </summary>
-    [JsonPropertyName("code")]
-    public required string Code { get; init; }
-
-    /// <summary>The <c>description</c> property.</summary>
-    [JsonPropertyName("description")]
-    public string? Description { get; init; }
+    [JsonPropertyName("customer")]
+    public required string Customer { get; init; }
 
     /// <summary>
-    /// Feature-level (default) entitlement, applied to all subscriptions as the lowest-priority.
+    /// 1 to 20 things asked for, each once.
     /// </summary>
-    [JsonPropertyName("entitlement")]
-    public EntitlementValue? Entitlement { get; init; }
+    [JsonPropertyName("items")]
+    public required IReadOnlyList<CreateFeatureRequestItem> Items { get; init; }
+
+    /// <summary>The <c>message</c> property.</summary>
+    [JsonPropertyName("message")]
+    public string? Message { get; init; }
 
     /// <summary>
-    /// Deprecated: send <c>kind</c>. <c>METERED</c> is a <c>LIMIT</c> counted from events, a <c>CONFIG</c> boolean is
-    /// <c>BOOLEAN</c>, any other <c>CONFIG</c> a <c>VALUE</c> (<c>MAP</c> is <c>JSON</c>). With <c>kind</c>, both must agree.
+    /// Who asked (an email or a name).
     /// </summary>
-    [JsonPropertyName("feature_type")]
-    public FeatureType? FeatureType { get; init; }
+    [JsonPropertyName("requested_by")]
+    public string? RequestedBy { get; init; }
 
     /// <summary>
-    /// Fixed at creation. Required, unless the deprecated <c>feature_type</c> is sent.
+    /// One of the customer's stored resources the request is about.
     /// </summary>
-    [JsonPropertyName("kind")]
-    public FeatureKind? Kind { get; init; }
+    [JsonPropertyName("resource")]
+    public ResourceName? Resource { get; init; }
 
     /// <summary>
-    /// The resource type the feature applies per (<c>rty_…</c>). Omit for the customer.
+    /// One of the customer's subscriptions the request is about, by id or external id.
     /// </summary>
-    [JsonPropertyName("level")]
-    public string? Level { get; init; }
-
-    /// <summary>
-    /// <c>LIMIT</c> only.
-    /// </summary>
-    [JsonPropertyName("limit")]
-    public FeatureLimitSpec? Limit { get; init; }
-
-    /// <summary>The <c>name</c> property.</summary>
-    [JsonPropertyName("name")]
-    public required string Name { get; init; }
-
-    /// <summary>
-    /// Limits only.
-    /// </summary>
-    [JsonPropertyName("policy")]
-    public FeaturePolicy? Policy { get; init; }
-
-    /// <summary>
-    /// Product this feature belongs to. Omit for a tenant-global feature.
-    /// </summary>
-    [JsonPropertyName("product_id")]
-    public string? ProductId { get; init; }
-
-    /// <summary>The <c>unit</c> property.</summary>
-    [JsonPropertyName("unit")]
-    public string? Unit { get; init; }
-
-    /// <summary>
-    /// <c>VALUE</c> only.
-    /// </summary>
-    [JsonPropertyName("value")]
-    public FeatureValueSpec? Value { get; init; }
+    [JsonPropertyName("subscription")]
+    public string? Subscription { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -88,36 +55,24 @@ public sealed partial record CreateFeatureRequest
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(CreateFeatureRequest? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(Code, other.Code)
-        && global::Meteroid.Equality.Equal(Description, other.Description)
-        && global::Meteroid.Equality.Equal(Entitlement, other.Entitlement)
-        && global::Meteroid.Equality.Equal(FeatureType, other.FeatureType)
-        && global::Meteroid.Equality.Equal(Kind, other.Kind)
-        && global::Meteroid.Equality.Equal(Level, other.Level)
-        && global::Meteroid.Equality.Equal(Limit, other.Limit)
-        && global::Meteroid.Equality.Equal(Name, other.Name)
-        && global::Meteroid.Equality.Equal(Policy, other.Policy)
-        && global::Meteroid.Equality.Equal(ProductId, other.ProductId)
-        && global::Meteroid.Equality.Equal(Unit, other.Unit)
-        && global::Meteroid.Equality.Equal(Value, other.Value)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
+        && global::Meteroid.Equality.Equal(Items, other.Items)
+        && global::Meteroid.Equality.Equal(Message, other.Message)
+        && global::Meteroid.Equality.Equal(RequestedBy, other.RequestedBy)
+        && global::Meteroid.Equality.Equal(Resource, other.Resource)
+        && global::Meteroid.Equality.Equal(Subscription, other.Subscription)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(Code));
-        hash.Add(global::Meteroid.Equality.Hash(Description));
-        hash.Add(global::Meteroid.Equality.Hash(Entitlement));
-        hash.Add(global::Meteroid.Equality.Hash(FeatureType));
-        hash.Add(global::Meteroid.Equality.Hash(Kind));
-        hash.Add(global::Meteroid.Equality.Hash(Level));
-        hash.Add(global::Meteroid.Equality.Hash(Limit));
-        hash.Add(global::Meteroid.Equality.Hash(Name));
-        hash.Add(global::Meteroid.Equality.Hash(Policy));
-        hash.Add(global::Meteroid.Equality.Hash(ProductId));
-        hash.Add(global::Meteroid.Equality.Hash(Unit));
-        hash.Add(global::Meteroid.Equality.Hash(Value));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
+        hash.Add(global::Meteroid.Equality.Hash(Items));
+        hash.Add(global::Meteroid.Equality.Hash(Message));
+        hash.Add(global::Meteroid.Equality.Hash(RequestedBy));
+        hash.Add(global::Meteroid.Equality.Hash(Resource));
+        hash.Add(global::Meteroid.Equality.Hash(Subscription));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

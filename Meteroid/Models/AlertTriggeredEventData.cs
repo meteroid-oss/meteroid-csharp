@@ -9,21 +9,23 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>AlertTriggeredEventData</c> object.</summary>
+/// <summary>
+/// A monitor crossed its condition, or customers entered a signal's segment.
+/// </summary>
 public sealed partial record AlertTriggeredEventData
 {
-    /// <summary>The <c>alert_id</c> property.</summary>
-    [JsonPropertyName("alert_id")]
-    public required string AlertId { get; init; }
+    /// <summary>The <c>alert</c> property.</summary>
+    [JsonPropertyName("alert")]
+    public required string Alert { get; init; }
 
     /// <summary>
     /// The customers a signal flagged, at most 100.
     /// </summary>
-    [JsonPropertyName("customer_ids")]
-    public required IReadOnlyList<string> CustomerIds { get; init; }
+    [JsonPropertyName("customers")]
+    public required IReadOnlyList<string> Customers { get; init; }
 
     /// <summary>
-    /// <c>monitor</c> (a metric crossing its condition) or <c>signal</c> (customers entering a segment).
+    /// <c>monitor</c> or <c>signal</c>.
     /// </summary>
     [JsonPropertyName("kind")]
     public required string Kind { get; init; }
@@ -69,8 +71,8 @@ public sealed partial record AlertTriggeredEventData
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(AlertTriggeredEventData? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(AlertId, other.AlertId)
-        && global::Meteroid.Equality.Equal(CustomerIds, other.CustomerIds)
+        && global::Meteroid.Equality.Equal(Alert, other.Alert)
+        && global::Meteroid.Equality.Equal(Customers, other.Customers)
         && global::Meteroid.Equality.Equal(Kind, other.Kind)
         && global::Meteroid.Equality.Equal(MetricKey, other.MetricKey)
         && global::Meteroid.Equality.Equal(Name, other.Name)
@@ -85,8 +87,8 @@ public sealed partial record AlertTriggeredEventData
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(AlertId));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerIds));
+        hash.Add(global::Meteroid.Equality.Hash(Alert));
+        hash.Add(global::Meteroid.Equality.Hash(Customers));
         hash.Add(global::Meteroid.Equality.Hash(Kind));
         hash.Add(global::Meteroid.Equality.Hash(MetricKey));
         hash.Add(global::Meteroid.Equality.Hash(Name));

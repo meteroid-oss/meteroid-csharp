@@ -9,93 +9,43 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <remarks>
-/// Match on the nested variant records. <see cref="Unrecognized"/> holds variants added to the API
-/// after this SDK version, as raw JSON.
-/// </remarks>
-[JsonConverter(typeof(ProductRefConverter))]
-public abstract partial record ProductRef
+/// <summary>
+/// A product named by another resource.
+/// </summary>
+public sealed partial record ProductRef
 {
-    private ProductRef() { }
+    /// <summary>
+    /// Its code; its id when the code cannot be read.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public required string Code { get; init; }
 
-    /// <summary>The <c>type</c> tag of this variant.</summary>
-    public abstract string Type { get; }
+    /// <summary>
+    /// Its id.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
 
-    /// <summary>The <c>EXISTING</c> variant.</summary>
-    /// <param name="Value">The fields of the variant.</param>
-    public sealed record Existing(ExistingProductRef Value) : ProductRef
+    /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
+    [JsonExtensionData]
+    public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }
+
+    /// <summary>Whether <paramref name="other"/> holds the same values, collections and JSON compared by content.</summary>
+    /// <param name="other">The record to compare with.</param>
+    /// <returns>Whether the records are equal.</returns>
+    public bool Equals(ProductRef? other) =>
+        other is not null
+        && global::Meteroid.Equality.Equal(Code, other.Code)
+        && global::Meteroid.Equality.Equal(Id, other.Id)
+        && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
+
+    /// <inheritdoc/>
+    public override int GetHashCode()
     {
-        /// <inheritdoc/>
-        public override string Type => "EXISTING";
-    }
-
-    /// <summary>Wraps <paramref name="value"/> in <see cref="Existing"/>.</summary>
-    /// <param name="value">The fields of the variant.</param>
-    public static implicit operator ProductRef(ExistingProductRef value) => new Existing(value);
-
-    /// <summary>The <c>NEW</c> variant.</summary>
-    /// <param name="Value">The fields of the variant.</param>
-    public sealed record New(NewProductRef Value) : ProductRef
-    {
-        /// <inheritdoc/>
-        public override string Type => "NEW";
-    }
-
-    /// <summary>Wraps <paramref name="value"/> in <see cref="New"/>.</summary>
-    /// <param name="value">The fields of the variant.</param>
-    public static implicit operator ProductRef(NewProductRef value) => new New(value);
-
-    /// <summary>A variant unknown to this SDK version, kept as the raw JSON object.</summary>
-    /// <param name="Tag">The <c>type</c> of the variant.</param>
-    /// <param name="Raw">The whole JSON object.</param>
-    public sealed record Unrecognized(string Tag, JsonElement Raw) : ProductRef
-    {
-        /// <inheritdoc/>
-        public override string Type => Tag;
-
-        /// <inheritdoc/>
-        public bool Equals(Unrecognized? other) =>
-            other is not null
-            && base.Equals(other)
-            && Tag == other.Tag
-            && global::Meteroid.Equality.Equal(Raw, other.Raw);
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => HashCode.Combine(base.GetHashCode(), Tag);
-    }
-}
-
-internal sealed class ProductRefConverter : JsonConverter<ProductRef>
-{
-    public override ProductRef Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-    {
-        using var document = JsonDocument.ParseValue(ref reader);
-        var root = document.RootElement;
-        return Json.Tag(root, "type") switch
-        {
-            "EXISTING" => new ProductRef.Existing(Json.Deserialize<ExistingProductRef>(root, options)),
-            "NEW" => new ProductRef.New(Json.Deserialize<NewProductRef>(root, options)),
-            var tag => new ProductRef.Unrecognized(tag ?? string.Empty, root.Clone()),
-        };
-    }
-
-    public override void Write(Utf8JsonWriter writer, ProductRef value, JsonSerializerOptions options)
-    {
-        if (value is ProductRef.Unrecognized unrecognized)
-        {
-            unrecognized.Raw.WriteTo(writer);
-            return;
-        }
-        var fields = new List<KeyValuePair<string, JsonNode?>>();
-        switch (value)
-        {
-            case ProductRef.Existing variant:
-                fields.AddRange(Json.ToObject(variant.Value, options));
-                break;
-            case ProductRef.New variant:
-                fields.AddRange(Json.ToObject(variant.Value, options));
-                break;
-        }
-        Json.WriteTagged(writer, "type", value.Type, fields, options);
+        var hash = new HashCode();
+        hash.Add(global::Meteroid.Equality.Hash(Code));
+        hash.Add(global::Meteroid.Equality.Hash(Id));
+        hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
+        return hash.ToHashCode();
     }
 }

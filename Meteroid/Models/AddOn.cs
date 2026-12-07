@@ -9,50 +9,70 @@ using System.Text.Json.Serialization;
 
 namespace Meteroid.Models;
 
-/// <summary>The <c>AddOn</c> object.</summary>
+/// <summary>
+/// A charge sold beside a plan: one product, priced per currency and cadence, the
+/// subscription's cadence picking its price. A plan version offers it (<c>add_ons</c>), a
+/// subscription holds it.
+/// </summary>
 public sealed partial record AddOn
 {
-    /// <summary>The <c>archived_at</c> property.</summary>
-    [JsonPropertyName("archived_at")]
-    public DateTimeOffset? ArchivedAt { get; init; }
+    /// <summary>
+    /// No longer sold; the subscriptions holding it keep it.
+    /// </summary>
+    [JsonPropertyName("archived")]
+    public required bool Archived { get; init; }
 
-    /// <summary>The <c>created_at</c> property.</summary>
+    /// <summary>
+    /// Its prices are each in every option (<c>*</c>).
+    /// </summary>
+    [JsonPropertyName("charge")]
+    public required Charge Charge { get; init; }
+
+    /// <summary>
+    /// Unique per tenant, immutable; paths and plan versions take it in place of the id.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public required string Code { get; init; }
+
+    /// <summary>
+    /// When the add-on was created.
+    /// </summary>
     [JsonPropertyName("created_at")]
     public required DateTimeOffset CreatedAt { get; init; }
 
-    /// <summary>The <c>description</c> property.</summary>
+    /// <summary>
+    /// What the add-on is, in the tenant's words.
+    /// </summary>
     [JsonPropertyName("description")]
     public string? Description { get; init; }
 
-    /// <summary>The <c>entitlements</c> property.</summary>
+    /// <summary>
+    /// Its rows, canonical; each counts per instance held (seats held for one sold per seat).
+    /// </summary>
     [JsonPropertyName("entitlements")]
-    public IReadOnlyList<Entitlement>? Entitlements { get; init; }
+    public required IReadOnlyList<Entitlement> Entitlements { get; init; }
 
-    /// <summary>The <c>fee_type</c> property.</summary>
-    [JsonPropertyName("fee_type")]
-    public ProductFeeTypeEnum? FeeType { get; init; }
-
-    /// <summary>The <c>id</c> property.</summary>
+    /// <summary>
+    /// The add-on's id.
+    /// </summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
 
-    /// <summary>The <c>max_instances_per_subscription</c> property.</summary>
-    [JsonPropertyName("max_instances_per_subscription")]
-    public int? MaxInstancesPerSubscription { get; init; }
+    /// <summary>
+    /// How many a subscription may hold; none: no limit. One charging per seat is held once.
+    /// </summary>
+    [JsonPropertyName("max_instances")]
+    public int? MaxInstances { get; init; }
 
-    /// <summary>The <c>name</c> property.</summary>
+    /// <summary>
+    /// What a buyer reads, on the portal, checkout and invoices.
+    /// </summary>
     [JsonPropertyName("name")]
     public required string Name { get; init; }
 
-    /// <summary>The <c>price_id</c> property.</summary>
-    [JsonPropertyName("price_id")]
-    public required string PriceId { get; init; }
-
-    /// <summary>The <c>product_id</c> property.</summary>
-    [JsonPropertyName("product_id")]
-    public required string ProductId { get; init; }
-
-    /// <summary>The <c>self_serviceable</c> property.</summary>
+    /// <summary>
+    /// Customers may add it themselves (portal, checkout).
+    /// </summary>
     [JsonPropertyName("self_serviceable")]
     public required bool SelfServiceable { get; init; }
 
@@ -65,16 +85,15 @@ public sealed partial record AddOn
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(AddOn? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(ArchivedAt, other.ArchivedAt)
+        && global::Meteroid.Equality.Equal(Archived, other.Archived)
+        && global::Meteroid.Equality.Equal(Charge, other.Charge)
+        && global::Meteroid.Equality.Equal(Code, other.Code)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
         && global::Meteroid.Equality.Equal(Description, other.Description)
         && global::Meteroid.Equality.Equal(Entitlements, other.Entitlements)
-        && global::Meteroid.Equality.Equal(FeeType, other.FeeType)
         && global::Meteroid.Equality.Equal(Id, other.Id)
-        && global::Meteroid.Equality.Equal(MaxInstancesPerSubscription, other.MaxInstancesPerSubscription)
+        && global::Meteroid.Equality.Equal(MaxInstances, other.MaxInstances)
         && global::Meteroid.Equality.Equal(Name, other.Name)
-        && global::Meteroid.Equality.Equal(PriceId, other.PriceId)
-        && global::Meteroid.Equality.Equal(ProductId, other.ProductId)
         && global::Meteroid.Equality.Equal(SelfServiceable, other.SelfServiceable)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
@@ -82,16 +101,15 @@ public sealed partial record AddOn
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(ArchivedAt));
+        hash.Add(global::Meteroid.Equality.Hash(Archived));
+        hash.Add(global::Meteroid.Equality.Hash(Charge));
+        hash.Add(global::Meteroid.Equality.Hash(Code));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
         hash.Add(global::Meteroid.Equality.Hash(Description));
         hash.Add(global::Meteroid.Equality.Hash(Entitlements));
-        hash.Add(global::Meteroid.Equality.Hash(FeeType));
         hash.Add(global::Meteroid.Equality.Hash(Id));
-        hash.Add(global::Meteroid.Equality.Hash(MaxInstancesPerSubscription));
+        hash.Add(global::Meteroid.Equality.Hash(MaxInstances));
         hash.Add(global::Meteroid.Equality.Hash(Name));
-        hash.Add(global::Meteroid.Equality.Hash(PriceId));
-        hash.Add(global::Meteroid.Equality.Hash(ProductId));
         hash.Add(global::Meteroid.Equality.Hash(SelfServiceable));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();

@@ -10,82 +10,39 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A credit grant expired, or the subscription it belongs to ended, with credit left, which
-/// lapsed.
+/// What was left of a grant lapsed: it expired, or the subscription it was for ended.
 /// </summary>
 public sealed partial record CreditGrantExpiredEventData
 {
     /// <summary>
-    /// The products whose charges the grant pays; empty when it pays every product.
+    /// The grant, as <c>GET /customers/{id_or_external_id}/credit-grants/{id}</c> reads it.
     /// </summary>
-    [JsonPropertyName("applicable_product_ids")]
-    public required IReadOnlyList<string> ApplicableProductIds { get; init; }
+    [JsonPropertyName("credit_grant")]
+    public required CustomerCreditGrant CreditGrant { get; init; }
+
+    /// <summary>The <c>customer</c> property.</summary>
+    [JsonPropertyName("customer")]
+    public required CustomerRef Customer { get; init; }
 
     /// <summary>
-    /// What the grant pays: ALL any charge, USAGE only usage charges.
-    /// </summary>
-    [JsonPropertyName("applies_to")]
-    public required CreditAppliesTo AppliesTo { get; init; }
-
-    /// <summary>
-    /// The grant that expired.
-    /// </summary>
-    [JsonPropertyName("credit_grant_id")]
-    public required string CreditGrantId { get; init; }
-
-    /// <summary>
-    /// The credit unit (its code) the amounts are in; absent for a currency.
-    /// </summary>
-    [JsonPropertyName("credit_unit")]
-    public string? CreditUnit { get; init; }
-
-    /// <summary>
-    /// Decimal places of <c>credit_unit</c>: amounts are integers of 10^-precision credit.
-    /// </summary>
-    [JsonPropertyName("credit_unit_precision")]
-    public int? CreditUnitPrecision { get; init; }
-
-    /// <summary>
-    /// Absent when the amounts are in a credit unit.
-    /// </summary>
-    [JsonPropertyName("currency")]
-    public string? Currency { get; init; }
-
-    /// <summary>The <c>customer_id</c> property.</summary>
-    [JsonPropertyName("customer_id")]
-    public required string CustomerId { get; init; }
-
-    /// <summary>
-    /// Unspent credit that lapsed, in minor units of <c>currency</c> or <c>credit_unit</c>.
+    /// In minor units of the wallet.
     /// </summary>
     [JsonPropertyName("expired_amount")]
     public required long ExpiredAmount { get; init; }
 
-    /// <summary>
-    /// When the grant expired, or its subscription ended.
-    /// </summary>
+    /// <summary>The <c>expired_at</c> property.</summary>
     [JsonPropertyName("expired_at")]
     public required DateTimeOffset ExpiredAt { get; init; }
 
     /// <summary>
-    /// The credit ledger entry recording the expiry.
+    /// The lapse, as <c>GET /customers/{id}/credit-ledger</c> lists it.
     /// </summary>
-    [JsonPropertyName("ledger_entry_id")]
-    public required string LedgerEntryId { get; init; }
+    [JsonPropertyName("ledger_entry")]
+    public required LedgerEntry LedgerEntry { get; init; }
 
-    /// <summary>
-    /// SUBSCRIPTION_ENDED when the subscription the grant belongs to ended at or before the grant's
-    /// expiry, EXPIRED otherwise.
-    /// </summary>
+    /// <summary>The <c>reason</c> property.</summary>
     [JsonPropertyName("reason")]
-    public required CreditGrantLapseReason Reason { get; init; }
-
-    /// <summary>
-    /// The subscription the grant belongs to: it pays only that subscription's charges. Null when
-    /// it pays any of the customer's subscriptions.
-    /// </summary>
-    [JsonPropertyName("subscription_id")]
-    public string? SubscriptionId { get; init; }
+    public required GrantLapseReason Reason { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -96,36 +53,24 @@ public sealed partial record CreditGrantExpiredEventData
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(CreditGrantExpiredEventData? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(ApplicableProductIds, other.ApplicableProductIds)
-        && global::Meteroid.Equality.Equal(AppliesTo, other.AppliesTo)
-        && global::Meteroid.Equality.Equal(CreditGrantId, other.CreditGrantId)
-        && global::Meteroid.Equality.Equal(CreditUnit, other.CreditUnit)
-        && global::Meteroid.Equality.Equal(CreditUnitPrecision, other.CreditUnitPrecision)
-        && global::Meteroid.Equality.Equal(Currency, other.Currency)
-        && global::Meteroid.Equality.Equal(CustomerId, other.CustomerId)
+        && global::Meteroid.Equality.Equal(CreditGrant, other.CreditGrant)
+        && global::Meteroid.Equality.Equal(Customer, other.Customer)
         && global::Meteroid.Equality.Equal(ExpiredAmount, other.ExpiredAmount)
         && global::Meteroid.Equality.Equal(ExpiredAt, other.ExpiredAt)
-        && global::Meteroid.Equality.Equal(LedgerEntryId, other.LedgerEntryId)
+        && global::Meteroid.Equality.Equal(LedgerEntry, other.LedgerEntry)
         && global::Meteroid.Equality.Equal(Reason, other.Reason)
-        && global::Meteroid.Equality.Equal(SubscriptionId, other.SubscriptionId)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(ApplicableProductIds));
-        hash.Add(global::Meteroid.Equality.Hash(AppliesTo));
-        hash.Add(global::Meteroid.Equality.Hash(CreditGrantId));
-        hash.Add(global::Meteroid.Equality.Hash(CreditUnit));
-        hash.Add(global::Meteroid.Equality.Hash(CreditUnitPrecision));
-        hash.Add(global::Meteroid.Equality.Hash(Currency));
-        hash.Add(global::Meteroid.Equality.Hash(CustomerId));
+        hash.Add(global::Meteroid.Equality.Hash(CreditGrant));
+        hash.Add(global::Meteroid.Equality.Hash(Customer));
         hash.Add(global::Meteroid.Equality.Hash(ExpiredAmount));
         hash.Add(global::Meteroid.Equality.Hash(ExpiredAt));
-        hash.Add(global::Meteroid.Equality.Hash(LedgerEntryId));
+        hash.Add(global::Meteroid.Equality.Hash(LedgerEntry));
         hash.Add(global::Meteroid.Equality.Hash(Reason));
-        hash.Add(global::Meteroid.Equality.Hash(SubscriptionId));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }
