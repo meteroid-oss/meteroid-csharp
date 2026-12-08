@@ -58,6 +58,14 @@ public sealed partial record CardExtra
     public required string Name { get; init; }
 
     /// <summary>
+    /// A share of the amount the usage sums, a decimal string: <c>"0.7"</c> for 0.7% of it. <c>price</c>
+    /// is then absent.
+    /// </summary>
+    [JsonPropertyName("percent")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public decimal? Percent { get; init; }
+
+    /// <summary>
     /// A decimal string in the page's currency: the base price; per seat or unit; once; a
     /// pack's. Absent for usage at a rate card's or by-dimension rates, and levels whose overage
     /// varies.
@@ -88,6 +96,7 @@ public sealed partial record CardExtra
         && global::Meteroid.Equality.Equal(Kind, other.Kind)
         && global::Meteroid.Equality.Equal(Lead, other.Lead)
         && global::Meteroid.Equality.Equal(Name, other.Name)
+        && global::Meteroid.Equality.Equal(Percent, other.Percent)
         && global::Meteroid.Equality.Equal(Price, other.Price)
         && global::Meteroid.Equality.Equal(Unit, other.Unit)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
@@ -103,6 +112,7 @@ public sealed partial record CardExtra
         hash.Add(global::Meteroid.Equality.Hash(Kind));
         hash.Add(global::Meteroid.Equality.Hash(Lead));
         hash.Add(global::Meteroid.Equality.Hash(Name));
+        hash.Add(global::Meteroid.Equality.Hash(Percent));
         hash.Add(global::Meteroid.Equality.Hash(Price));
         hash.Add(global::Meteroid.Equality.Hash(Unit));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));

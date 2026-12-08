@@ -133,6 +133,7 @@ namespace Meteroid.Models;
 [JsonSerializable(typeof(CouponAppliesTo))]
 [JsonSerializable(typeof(CouponAppliesToPatch))]
 [JsonSerializable(typeof(CouponArchivedEvent))]
+[JsonSerializable(typeof(CouponChargeKind))]
 [JsonSerializable(typeof(CouponCheck))]
 [JsonSerializable(typeof(CouponCreatedEvent))]
 [JsonSerializable(typeof(CouponDiscount))]
@@ -167,6 +168,7 @@ namespace Meteroid.Models;
 [JsonSerializable(typeof(CreateOnboardingLink))]
 [JsonSerializable(typeof(CreatePhase))]
 [JsonSerializable(typeof(CreatePlan))]
+[JsonSerializable(typeof(CreatePlanEntitlement))]
 [JsonSerializable(typeof(CreatePortalToken))]
 [JsonSerializable(typeof(CreateProduct))]
 [JsonSerializable(typeof(CreateProductFamily))]
@@ -396,6 +398,8 @@ namespace Meteroid.Models;
 [JsonSerializable(typeof(LineKind))]
 [JsonSerializable(typeof(Listing))]
 [JsonSerializable(typeof(ListingPatch))]
+[JsonSerializable(typeof(LitellmIngestResult))]
+[JsonSerializable(typeof(LitellmRejection))]
 [JsonSerializable(typeof(ManagedQuantity))]
 [JsonSerializable(typeof(ManagedQuantityList))]
 [JsonSerializable(typeof(ManagedQuantityRef))]
@@ -520,6 +524,7 @@ namespace Meteroid.Models;
 [JsonSerializable(typeof(PlanCatalogOffer))]
 [JsonSerializable(typeof(PlanCreatedEvent))]
 [JsonSerializable(typeof(PlanDraft))]
+[JsonSerializable(typeof(PlanEntitlementList))]
 [JsonSerializable(typeof(PlanList))]
 [JsonSerializable(typeof(PlanOffer))]
 [JsonSerializable(typeof(PlanOfferInput))]
@@ -822,6 +827,7 @@ namespace Meteroid.Models;
 [JsonSerializable(typeof(UpdateMetric))]
 [JsonSerializable(typeof(UpdateOffer))]
 [JsonSerializable(typeof(UpdatePlan))]
+[JsonSerializable(typeof(UpdatePlanEntitlement))]
 [JsonSerializable(typeof(UpdateProduct))]
 [JsonSerializable(typeof(UpdateProductFamily))]
 [JsonSerializable(typeof(UpdateRateCard))]
@@ -887,6 +893,12 @@ namespace Meteroid.Models;
 [JsonSerializable(typeof(IngestEventProperties))]
 [JsonSerializable(typeof(PhaseDiscountInputAddOns))]
 [JsonSerializable(typeof(PhaseEntitlementInputFeature))]
+[JsonSerializable(
+    typeof(List<Dictionary<string, JsonNode>>),
+    TypeInfoPropertyName = "JsonListDictionaryStringJsonNode"
+)]
+[JsonSerializable(typeof(string), TypeInfoPropertyName = "String")]
+[JsonSerializable(typeof(string), TypeInfoPropertyName = "String")]
 [JsonSerializable(typeof(Dictionary<string, string>), TypeInfoPropertyName = "JsonDictionaryStringString")]
 [JsonSerializable(typeof(List<SegmentTrackEvent>), TypeInfoPropertyName = "JsonListSegmentTrackEvent")]
 public sealed partial class MeteroidJsonContext : JsonSerializerContext { }

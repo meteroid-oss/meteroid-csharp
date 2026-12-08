@@ -62,7 +62,8 @@ public sealed partial record EntitlementInput
 
     /// <summary>
     /// Left out, the feature's level: per resource of its <c>applies_per</c> type, else the customer.
-    /// Set it for a value at another level, e.g. a cap across all sites on a feature per site.
+    /// Set it for a value at another level, e.g. a cap across all sites on a feature per site;
+    /// an on/off feature takes none.
     /// </summary>
     [JsonPropertyName("level")]
     public LevelKind? Level { get; init; }

@@ -28,8 +28,9 @@ public interface ISubscriptionsPlanChangeApi
     /// </para>
     /// <para>
     /// - <c>upgrade</c> or <c>lateral</c>: <c>immediate</c> (prorated) or <c>period_end</c>.
-    /// - <c>downgrade</c> (any fixed fee, credit pack or billing period lower or dropped): <c>period_end</c>
-    ///   only; <c>immediate</c> answers 422 <c>when_refused</c>.
+    /// - <c>downgrade</c> (any fixed fee, credit pack or billing period lower or dropped, or a plan billing
+    ///   nothing): <c>period_end</c> only; <c>immediate</c> answers 422 <c>when_refused</c>. From a plan billing
+    ///   nothing to one that bills is always an <c>upgrade</c>.
     /// - Under a minimum commitment, any direction: <c>period_end</c> only.
     /// - On a given date: a phase from that date (<c>POST …/phases</c>, Enterprise), not a <c>when</c>.
     /// </para>

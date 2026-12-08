@@ -21,6 +21,9 @@ public interface IPlansApi
     /// <summary>The <c>draft</c> operations.</summary>
     IPlansDraftApi Draft { get; }
 
+    /// <summary>The <c>entitlements</c> operations.</summary>
+    IPlansEntitlementsApi Entitlements { get; }
+
     /// <summary>
     /// List plans
     /// </summary>
@@ -212,6 +215,9 @@ public interface IPlansApiWithRawResponse
     /// <summary>The <c>draft</c> operations, returning the status and headers of the response with its body.</summary>
     IPlansDraftApiWithRawResponse Draft { get; }
 
+    /// <summary>The <c>entitlements</c> operations, returning the status and headers of the response with its body.</summary>
+    IPlansEntitlementsApiWithRawResponse Entitlements { get; }
+
     /// <summary>The single request of a page of <see cref="IPlansApi.ListAsync"/>, with the status and headers of the response.</summary>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
@@ -302,6 +308,7 @@ public sealed partial class PlansApi : IPlansApi
     {
         WithRawResponse = new(transport);
         Draft = new(transport);
+        Entitlements = new(transport);
     }
 
     /// <inheritdoc cref="IPlansApi.WithRawResponse"/>
@@ -313,6 +320,11 @@ public sealed partial class PlansApi : IPlansApi
     public PlansDraftApi Draft { get; }
 
     IPlansDraftApi IPlansApi.Draft => Draft;
+
+    /// <inheritdoc cref="IPlansApi.Entitlements"/>
+    public PlansEntitlementsApi Entitlements { get; }
+
+    IPlansEntitlementsApi IPlansApi.Entitlements => Entitlements;
 
     /// <inheritdoc/>
     public AsyncPager<PlansListPage, Plan> ListAsync(
@@ -441,12 +453,18 @@ public sealed class PlansApiWithRawResponse : IPlansApiWithRawResponse
     {
         _transport = transport;
         Draft = new(transport);
+        Entitlements = new(transport);
     }
 
     /// <inheritdoc cref="IPlansApiWithRawResponse.Draft"/>
     public PlansDraftApiWithRawResponse Draft { get; }
 
     IPlansDraftApiWithRawResponse IPlansApiWithRawResponse.Draft => Draft;
+
+    /// <inheritdoc cref="IPlansApiWithRawResponse.Entitlements"/>
+    public PlansEntitlementsApiWithRawResponse Entitlements { get; }
+
+    IPlansEntitlementsApiWithRawResponse IPlansApiWithRawResponse.Entitlements => Entitlements;
 
     /// <inheritdoc/>
     public Task<ApiResponse<PlanList>> ListAsync(
