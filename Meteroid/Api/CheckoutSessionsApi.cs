@@ -124,9 +124,10 @@ public interface ICheckoutSessionsApi
     /// </summary>
     /// <remarks>
     /// Pays a checkout as its hosted page would, with a new test card that succeeds, for the amount
-    /// the page shows: its subscription is created (<c>on_checkout</c>: activated) as the customer's
-    /// payment creates it. For tests and server-side integrations on a test instance: only a
-    /// checkout whose customer pays by card on the test gateway is completed this way.
+    /// the page shows: what the customer's payment does follows, its subscription created
+    /// (<c>on_checkout</c>: activated), its plan changed or its add-ons bought. For tests and server-side
+    /// integrations on a test instance: only a checkout whose customer pays by card on the test
+    /// gateway is completed this way.
     /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>

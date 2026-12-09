@@ -118,7 +118,15 @@ public sealed partial record CreditNote
     public string? Reason { get; init; }
 
     /// <summary>
-    /// Of the total, what was refunded in money (positive).
+    /// Where the money of a refund note stands; read on a single note, absent from lists and on
+    /// other notes.
+    /// </summary>
+    [JsonPropertyName("refund_status")]
+    public RefundStatus? RefundStatus { get; init; }
+
+    /// <summary>
+    /// Of the total, what is to be refunded in money (positive): <c>refund_status</c> says whether
+    /// the money moved.
     /// </summary>
     [JsonPropertyName("refunded")]
     public required long Refunded { get; init; }
@@ -203,6 +211,7 @@ public sealed partial record CreditNote
         && global::Meteroid.Equality.Equal(Number, other.Number)
         && global::Meteroid.Equality.Equal(Origin, other.Origin)
         && global::Meteroid.Equality.Equal(Reason, other.Reason)
+        && global::Meteroid.Equality.Equal(RefundStatus, other.RefundStatus)
         && global::Meteroid.Equality.Equal(Refunded, other.Refunded)
         && global::Meteroid.Equality.Equal(Status, other.Status)
         && global::Meteroid.Equality.Equal(Subscription, other.Subscription)
@@ -236,6 +245,7 @@ public sealed partial record CreditNote
         hash.Add(global::Meteroid.Equality.Hash(Number));
         hash.Add(global::Meteroid.Equality.Hash(Origin));
         hash.Add(global::Meteroid.Equality.Hash(Reason));
+        hash.Add(global::Meteroid.Equality.Hash(RefundStatus));
         hash.Add(global::Meteroid.Equality.Hash(Refunded));
         hash.Add(global::Meteroid.Equality.Hash(Status));
         hash.Add(global::Meteroid.Equality.Hash(Subscription));

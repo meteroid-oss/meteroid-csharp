@@ -54,6 +54,14 @@ public sealed partial record IssueCreditNote
     public string? Reason { get; init; }
 
     /// <summary>
+    /// With <c>type: refund</c> and <c>status: finalized</c>: the note's <c>refunded</c> amount given back as
+    /// it is issued. Without it, no money moves (<c>refund_status: not_started</c>) until it is
+    /// refunded from the dashboard.
+    /// </summary>
+    [JsonPropertyName("refund")]
+    public RefundInput? Refund { get; init; }
+
+    /// <summary>
     /// <c>finalized</c> by default.
     /// </summary>
     [JsonPropertyName("status")]
@@ -81,6 +89,7 @@ public sealed partial record IssueCreditNote
         && global::Meteroid.Equality.Equal(Lines, other.Lines)
         && global::Meteroid.Equality.Equal(Memo, other.Memo)
         && global::Meteroid.Equality.Equal(Reason, other.Reason)
+        && global::Meteroid.Equality.Equal(Refund, other.Refund)
         && global::Meteroid.Equality.Equal(Status, other.Status)
         && global::Meteroid.Equality.Equal(Type, other.Type)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
@@ -95,6 +104,7 @@ public sealed partial record IssueCreditNote
         hash.Add(global::Meteroid.Equality.Hash(Lines));
         hash.Add(global::Meteroid.Equality.Hash(Memo));
         hash.Add(global::Meteroid.Equality.Hash(Reason));
+        hash.Add(global::Meteroid.Equality.Hash(Refund));
         hash.Add(global::Meteroid.Equality.Hash(Status));
         hash.Add(global::Meteroid.Equality.Hash(Type));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));

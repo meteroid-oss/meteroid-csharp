@@ -23,7 +23,8 @@ public interface IInvoicesPaymentsApi
     /// </summary>
     /// <remarks>
     /// Records a payment received outside Meteroid, in part or in whole: paying what is due makes
-    /// the invoice paid. An <c>Idempotency-Key</c> is required: a retry never records it twice.
+    /// the invoice paid. A written-off invoice takes it too: it is <c>finalized</c> again, collected as
+    /// before it was written off. An <c>Idempotency-Key</c> is required: a retry never records it twice.
     /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="recordPayment">The request body.</param>

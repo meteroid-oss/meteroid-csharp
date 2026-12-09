@@ -10,7 +10,8 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A number of months: a discount, the billing periods starting within them.
+/// A number of months. A discount lasting them takes a percentage off the days within them of
+/// each billing period, a fixed amount once per billing period starting within them.
 /// </summary>
 public sealed partial record MonthsDuration
 {

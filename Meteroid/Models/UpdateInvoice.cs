@@ -16,6 +16,16 @@ namespace Meteroid.Models;
 public sealed partial record UpdateInvoice
 {
     /// <summary>
+    /// A draft's or an unpaid issued invoice's. <c>false</c>: no automatic charge is made, neither its
+    /// first nor a retry; set back to <c>true</c>, its next attempt is planned as the dunning policy
+    /// would have.
+    /// </summary>
+    [JsonPropertyName("auto_collection")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonConverter(typeof(MaybeUnsetConverter<bool?>))]
+    public MaybeUnset<bool?> AutoCollection { get; init; }
+
+    /// <summary>
     /// Merged into the invoice's: a key sent <c>null</c> is removed. Validated against the tenant's
     /// invoice custom property definitions.
     /// </summary>
@@ -67,6 +77,7 @@ public sealed partial record UpdateInvoice
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(UpdateInvoice? other) =>
         other is not null
+        && global::Meteroid.Equality.Equal(AutoCollection, other.AutoCollection)
         && global::Meteroid.Equality.Equal(CustomProperties, other.CustomProperties)
         && global::Meteroid.Equality.Equal(DueDate, other.DueDate)
         && global::Meteroid.Equality.Equal(Lines, other.Lines)
@@ -78,6 +89,7 @@ public sealed partial record UpdateInvoice
     public override int GetHashCode()
     {
         var hash = new HashCode();
+        hash.Add(global::Meteroid.Equality.Hash(AutoCollection));
         hash.Add(global::Meteroid.Equality.Hash(CustomProperties));
         hash.Add(global::Meteroid.Equality.Hash(DueDate));
         hash.Add(global::Meteroid.Equality.Hash(Lines));
