@@ -117,6 +117,9 @@ public interface IMeteroidClient : IDisposable
     /// <summary>The <c>subscriptions</c> operations.</summary>
     ISubscriptionsApi Subscriptions { get; }
 
+    /// <summary>The <c>tenant_api</c> operations.</summary>
+    ITenantApi TenantApi { get; }
+
     /// <summary>The <c>usage</c> operations.</summary>
     IUsageApi Usage { get; }
 
@@ -185,6 +188,7 @@ public sealed partial class MeteroidClient : IMeteroidClient
         Rollouts = new(_transport);
         SpendLimits = new(_transport);
         Subscriptions = new(_transport);
+        TenantApi = new(_transport);
         Usage = new(_transport);
         Webhooks = new(_transport);
     }
@@ -235,6 +239,7 @@ public sealed partial class MeteroidClient : IMeteroidClient
         Rollouts = new(_transport);
         SpendLimits = new(_transport);
         Subscriptions = new(_transport);
+        TenantApi = new(_transport);
         Usage = new(_transport);
         Webhooks = new(_transport);
     }
@@ -424,6 +429,11 @@ public sealed partial class MeteroidClient : IMeteroidClient
     public SubscriptionsApi Subscriptions { get; }
 
     ISubscriptionsApi IMeteroidClient.Subscriptions => Subscriptions;
+
+    /// <summary>The <c>tenant_api</c> operations.</summary>
+    public TenantApi TenantApi { get; }
+
+    ITenantApi IMeteroidClient.TenantApi => TenantApi;
 
     /// <summary>The <c>usage</c> operations.</summary>
     public UsageApi Usage { get; }

@@ -45,6 +45,13 @@ public sealed partial record PricingCard
     public string? CtaUrl { get; init; }
 
     /// <summary>
+    /// The price as the operator wrote it, to show in place of <c>price</c> (and of "Custom pricing"
+    /// when the price is hidden).
+    /// </summary>
+    [JsonPropertyName("custom_price")]
+    public CustomCardPrice? CustomPrice { get; init; }
+
+    /// <summary>
     /// Its price is 0 with no other item: nothing to pay.
     /// </summary>
     [JsonPropertyName("free")]
@@ -135,6 +142,7 @@ public sealed partial record PricingCard
         && global::Meteroid.Equality.Equal(ContactUrl, other.ContactUrl)
         && global::Meteroid.Equality.Equal(CtaLabel, other.CtaLabel)
         && global::Meteroid.Equality.Equal(CtaUrl, other.CtaUrl)
+        && global::Meteroid.Equality.Equal(CustomPrice, other.CustomPrice)
         && global::Meteroid.Equality.Equal(Free, other.Free)
         && global::Meteroid.Equality.Equal(HidePrice, other.HidePrice)
         && global::Meteroid.Equality.Equal(Highlights, other.Highlights)
@@ -158,6 +166,7 @@ public sealed partial record PricingCard
         hash.Add(global::Meteroid.Equality.Hash(ContactUrl));
         hash.Add(global::Meteroid.Equality.Hash(CtaLabel));
         hash.Add(global::Meteroid.Equality.Hash(CtaUrl));
+        hash.Add(global::Meteroid.Equality.Hash(CustomPrice));
         hash.Add(global::Meteroid.Equality.Hash(Free));
         hash.Add(global::Meteroid.Equality.Hash(HidePrice));
         hash.Add(global::Meteroid.Equality.Hash(Highlights));

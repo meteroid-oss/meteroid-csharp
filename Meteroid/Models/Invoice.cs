@@ -34,6 +34,13 @@ public sealed partial record Invoice
     public required long AppliedCredits { get; init; }
 
     /// <summary>
+    /// Whether it is charged automatically to its subscription's payment method, first and on
+    /// each retry; <c>false</c>: never, until set back (<c>dunning_status: paused</c> while it is due).
+    /// </summary>
+    [JsonPropertyName("auto_collection")]
+    public required bool AutoCollection { get; init; }
+
+    /// <summary>
     /// Debts carried in from earlier invoices, less a debt it carried to a later one.
     /// </summary>
     [JsonPropertyName("carried_balance")]
@@ -113,6 +120,13 @@ public sealed partial record Invoice
     public DateOnly? DueDate { get; init; }
 
     /// <summary>
+    /// Where the automatic charge's retries stand; read on a single invoice, absent from lists
+    /// and outside dunning (no automatic charge failed and none is paused, or nothing is due).
+    /// </summary>
+    [JsonPropertyName("dunning_status")]
+    public DunningStatus? DunningStatus { get; init; }
+
+    /// <summary>
     /// Whether the structured e-invoice was produced; none when e-invoicing was off.
     /// </summary>
     [JsonPropertyName("einvoicing_status")]
@@ -167,6 +181,13 @@ public sealed partial record Invoice
     public required int NetTerms { get; init; }
 
     /// <summary>
+    /// When the automatic charge is retried next, as the dunning policy plans it; absent once
+    /// none is planned.
+    /// </summary>
+    [JsonPropertyName("next_payment_attempt_at")]
+    public DateTimeOffset? NextPaymentAttemptAt { get; init; }
+
+    /// <summary>
     /// Its number as printed, from the invoicing entity's sequence when it is finalized; absent
     /// until then, and on an invoice closed or voided without being finalized.
     /// </summary>
@@ -178,6 +199,13 @@ public sealed partial record Invoice
     /// </summary>
     [JsonPropertyName("paid_at")]
     public DateTimeOffset? PaidAt { get; init; }
+
+    /// <summary>
+    /// The automatic charges that failed so far (the customer's own attempts are not counted);
+    /// read on a single invoice, absent from lists.
+    /// </summary>
+    [JsonPropertyName("payment_attempt_count")]
+    public int? PaymentAttemptCount { get; init; }
 
     /// <summary>
     /// What is paid of it.
@@ -297,6 +325,7 @@ public sealed partial record Invoice
         && global::Meteroid.Equality.Equal(AmountDue, other.AmountDue)
         && global::Meteroid.Equality.Equal(AmountPaid, other.AmountPaid)
         && global::Meteroid.Equality.Equal(AppliedCredits, other.AppliedCredits)
+        && global::Meteroid.Equality.Equal(AutoCollection, other.AutoCollection)
         && global::Meteroid.Equality.Equal(CarriedBalance, other.CarriedBalance)
         && global::Meteroid.Equality.Equal(ConsolidatedInto, other.ConsolidatedInto)
         && global::Meteroid.Equality.Equal(CorrectedBy, other.CorrectedBy)
@@ -310,6 +339,7 @@ public sealed partial record Invoice
         && global::Meteroid.Equality.Equal(CustomerDetails, other.CustomerDetails)
         && global::Meteroid.Equality.Equal(Discount, other.Discount)
         && global::Meteroid.Equality.Equal(DueDate, other.DueDate)
+        && global::Meteroid.Equality.Equal(DunningStatus, other.DunningStatus)
         && global::Meteroid.Equality.Equal(EinvoicingStatus, other.EinvoicingStatus)
         && global::Meteroid.Equality.Equal(Files, other.Files)
         && global::Meteroid.Equality.Equal(FinalizedAt, other.FinalizedAt)
@@ -319,8 +349,10 @@ public sealed partial record Invoice
         && global::Meteroid.Equality.Equal(MarkedUncollectibleAt, other.MarkedUncollectibleAt)
         && global::Meteroid.Equality.Equal(Memo, other.Memo)
         && global::Meteroid.Equality.Equal(NetTerms, other.NetTerms)
+        && global::Meteroid.Equality.Equal(NextPaymentAttemptAt, other.NextPaymentAttemptAt)
         && global::Meteroid.Equality.Equal(Number, other.Number)
         && global::Meteroid.Equality.Equal(PaidAt, other.PaidAt)
+        && global::Meteroid.Equality.Equal(PaymentAttemptCount, other.PaymentAttemptCount)
         && global::Meteroid.Equality.Equal(PaymentStatus, other.PaymentStatus)
         && global::Meteroid.Equality.Equal(Payments, other.Payments)
         && global::Meteroid.Equality.Equal(PeriodEnd, other.PeriodEnd)
@@ -347,6 +379,7 @@ public sealed partial record Invoice
         hash.Add(global::Meteroid.Equality.Hash(AmountDue));
         hash.Add(global::Meteroid.Equality.Hash(AmountPaid));
         hash.Add(global::Meteroid.Equality.Hash(AppliedCredits));
+        hash.Add(global::Meteroid.Equality.Hash(AutoCollection));
         hash.Add(global::Meteroid.Equality.Hash(CarriedBalance));
         hash.Add(global::Meteroid.Equality.Hash(ConsolidatedInto));
         hash.Add(global::Meteroid.Equality.Hash(CorrectedBy));
@@ -360,6 +393,7 @@ public sealed partial record Invoice
         hash.Add(global::Meteroid.Equality.Hash(CustomerDetails));
         hash.Add(global::Meteroid.Equality.Hash(Discount));
         hash.Add(global::Meteroid.Equality.Hash(DueDate));
+        hash.Add(global::Meteroid.Equality.Hash(DunningStatus));
         hash.Add(global::Meteroid.Equality.Hash(EinvoicingStatus));
         hash.Add(global::Meteroid.Equality.Hash(Files));
         hash.Add(global::Meteroid.Equality.Hash(FinalizedAt));
@@ -369,8 +403,10 @@ public sealed partial record Invoice
         hash.Add(global::Meteroid.Equality.Hash(MarkedUncollectibleAt));
         hash.Add(global::Meteroid.Equality.Hash(Memo));
         hash.Add(global::Meteroid.Equality.Hash(NetTerms));
+        hash.Add(global::Meteroid.Equality.Hash(NextPaymentAttemptAt));
         hash.Add(global::Meteroid.Equality.Hash(Number));
         hash.Add(global::Meteroid.Equality.Hash(PaidAt));
+        hash.Add(global::Meteroid.Equality.Hash(PaymentAttemptCount));
         hash.Add(global::Meteroid.Equality.Hash(PaymentStatus));
         hash.Add(global::Meteroid.Equality.Hash(Payments));
         hash.Add(global::Meteroid.Equality.Hash(PeriodEnd));
