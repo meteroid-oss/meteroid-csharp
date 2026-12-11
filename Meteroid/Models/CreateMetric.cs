@@ -45,6 +45,13 @@ public sealed partial record CreateMetric
     [JsonPropertyName("code")]
     public string? Code { get; init; }
 
+    /// <summary>
+    /// Its usage is an amount of money in the subscription's currency: in whole units, or in
+    /// cents with a unit conversion factor of 100. Required to bill it as a percentage.
+    /// </summary>
+    [JsonPropertyName("counts_money")]
+    public bool? CountsMoney { get; init; }
+
     /// <summary>The <c>description</c> property.</summary>
     [JsonPropertyName("description")]
     public string? Description { get; init; }
@@ -117,6 +124,7 @@ public sealed partial record CreateMetric
         && global::Meteroid.Equality.Equal(AttributedTo, other.AttributedTo)
         && global::Meteroid.Equality.Equal(BreakdownBy, other.BreakdownBy)
         && global::Meteroid.Equality.Equal(Code, other.Code)
+        && global::Meteroid.Equality.Equal(CountsMoney, other.CountsMoney)
         && global::Meteroid.Equality.Equal(Description, other.Description)
         && global::Meteroid.Equality.Equal(EventCode, other.EventCode)
         && global::Meteroid.Equality.Equal(Family, other.Family)
@@ -138,6 +146,7 @@ public sealed partial record CreateMetric
         hash.Add(global::Meteroid.Equality.Hash(AttributedTo));
         hash.Add(global::Meteroid.Equality.Hash(BreakdownBy));
         hash.Add(global::Meteroid.Equality.Hash(Code));
+        hash.Add(global::Meteroid.Equality.Hash(CountsMoney));
         hash.Add(global::Meteroid.Equality.Hash(Description));
         hash.Add(global::Meteroid.Equality.Hash(EventCode));
         hash.Add(global::Meteroid.Equality.Hash(Family));

@@ -23,7 +23,7 @@ public interface ICustomersPaymentMethodsApi
     /// </summary>
     /// <remarks>
     /// The instruments the customer saved and has not removed, newest first unless <c>order=asc</c>,
-    /// paged by cursor. Read only: a customer adds one through checkout or the portal.
+    /// paged by cursor. A customer adds one through checkout or the portal.
     /// </remarks>
     /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>
@@ -66,6 +66,32 @@ public interface ICustomersPaymentMethodsApi
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
+
+    /// <summary>
+    /// Remove a customer's payment method
+    /// </summary>
+    /// <remarks>
+    /// Detaches it at the payment provider, which can no longer charge it. When it was the default,
+    /// the customer's newest usable method becomes the default. A subscription it paid falls back to
+    /// the customer's other methods, or to dunning when none is left. Removing it again is a no-op.
+    /// </remarks>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task DeleteAsync(
+        string idOrExternalId,
+        string id,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
 }
 
 /// <summary>The <c>customers.payment_methods</c> operations, returning the status and headers of the response with its body.</summary>
@@ -89,6 +115,18 @@ public interface ICustomersPaymentMethodsApiWithRawResponse
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<PaymentMethod>> RetrieveAsync(
+        string idOrExternalId,
+        string id,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="ICustomersPaymentMethodsApi.DeleteAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="id">The <c>id</c> path parameter.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse> DeleteAsync(
         string idOrExternalId,
         string id,
         RequestOptions? requestOptions = null,
@@ -151,6 +189,14 @@ public sealed partial class CustomersPaymentMethodsApi : ICustomersPaymentMethod
             .ConfigureAwait(false);
         return response.Value;
     }
+
+    /// <inheritdoc/>
+    public Task DeleteAsync(
+        string idOrExternalId,
+        string id,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    ) => WithRawResponse.DeleteAsync(idOrExternalId, id, requestOptions, cancellationToken);
 }
 
 /// <summary>The <c>customers.payment_methods</c> operations, returning the status and headers of the response with its body.</summary>
@@ -232,6 +278,35 @@ public sealed class CustomersPaymentMethodsApiWithRawResponse : ICustomersPaymen
             requestOptions,
             cancellationToken
         );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse> DeleteAsync(
+        string idOrExternalId,
+        string id,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
+        ArgumentException.ThrowIfNullOrEmpty(id);
+
+        var request = new ApiRequest(
+            HttpMethod.Delete,
+            $"/api/v2/customers/{Uri.EscapeDataString(idOrExternalId)}/payment-methods/{Uri.EscapeDataString(id)}",
+            "customers_payment_methods.delete"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        return _transport.SendAsync(request, requestOptions, cancellationToken);
     }
 }
 

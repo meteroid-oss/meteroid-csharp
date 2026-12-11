@@ -215,6 +215,7 @@ the properties of the response body; enumerated, every item of every page. Model
 | --- | --- | --- |
 | `AsyncPager<CustomersPaymentMethodsListPage, PaymentMethod> client.Customers.PaymentMethods.ListAsync(string idOrExternalId, CustomersPaymentMethodsListOptions? options)` | `GET /api/v2/customers/{id_or_external_id}/payment-methods` | pages of [`PaymentMethodList`](Meteroid/Models/PaymentMethodList.cs), every [`PaymentMethod`](Meteroid/Models/PaymentMethod.cs) |
 | `Task<PaymentMethod> client.Customers.PaymentMethods.RetrieveAsync(string idOrExternalId, string id)` | `GET /api/v2/customers/{id_or_external_id}/payment-methods/{id}` | [`PaymentMethod`](Meteroid/Models/PaymentMethod.cs) |
+| `Task client.Customers.PaymentMethods.DeleteAsync(string idOrExternalId, string id)` | `DELETE /api/v2/customers/{id_or_external_id}/payment-methods/{id}` | nothing |
 
 ## Entitlements
 
