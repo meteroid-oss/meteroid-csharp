@@ -15,17 +15,17 @@ namespace Meteroid.Models;
 public sealed partial record CardLevels
 {
     /// <summary>
-    /// Its metric counts money: a level is an amount in the page's currency, its overage rate a
-    /// share of the amount past it.
-    /// </summary>
-    [JsonPropertyName("counts_money")]
-    public required bool CountsMoney { get; init; }
-
-    /// <summary>
     /// By the usage they include, smallest first.
     /// </summary>
     [JsonPropertyName("levels")]
     public required IReadOnlyList<CardLevel> Levels { get; init; }
+
+    /// <summary>
+    /// What its metric measures: for money, a level is an amount in the page's currency and its
+    /// overage rate a share of the amount past it.
+    /// </summary>
+    [JsonPropertyName("measures")]
+    public required MetricMeasure Measures { get; init; }
 
     /// <summary>
     /// What the charge counts, as its metric names it.
@@ -67,8 +67,8 @@ public sealed partial record CardLevels
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(CardLevels? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(CountsMoney, other.CountsMoney)
         && global::Meteroid.Equality.Equal(Levels, other.Levels)
+        && global::Meteroid.Equality.Equal(Measures, other.Measures)
         && global::Meteroid.Equality.Equal(MetricName, other.MetricName)
         && global::Meteroid.Equality.Equal(More, other.More)
         && global::Meteroid.Equality.Equal(Name, other.Name)
@@ -80,8 +80,8 @@ public sealed partial record CardLevels
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(CountsMoney));
         hash.Add(global::Meteroid.Equality.Hash(Levels));
+        hash.Add(global::Meteroid.Equality.Hash(Measures));
         hash.Add(global::Meteroid.Equality.Hash(MetricName));
         hash.Add(global::Meteroid.Equality.Hash(More));
         hash.Add(global::Meteroid.Equality.Hash(Name));

@@ -12,10 +12,11 @@ namespace Meteroid.Models;
 /// <summary>
 /// An operator ending a contract term before the day it lets the subscription end.
 /// </summary>
-public sealed partial record EndTermEarly
+public sealed partial record EndTermEarlyInput
 {
     /// <summary>
-    /// Why the term ends early, 1 to 500 characters.
+    /// Why the term ends early, 1 to 500 characters; kept with the cancellation and recorded on
+    /// the subscription's activity.
     /// </summary>
     [JsonPropertyName("reason")]
     public required string Reason { get; init; }
@@ -34,6 +35,12 @@ public sealed partial record EndTermEarly
     [JsonPropertyName("waive_charges")]
     public bool? WaiveCharges { get; init; }
 
+    /// <summary>
+    /// Required: <c>immediate</c>, <c>period_end</c> or <c>date</c>, as a cancellation's.
+    /// </summary>
+    [JsonPropertyName("when")]
+    public When? When { get; init; }
+
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
     public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }
@@ -41,11 +48,12 @@ public sealed partial record EndTermEarly
     /// <summary>Whether <paramref name="other"/> holds the same values, collections and JSON compared by content.</summary>
     /// <param name="other">The record to compare with.</param>
     /// <returns>Whether the records are equal.</returns>
-    public bool Equals(EndTermEarly? other) =>
+    public bool Equals(EndTermEarlyInput? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(Reason, other.Reason)
         && global::Meteroid.Equality.Equal(RefundUnused, other.RefundUnused)
         && global::Meteroid.Equality.Equal(WaiveCharges, other.WaiveCharges)
+        && global::Meteroid.Equality.Equal(When, other.When)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -55,6 +63,7 @@ public sealed partial record EndTermEarly
         hash.Add(global::Meteroid.Equality.Hash(Reason));
         hash.Add(global::Meteroid.Equality.Hash(RefundUnused));
         hash.Add(global::Meteroid.Equality.Hash(WaiveCharges));
+        hash.Add(global::Meteroid.Equality.Hash(When));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

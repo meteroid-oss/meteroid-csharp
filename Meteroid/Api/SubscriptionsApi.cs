@@ -24,6 +24,9 @@ public interface ISubscriptionsApi
     /// <summary>The <c>coupons</c> operations.</summary>
     ISubscriptionsCouponsApi Coupons { get; }
 
+    /// <summary>The <c>end_term_early</c> operations.</summary>
+    ISubscriptionsEndTermEarlyApi EndTermEarly { get; }
+
     /// <summary>The <c>levels</c> operations.</summary>
     ISubscriptionsLevelsApi Levels { get; }
 
@@ -183,7 +186,7 @@ public interface ISubscriptionsApi
     /// later, not after the subscription's end). An immediate cancellation answers the final invoice
     /// and its credit note. A new cancellation replaces a scheduled one; <c>POST …/cancel/revoke</c>
     /// revokes it. An ended subscription is refused (<c>409</c>). Dated before the day its contract term
-    /// lets it end, a lock-in refuses it (<c>409</c>) unless <c>end_term_early</c> gives the reason; a term
+    /// lets it end, a lock-in refuses it (<c>409</c>); a term
     /// with an early-termination fee bills it on the final invoice and keeps the period billed in
     /// advance.
     /// </remarks>
@@ -218,7 +221,7 @@ public interface ISubscriptionsApi
     /// in advance after it, each as the facts with the ending laid over them price it. One that
     /// cannot be priced is left out and named in <c>missing</c> (<c>incomplete: true</c>). A cancellation
     /// ending its contract term early reads what that bills (<c>early_termination</c>), its fee and the
-    /// milestones it bills on the final invoice; with <c>end_term_early</c>, as the operator ends it.
+    /// milestones it bills on the final invoice.
     /// </remarks>
     /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="cancelSubscription">The request body.</param>
@@ -375,6 +378,9 @@ public interface ISubscriptionsApiWithRawResponse
 
     /// <summary>The <c>coupons</c> operations, returning the status and headers of the response with its body.</summary>
     ISubscriptionsCouponsApiWithRawResponse Coupons { get; }
+
+    /// <summary>The <c>end_term_early</c> operations, returning the status and headers of the response with its body.</summary>
+    ISubscriptionsEndTermEarlyApiWithRawResponse EndTermEarly { get; }
 
     /// <summary>The <c>levels</c> operations, returning the status and headers of the response with its body.</summary>
     ISubscriptionsLevelsApiWithRawResponse Levels { get; }
@@ -535,6 +541,7 @@ public sealed partial class SubscriptionsApi : ISubscriptionsApi
         WithRawResponse = new(transport);
         Amendments = new(transport);
         Coupons = new(transport);
+        EndTermEarly = new(transport);
         Levels = new(transport);
         Phases = new(transport);
         PlanChange = new(transport);
@@ -557,6 +564,11 @@ public sealed partial class SubscriptionsApi : ISubscriptionsApi
     public SubscriptionsCouponsApi Coupons { get; }
 
     ISubscriptionsCouponsApi ISubscriptionsApi.Coupons => Coupons;
+
+    /// <inheritdoc cref="ISubscriptionsApi.EndTermEarly"/>
+    public SubscriptionsEndTermEarlyApi EndTermEarly { get; }
+
+    ISubscriptionsEndTermEarlyApi ISubscriptionsApi.EndTermEarly => EndTermEarly;
 
     /// <inheritdoc cref="ISubscriptionsApi.Levels"/>
     public SubscriptionsLevelsApi Levels { get; }
@@ -758,6 +770,7 @@ public sealed class SubscriptionsApiWithRawResponse : ISubscriptionsApiWithRawRe
         _transport = transport;
         Amendments = new(transport);
         Coupons = new(transport);
+        EndTermEarly = new(transport);
         Levels = new(transport);
         Phases = new(transport);
         PlanChange = new(transport);
@@ -775,6 +788,11 @@ public sealed class SubscriptionsApiWithRawResponse : ISubscriptionsApiWithRawRe
     public SubscriptionsCouponsApiWithRawResponse Coupons { get; }
 
     ISubscriptionsCouponsApiWithRawResponse ISubscriptionsApiWithRawResponse.Coupons => Coupons;
+
+    /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.EndTermEarly"/>
+    public SubscriptionsEndTermEarlyApiWithRawResponse EndTermEarly { get; }
+
+    ISubscriptionsEndTermEarlyApiWithRawResponse ISubscriptionsApiWithRawResponse.EndTermEarly => EndTermEarly;
 
     /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.Levels"/>
     public SubscriptionsLevelsApiWithRawResponse Levels { get; }

@@ -61,8 +61,7 @@ public interface ICreditsApi
     /// Sells credit: <c>charge</c> bills a saved payment method now (or answers a <c>checkout_url</c> without
     /// one), <c>send_invoice</c> grants it once the invoice is paid. Credit pays usage from when it takes
     /// effect: usage of a period that ended before it, back-billed later, stays due (back-billed fixed
-    /// fees are paid). An <c>Idempotency-Key</c> is required. A credit unit is sold once it has a <c>product</c>
-    /// (<c>PATCH /api/v2/credit-units/{id_or_code}</c>).
+    /// fees are paid). An <c>Idempotency-Key</c> is required. A credit unit is sold once it has a <c>product</c>.
     /// </remarks>
     /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="createTopUp">The request body.</param>

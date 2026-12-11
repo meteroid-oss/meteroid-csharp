@@ -29,8 +29,7 @@ public interface IUsageApi
     /// </summary>
     /// <remarks>
     /// Its usage of each live metric (or of <c>metric</c>) over <c>[from, to)</c>, across its subscriptions,
-    /// split by the metric's dimensions; 366 days at most. Counts towards the usage cost reads' rate
-    /// limit.
+    /// split by the metric's dimensions; 366 days at most. Counts towards the usage reads' rate limit.
     /// </remarks>
     /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>
@@ -111,10 +110,15 @@ public interface IUsageApi
     /// Estimate an event's fee
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// What the event would add to the subscription's next invoice if ingested now, given this
     /// period's usage; nothing is written. With tiers, volumes or packages, it is what the period's
     /// price gains with the event. Before discounts, credits and tax. Counts towards the usage reads'
     /// rate limit.
+    /// </para>
     /// </remarks>
     /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="estimateUsage">The request body.</param>
@@ -140,7 +144,7 @@ public interface IUsageApi
     /// </summary>
     /// <remarks>
     /// The tenant's usage of each live metric (or of <c>metric</c>) over <c>[from, to)</c>, all customers
-    /// together; 366 days at most. Counts towards the usage cost reads' rate limit.
+    /// together; 366 days at most. Counts towards the usage reads' rate limit.
     /// </remarks>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>

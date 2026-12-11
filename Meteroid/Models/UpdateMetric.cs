@@ -15,6 +15,14 @@ namespace Meteroid.Models;
 public sealed partial record UpdateMetric
 {
     /// <summary>
+    /// For a metric of money only; sent alone, the metric stays one of money.
+    /// </summary>
+    [JsonPropertyName("amounts_in")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonConverter(typeof(MaybeUnsetConverter<AmountsIn?>))]
+    public MaybeUnset<AmountsIn?> AmountsIn { get; init; }
+
+    /// <summary>
     /// Applies to the periods not yet finalized: their draft invoices are recomputed. Fixed
     /// once a subscription for a resource has invoiced the metric, refused while one is live.
     /// </summary>
@@ -32,14 +40,6 @@ public sealed partial record UpdateMetric
     [JsonConverter(typeof(MaybeUnsetConverter<string?>))]
     public MaybeUnset<string?> BreakdownBy { get; init; }
 
-    /// <summary>
-    /// Refused while a percentage or a price from events bills the metric.
-    /// </summary>
-    [JsonPropertyName("counts_money")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    [JsonConverter(typeof(MaybeUnsetConverter<bool?>))]
-    public MaybeUnset<bool?> CountsMoney { get; init; }
-
     /// <summary>The <c>description</c> property.</summary>
     [JsonPropertyName("description")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -53,6 +53,14 @@ public sealed partial record UpdateMetric
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [JsonConverter(typeof(MaybeUnsetConverter<IReadOnlyList<Filter>?>))]
     public MaybeUnset<IReadOnlyList<Filter>?> Filters { get; init; }
+
+    /// <summary>
+    /// Applies to the periods not yet finalized, as <c>unit_conversion</c> does.
+    /// </summary>
+    [JsonPropertyName("measures")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonConverter(typeof(MaybeUnsetConverter<MetricMeasure?>))]
+    public MaybeUnset<MetricMeasure?> Measures { get; init; }
 
     /// <summary>The <c>name</c> property.</summary>
     [JsonPropertyName("name")]
@@ -93,11 +101,12 @@ public sealed partial record UpdateMetric
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(UpdateMetric? other) =>
         other is not null
+        && global::Meteroid.Equality.Equal(AmountsIn, other.AmountsIn)
         && global::Meteroid.Equality.Equal(AttributedTo, other.AttributedTo)
         && global::Meteroid.Equality.Equal(BreakdownBy, other.BreakdownBy)
-        && global::Meteroid.Equality.Equal(CountsMoney, other.CountsMoney)
         && global::Meteroid.Equality.Equal(Description, other.Description)
         && global::Meteroid.Equality.Equal(Filters, other.Filters)
+        && global::Meteroid.Equality.Equal(Measures, other.Measures)
         && global::Meteroid.Equality.Equal(Name, other.Name)
         && global::Meteroid.Equality.Equal(UnitConversion, other.UnitConversion)
         && global::Meteroid.Equality.Equal(UnitPlural, other.UnitPlural)
@@ -108,11 +117,12 @@ public sealed partial record UpdateMetric
     public override int GetHashCode()
     {
         var hash = new HashCode();
+        hash.Add(global::Meteroid.Equality.Hash(AmountsIn));
         hash.Add(global::Meteroid.Equality.Hash(AttributedTo));
         hash.Add(global::Meteroid.Equality.Hash(BreakdownBy));
-        hash.Add(global::Meteroid.Equality.Hash(CountsMoney));
         hash.Add(global::Meteroid.Equality.Hash(Description));
         hash.Add(global::Meteroid.Equality.Hash(Filters));
+        hash.Add(global::Meteroid.Equality.Hash(Measures));
         hash.Add(global::Meteroid.Equality.Hash(Name));
         hash.Add(global::Meteroid.Equality.Hash(UnitConversion));
         hash.Add(global::Meteroid.Equality.Hash(UnitPlural));

@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// A spend limit whose usage charges reached its amount (Enterprise edition).
+/// A spend limit whose usage charges reached its amount.
 /// </summary>
 public sealed partial record SpendLimitReached
 {

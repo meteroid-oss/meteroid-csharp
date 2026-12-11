@@ -26,6 +26,12 @@ public sealed partial record Metric
     public string? AggregationKey { get; init; }
 
     /// <summary>
+    /// For a metric of money only.
+    /// </summary>
+    [JsonPropertyName("amounts_in")]
+    public AmountsIn? AmountsIn { get; init; }
+
+    /// <summary>
     /// Archived: off the catalog for new uses; what already names it keeps billing.
     /// </summary>
     [JsonPropertyName("archived")]
@@ -48,13 +54,6 @@ public sealed partial record Metric
     /// </summary>
     [JsonPropertyName("code")]
     public required string Code { get; init; }
-
-    /// <summary>
-    /// Its usage is an amount of money in the subscription's currency: in whole units, or in
-    /// cents with a unit conversion factor of 100. Required to bill it as a percentage.
-    /// </summary>
-    [JsonPropertyName("counts_money")]
-    public required bool CountsMoney { get; init; }
 
     /// <summary>The <c>created_at</c> property.</summary>
     [JsonPropertyName("created_at")]
@@ -89,6 +88,10 @@ public sealed partial record Metric
     /// <summary>The <c>id</c> property.</summary>
     [JsonPropertyName("id")]
     public required string Id { get; init; }
+
+    /// <summary>The <c>measures</c> property.</summary>
+    [JsonPropertyName("measures")]
+    public required MetricMeasure Measures { get; init; }
 
     /// <summary>The <c>name</c> property.</summary>
     [JsonPropertyName("name")]
@@ -129,11 +132,11 @@ public sealed partial record Metric
         other is not null
         && global::Meteroid.Equality.Equal(Aggregation, other.Aggregation)
         && global::Meteroid.Equality.Equal(AggregationKey, other.AggregationKey)
+        && global::Meteroid.Equality.Equal(AmountsIn, other.AmountsIn)
         && global::Meteroid.Equality.Equal(Archived, other.Archived)
         && global::Meteroid.Equality.Equal(AttributedTo, other.AttributedTo)
         && global::Meteroid.Equality.Equal(BreakdownBy, other.BreakdownBy)
         && global::Meteroid.Equality.Equal(Code, other.Code)
-        && global::Meteroid.Equality.Equal(CountsMoney, other.CountsMoney)
         && global::Meteroid.Equality.Equal(CreatedAt, other.CreatedAt)
         && global::Meteroid.Equality.Equal(Description, other.Description)
         && global::Meteroid.Equality.Equal(EventCode, other.EventCode)
@@ -141,6 +144,7 @@ public sealed partial record Metric
         && global::Meteroid.Equality.Equal(Filters, other.Filters)
         && global::Meteroid.Equality.Equal(GroupBy, other.GroupBy)
         && global::Meteroid.Equality.Equal(Id, other.Id)
+        && global::Meteroid.Equality.Equal(Measures, other.Measures)
         && global::Meteroid.Equality.Equal(Name, other.Name)
         && global::Meteroid.Equality.Equal(Product, other.Product)
         && global::Meteroid.Equality.Equal(UnitConversion, other.UnitConversion)
@@ -154,11 +158,11 @@ public sealed partial record Metric
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(Aggregation));
         hash.Add(global::Meteroid.Equality.Hash(AggregationKey));
+        hash.Add(global::Meteroid.Equality.Hash(AmountsIn));
         hash.Add(global::Meteroid.Equality.Hash(Archived));
         hash.Add(global::Meteroid.Equality.Hash(AttributedTo));
         hash.Add(global::Meteroid.Equality.Hash(BreakdownBy));
         hash.Add(global::Meteroid.Equality.Hash(Code));
-        hash.Add(global::Meteroid.Equality.Hash(CountsMoney));
         hash.Add(global::Meteroid.Equality.Hash(CreatedAt));
         hash.Add(global::Meteroid.Equality.Hash(Description));
         hash.Add(global::Meteroid.Equality.Hash(EventCode));
@@ -166,6 +170,7 @@ public sealed partial record Metric
         hash.Add(global::Meteroid.Equality.Hash(Filters));
         hash.Add(global::Meteroid.Equality.Hash(GroupBy));
         hash.Add(global::Meteroid.Equality.Hash(Id));
+        hash.Add(global::Meteroid.Equality.Hash(Measures));
         hash.Add(global::Meteroid.Equality.Hash(Name));
         hash.Add(global::Meteroid.Equality.Hash(Product));
         hash.Add(global::Meteroid.Equality.Hash(UnitConversion));

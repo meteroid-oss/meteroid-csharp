@@ -22,8 +22,13 @@ public interface IUsageEventsApi
     /// List a customer's usage events
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// One metric's events, oldest first, paged by cursor, each with the units it adds and its cost
     /// at the price in force. At most 93 days.
+    /// </para>
     /// </remarks>
     /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>
@@ -50,9 +55,14 @@ public interface IUsageEventsApi
     /// List a subscription's usage events
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// The events of one metric the subscription bills, oldest first, paged by cursor: with a usage
     /// filter, the customer's events matching it; without, those no other subscription's filter
     /// claims. At most 93 days.
+    /// </para>
     /// </remarks>
     /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>

@@ -382,6 +382,18 @@ public abstract partial record WebhookEvent
     /// <param name="value">The fields of the variant.</param>
     public static implicit operator WebhookEvent(InvoiceDeletedEvent value) => new InvoiceDeleted(value);
 
+    /// <summary>The <c>invoice.finalize_failed</c> variant.</summary>
+    /// <param name="Value">The fields of the variant.</param>
+    public sealed record InvoiceFinalizeFailed(InvoiceFinalizeFailedEvent Value) : WebhookEvent
+    {
+        /// <inheritdoc/>
+        public override string Type => "invoice.finalize_failed";
+    }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="InvoiceFinalizeFailed"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator WebhookEvent(InvoiceFinalizeFailedEvent value) => new InvoiceFinalizeFailed(value);
+
     /// <summary>The <c>invoice.finalized</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record InvoiceFinalized(InvoiceFinalizedEvent Value) : WebhookEvent
@@ -1138,6 +1150,9 @@ internal sealed class WebhookEventConverter : JsonConverter<WebhookEvent>
             ),
             "invoice.created" => new WebhookEvent.InvoiceCreated(Json.Deserialize<InvoiceCreatedEvent>(root, options)),
             "invoice.deleted" => new WebhookEvent.InvoiceDeleted(Json.Deserialize<InvoiceDeletedEvent>(root, options)),
+            "invoice.finalize_failed" => new WebhookEvent.InvoiceFinalizeFailed(
+                Json.Deserialize<InvoiceFinalizeFailedEvent>(root, options)
+            ),
             "invoice.finalized" => new WebhookEvent.InvoiceFinalized(
                 Json.Deserialize<InvoiceFinalizedEvent>(root, options)
             ),
@@ -1351,6 +1366,9 @@ internal sealed class WebhookEventConverter : JsonConverter<WebhookEvent>
                 fields.AddRange(Json.ToObject(variant.Value, options));
                 break;
             case WebhookEvent.InvoiceDeleted variant:
+                fields.AddRange(Json.ToObject(variant.Value, options));
+                break;
+            case WebhookEvent.InvoiceFinalizeFailed variant:
                 fields.AddRange(Json.ToObject(variant.Value, options));
                 break;
             case WebhookEvent.InvoiceFinalized variant:

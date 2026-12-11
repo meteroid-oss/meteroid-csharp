@@ -22,8 +22,13 @@ public interface ICreditUnitsApi
     /// List credit units
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// The tenant's credit units with their prices, newest first unless <c>order=asc</c>, paged by cursor;
     /// archived ones only with <c>include_archived</c>.
+    /// </para>
     /// </remarks>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
@@ -47,9 +52,14 @@ public interface ICreditUnitsApi
     /// Create a credit unit
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// Price usage in it with a charge's <c>credit_unit</c>, grant it with a credit pack, and sell it
     /// once it has a <c>product</c> and a price. The unit is created with its product and prices at
     /// once: a refused price creates nothing.
+    /// </para>
     /// </remarks>
     /// <param name="createCreditUnit">The request body.</param>
     /// <param name="options">The query and header parameters.</param>
@@ -74,7 +84,12 @@ public interface ICreditUnitsApi
     /// Get a credit unit
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// By id, or by code (matched upper-cased), with its price in each currency it is sold in.
+    /// </para>
     /// </remarks>
     /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
@@ -96,7 +111,12 @@ public interface ICreditUnitsApi
     /// Update a credit unit
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// A JSON merge patch; the code and the precision never change.
+    /// </para>
     /// </remarks>
     /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="updateCreditUnit">The request body.</param>
@@ -122,7 +142,12 @@ public interface ICreditUnitsApi
     /// Archive a credit unit
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// No new price, pack or grant may use it; prices, packs and wallets in it keep working.
+    /// </para>
     /// </remarks>
     /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>
@@ -148,8 +173,13 @@ public interface ICreditUnitsApi
     /// Unarchive a credit unit
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// New prices, packs and grants may use it again. Refused (<c>403</c>) when credit pricing is not in
     /// the organization's plan.
+    /// </para>
     /// </remarks>
     /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>

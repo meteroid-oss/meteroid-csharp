@@ -74,6 +74,10 @@ public interface IPlansDraftApi
     /// Set the draft's phase template
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// The phases a subscription to the version follows from its billing start, unless its creation
     /// states its own (<c>phases</c> on <c>POST /subscriptions</c>): replaced whole, <c>[]</c> removes them. Each
     /// phase starts <c>offset_months</c> after the billing start, a whole number of every period its
@@ -83,6 +87,7 @@ public interface IPlansDraftApi
     /// written again with <c>PUT …/draft</c> keeps the template. A plan sold in several currencies takes no
     /// amount (a price, a minimum, an add-on's price): set those on each subscription. Phases, and a
     /// phase minimum, are features of the organization's plan (<c>403</c>).
+    /// </para>
     /// </remarks>
     /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="planPhasesInput">The request body.</param>
@@ -135,11 +140,16 @@ public interface IPlansDraftApi
     /// Set the draft's default term
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// The contract term a subscription to the version signs, unless its creation states its own
     /// (<c>term</c> on <c>POST /subscriptions</c>): its length and renewal a whole number of every period the
     /// version's charges bill on, its notice shorter than the term. The draft written again with
     /// <c>PUT …/draft</c> keeps it. Needs contract terms; a lock-in or an early-termination fee, full
     /// contract terms (<c>403</c>).
+    /// </para>
     /// </remarks>
     /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="quoteTerm">The request body.</param>
@@ -165,7 +175,12 @@ public interface IPlansDraftApi
     /// Remove the draft's default term
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// Subscriptions to the version then run until cancelled, unless their creation states a term.
+    /// </para>
     /// </remarks>
     /// <param name="idOrCode">The <c>id_or_code</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>

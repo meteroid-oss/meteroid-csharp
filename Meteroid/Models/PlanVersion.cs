@@ -79,8 +79,7 @@ public sealed partial record PlanVersion
 
     /// <summary>
     /// Its phase template: the price schedule a subscription to it follows from its billing
-    /// start, unless its creation states its own phases. Absent when none. Written with
-    /// <c>PUT /plans/{id_or_code}/draft/phases</c>.
+    /// start, unless its creation states its own phases. Absent when none. Read only.
     /// </summary>
     [JsonPropertyName("phases")]
     public IReadOnlyList<PlanPhase>? Phases { get; init; }
@@ -99,7 +98,7 @@ public sealed partial record PlanVersion
 
     /// <summary>
     /// The contract term a subscription to it signs, unless its creation states its own. Absent
-    /// when none. Written with <c>PUT /plans/{id_or_code}/draft/term</c>.
+    /// when none. Read only.
     /// </summary>
     [JsonPropertyName("term")]
     public QuoteTerm? Term { get; init; }

@@ -226,6 +226,9 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
     /// <summary><c>subscription.renewal_upcoming</c></summary>
     public static EventType SubscriptionRenewalUpcoming { get; } = new("subscription.renewal_upcoming");
 
+    /// <summary><c>invoice.finalize_failed</c></summary>
+    public static EventType InvoiceFinalizeFailed { get; } = new("invoice.finalize_failed");
+
     /// <summary><c>entitlement.override_ending_soon</c></summary>
     public static EventType EntitlementOverrideEndingSoon { get; } = new("entitlement.override_ending_soon");
 
@@ -336,6 +339,7 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
                 or "feature_request.resolved"
                 or "alert.triggered"
                 or "subscription.renewal_upcoming"
+                or "invoice.finalize_failed"
                 or "entitlement.override_ending_soon"
                 or "entitlement.override_ended"
                 or "subscription.trial_ending_soon"
@@ -564,6 +568,9 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
 
         /// <summary><c>subscription.renewal_upcoming</c></summary>
         public const string SubscriptionRenewalUpcoming = "subscription.renewal_upcoming";
+
+        /// <summary><c>invoice.finalize_failed</c></summary>
+        public const string InvoiceFinalizeFailed = "invoice.finalize_failed";
 
         /// <summary><c>entitlement.override_ending_soon</c></summary>
         public const string EntitlementOverrideEndingSoon = "entitlement.override_ending_soon";

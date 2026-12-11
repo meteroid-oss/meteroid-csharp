@@ -141,6 +141,13 @@ public sealed partial record DocumentLine
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public decimal? UnitPrice { get; init; }
 
+    /// <summary>
+    /// <c>unit_price</c> is a rate of <c>quantity</c>, an amount of money: <c>0.029</c> bills 2.9% of it.
+    /// Present on such a line only.
+    /// </summary>
+    [JsonPropertyName("unit_price_is_rate")]
+    public bool? UnitPriceIsRate { get; init; }
+
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
     public IDictionary<string, JsonElement>? AdditionalProperties { get; set; }
@@ -170,6 +177,7 @@ public sealed partial record DocumentLine
         && global::Meteroid.Equality.Equal(TaxableAmount, other.TaxableAmount)
         && global::Meteroid.Equality.Equal(Total, other.Total)
         && global::Meteroid.Equality.Equal(UnitPrice, other.UnitPrice)
+        && global::Meteroid.Equality.Equal(UnitPriceIsRate, other.UnitPriceIsRate)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
@@ -196,6 +204,7 @@ public sealed partial record DocumentLine
         hash.Add(global::Meteroid.Equality.Hash(TaxableAmount));
         hash.Add(global::Meteroid.Equality.Hash(Total));
         hash.Add(global::Meteroid.Equality.Hash(UnitPrice));
+        hash.Add(global::Meteroid.Equality.Hash(UnitPriceIsRate));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }
