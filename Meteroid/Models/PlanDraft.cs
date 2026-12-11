@@ -77,8 +77,8 @@ public sealed partial record PlanDraft
     public IReadOnlyList<OptionInput>? Options { get; init; }
 
     /// <summary>
-    /// Taken and ignored, so a version read is written back as is: written with
-    /// <c>PUT …/draft/phases</c>, and kept from the version the draft replaces.
+    /// Taken and ignored, so a version read is written back as is: kept from the version the
+    /// draft replaces.
     /// </summary>
     [JsonPropertyName("phases")]
     public IReadOnlyList<PlanPhase>? Phases { get; init; }
@@ -96,8 +96,8 @@ public sealed partial record PlanDraft
     public bool? TaxInclusive { get; init; }
 
     /// <summary>
-    /// Taken and ignored, so a version read is written back as is: written with
-    /// <c>PUT …/draft/term</c>, and kept from the version the draft replaces.
+    /// Taken and ignored, so a version read is written back as is: kept from the version the
+    /// draft replaces.
     /// </summary>
     [JsonPropertyName("term")]
     public QuoteTerm? Term { get; init; }

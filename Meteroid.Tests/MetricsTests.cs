@@ -13,7 +13,7 @@ public class MetricsTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"data\":[{\"aggregation\":\"mean\",\"archived\":true,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"counts_money\":true,\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_83\"},\"filters\":[{\"op\":\"not_equal\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_67\",\"name\":\"sample\"}],\"has_more\":true,\"next_cursor\":\"sample\"}"
+            "{\"data\":[{\"aggregation\":\"mean\",\"archived\":true,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_83\"},\"filters\":[{\"op\":\"not_equal\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_67\",\"measures\":\"money\",\"name\":\"sample\"}],\"has_more\":true,\"next_cursor\":\"sample\"}"
         );
         await mock.Client.Metrics.ListAsync();
         Assert.Equal(new[] { "GET /api/v2/metrics" }, mock.Requests);
@@ -25,7 +25,7 @@ public class MetricsTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"aggregation\":\"max\",\"archived\":false,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"counts_money\":false,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"name\":\"sample\"}"
+            "{\"aggregation\":\"max\",\"archived\":true,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"measures\":\"money\",\"name\":\"sample\"}"
         );
         await mock.Client.Metrics.CreateAsync(
             PerseidMock.Decode<global::Meteroid.Models.CreateMetric>("{\"aggregation\":\"max\",\"name\":\"sample\"}")
@@ -39,7 +39,7 @@ public class MetricsTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"aggregation\":\"max\",\"archived\":false,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"counts_money\":false,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"name\":\"sample\"}"
+            "{\"aggregation\":\"max\",\"archived\":true,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"measures\":\"money\",\"name\":\"sample\"}"
         );
         await mock.Client.Metrics.RetrieveAsync("id_or_code");
         Assert.Equal(new[] { "GET /api/v2/metrics/id_or_code" }, mock.Requests);
@@ -51,7 +51,7 @@ public class MetricsTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"aggregation\":\"max\",\"archived\":false,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"counts_money\":false,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"name\":\"sample\"}"
+            "{\"aggregation\":\"max\",\"archived\":true,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"measures\":\"money\",\"name\":\"sample\"}"
         );
         await mock.Client.Metrics.UpdateAsync(
             "id_or_code",
@@ -66,7 +66,7 @@ public class MetricsTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"aggregation\":\"max\",\"archived\":false,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"counts_money\":false,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"name\":\"sample\"}"
+            "{\"aggregation\":\"max\",\"archived\":true,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"measures\":\"money\",\"name\":\"sample\"}"
         );
         await mock.Client.Metrics.ArchiveAsync("id_or_code");
         Assert.Equal(new[] { "POST /api/v2/metrics/id_or_code/archive" }, mock.Requests);
@@ -95,7 +95,7 @@ public class MetricsTests
         using var mock = new PerseidMock(
             200,
             "application/json",
-            "{\"aggregation\":\"max\",\"archived\":false,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"counts_money\":false,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"name\":\"sample\"}"
+            "{\"aggregation\":\"max\",\"archived\":true,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"measures\":\"money\",\"name\":\"sample\"}"
         );
         await mock.Client.Metrics.UnarchiveAsync("id_or_code");
         Assert.Equal(new[] { "POST /api/v2/metrics/id_or_code/unarchive" }, mock.Requests);

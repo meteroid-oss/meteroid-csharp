@@ -27,6 +27,13 @@ public sealed partial record CreateMetric
     public string? AggregationKey { get; init; }
 
     /// <summary>
+    /// For a metric of money only: <c>whole_units</c> when left out. A metric of money takes no
+    /// <c>unit_conversion</c>.
+    /// </summary>
+    [JsonPropertyName("amounts_in")]
+    public AmountsIn? AmountsIn { get; init; }
+
+    /// <summary>
     /// The customer's own subscriptions when left out.
     /// </summary>
     [JsonPropertyName("attributed_to")]
@@ -44,13 +51,6 @@ public sealed partial record CreateMetric
     /// </summary>
     [JsonPropertyName("code")]
     public string? Code { get; init; }
-
-    /// <summary>
-    /// Its usage is an amount of money in the subscription's currency: in whole units, or in
-    /// cents with a unit conversion factor of 100. Required to bill it as a percentage.
-    /// </summary>
-    [JsonPropertyName("counts_money")]
-    public bool? CountsMoney { get; init; }
 
     /// <summary>The <c>description</c> property.</summary>
     [JsonPropertyName("description")]
@@ -81,6 +81,12 @@ public sealed partial record CreateMetric
     /// </summary>
     [JsonPropertyName("group_by")]
     public string? GroupBy { get; init; }
+
+    /// <summary>
+    /// <c>quantity</c> when left out.
+    /// </summary>
+    [JsonPropertyName("measures")]
+    public MetricMeasure? Measures { get; init; }
 
     /// <summary>The <c>name</c> property.</summary>
     [JsonPropertyName("name")]
@@ -121,15 +127,16 @@ public sealed partial record CreateMetric
         other is not null
         && global::Meteroid.Equality.Equal(Aggregation, other.Aggregation)
         && global::Meteroid.Equality.Equal(AggregationKey, other.AggregationKey)
+        && global::Meteroid.Equality.Equal(AmountsIn, other.AmountsIn)
         && global::Meteroid.Equality.Equal(AttributedTo, other.AttributedTo)
         && global::Meteroid.Equality.Equal(BreakdownBy, other.BreakdownBy)
         && global::Meteroid.Equality.Equal(Code, other.Code)
-        && global::Meteroid.Equality.Equal(CountsMoney, other.CountsMoney)
         && global::Meteroid.Equality.Equal(Description, other.Description)
         && global::Meteroid.Equality.Equal(EventCode, other.EventCode)
         && global::Meteroid.Equality.Equal(Family, other.Family)
         && global::Meteroid.Equality.Equal(Filters, other.Filters)
         && global::Meteroid.Equality.Equal(GroupBy, other.GroupBy)
+        && global::Meteroid.Equality.Equal(Measures, other.Measures)
         && global::Meteroid.Equality.Equal(Name, other.Name)
         && global::Meteroid.Equality.Equal(Product, other.Product)
         && global::Meteroid.Equality.Equal(UnitConversion, other.UnitConversion)
@@ -143,15 +150,16 @@ public sealed partial record CreateMetric
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(Aggregation));
         hash.Add(global::Meteroid.Equality.Hash(AggregationKey));
+        hash.Add(global::Meteroid.Equality.Hash(AmountsIn));
         hash.Add(global::Meteroid.Equality.Hash(AttributedTo));
         hash.Add(global::Meteroid.Equality.Hash(BreakdownBy));
         hash.Add(global::Meteroid.Equality.Hash(Code));
-        hash.Add(global::Meteroid.Equality.Hash(CountsMoney));
         hash.Add(global::Meteroid.Equality.Hash(Description));
         hash.Add(global::Meteroid.Equality.Hash(EventCode));
         hash.Add(global::Meteroid.Equality.Hash(Family));
         hash.Add(global::Meteroid.Equality.Hash(Filters));
         hash.Add(global::Meteroid.Equality.Hash(GroupBy));
+        hash.Add(global::Meteroid.Equality.Hash(Measures));
         hash.Add(global::Meteroid.Equality.Hash(Name));
         hash.Add(global::Meteroid.Equality.Hash(Product));
         hash.Add(global::Meteroid.Equality.Hash(UnitConversion));

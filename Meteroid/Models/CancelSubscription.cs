@@ -15,17 +15,7 @@ namespace Meteroid.Models;
 public sealed partial record CancelSubscription
 {
     /// <summary>
-    /// Ends the contract term early: a cancellation dated before the first day its term lets
-    /// the subscription end, which a lock-in (<c>at_term_end</c>) refuses without it (<c>409</c>).
-    /// Recorded with its reason on the subscription's activity. Refused when the term lets the
-    /// subscription end then (<c>422</c>).
-    /// </summary>
-    [JsonPropertyName("end_term_early")]
-    public EndTermEarly? EndTermEarly { get; init; }
-
-    /// <summary>
-    /// Why it is cancelled, kept with the cancellation; blank reads as none (<c>end_term_early</c>'s
-    /// reason then).
+    /// Why it is cancelled, kept with the cancellation; blank reads as none.
     /// </summary>
     [JsonPropertyName("reason")]
     public string? Reason { get; init; }
@@ -46,7 +36,6 @@ public sealed partial record CancelSubscription
     /// <returns>Whether the records are equal.</returns>
     public bool Equals(CancelSubscription? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(EndTermEarly, other.EndTermEarly)
         && global::Meteroid.Equality.Equal(Reason, other.Reason)
         && global::Meteroid.Equality.Equal(When, other.When)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
@@ -55,7 +44,6 @@ public sealed partial record CancelSubscription
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(EndTermEarly));
         hash.Add(global::Meteroid.Equality.Hash(Reason));
         hash.Add(global::Meteroid.Equality.Hash(When));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));

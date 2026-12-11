@@ -62,6 +62,9 @@ public interface IEventsApi
     /// </summary>
     /// <remarks>
     /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// For Segment's Webhooks (Actions) destination: one <c>track</c> event or up to 4,000, the body
     /// 1 MB at most. <c>messageId</c> is the <c>event_id</c>, <c>event</c> the code, and the customer the alias in
     /// <c>context.groupId</c> (or <c>groupId</c>), or in <c>userId</c> with <c>customer=user</c>. Timestamps follow

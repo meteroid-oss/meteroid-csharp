@@ -22,7 +22,12 @@ public interface IFeatureRequestsApi
     /// List feature requests
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// Newest first unless <c>order=asc</c>; filter by status, customer or feature.
+    /// </para>
     /// </remarks>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
@@ -47,9 +52,14 @@ public interface IFeatureRequestsApi
     /// Create a feature request
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// A customer asks for features (access, a trial with <c>trial_days</c>, or more of a limit with
     /// <c>value</c>), a plan, an add-on or a product. It lands on the customer, open, and sends
     /// <c>feature_request.created</c>.
+    /// </para>
     /// </remarks>
     /// <param name="createFeatureRequest">The request body.</param>
     /// <param name="options">The query and header parameters.</param>
@@ -74,6 +84,9 @@ public interface IFeatureRequestsApi
     /// <summary>
     /// Get a feature request
     /// </summary>
+    /// <remarks>
+    /// Plan feature.
+    /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
@@ -94,8 +107,13 @@ public interface IFeatureRequestsApi
     /// Accept a feature request
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// Grants a customer override per feature in <c>grants</c> (every feature as asked when left out)
     /// and sends <c>feature_request.resolved</c>. The customer is emailed only with <c>notify_customer</c>.
+    /// </para>
     /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="acceptFeatureRequest">The request body.</param>
@@ -123,7 +141,12 @@ public interface IFeatureRequestsApi
     /// Decline a feature request
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// Plan feature.
+    /// </para>
+    /// <para>
     /// Sends <c>feature_request.resolved</c>. The customer is emailed only with <c>notify_customer</c>.
+    /// </para>
     /// </remarks>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="declineFeatureRequest">The request body.</param>
