@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.1.0](https://github.com/meteroid-oss/meteroid-csharp/compare/v2.0.0...v2.1.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** update SDKs to Meteroid API v2 2026-12-04 ([#45](https://github.com/meteroid-oss/meteroid-csharp/issues/45))
+* **api:** `POST webhook:metric.archived`: added the new required request property `data/counts_money`
+* **api:** `POST webhook:metric.created`: added the new required request property `data/counts_money`
+* **api:** `POST webhook:metric.updated`: added the new required request property `data/counts_money`
+
+### Features
+
+* **api:** `POST webhook:metric.archived`: added the new required request property `data/counts_money` ([11d0e23](https://github.com/meteroid-oss/meteroid-csharp/commit/11d0e23a7cdd4eea23f5d3753851e5950f312069))
+* **api:** `POST webhook:metric.created`: added the new required request property `data/counts_money` ([11d0e23](https://github.com/meteroid-oss/meteroid-csharp/commit/11d0e23a7cdd4eea23f5d3753851e5950f312069))
+* **api:** `POST webhook:metric.updated`: added the new required request property `data/counts_money` ([11d0e23](https://github.com/meteroid-oss/meteroid-csharp/commit/11d0e23a7cdd4eea23f5d3753851e5950f312069))
+* **api:** add `DELETE /api/v2/customers/{id_or_external_id}/payment-methods/{id}` ([11d0e23](https://github.com/meteroid-oss/meteroid-csharp/commit/11d0e23a7cdd4eea23f5d3753851e5950f312069))
+* **api:** update `DELETE /api/v2/plans/{id_or_code}/draft/term`, `DELETE /api/v2/subscriptions/{id_or_external_id}/schedule/{id}`, `GET /api/v2/coupons`, `GET /api/v2/coupons/{id_or_code}`, `GET /api/v2/metrics` and 112 more ([11d0e23](https://github.com/meteroid-oss/meteroid-csharp/commit/11d0e23a7cdd4eea23f5d3753851e5950f312069))
+* **api:** update SDKs to Meteroid API v2 2026-12-04 ([#45](https://github.com/meteroid-oss/meteroid-csharp/issues/45)) ([11d0e23](https://github.com/meteroid-oss/meteroid-csharp/commit/11d0e23a7cdd4eea23f5d3753851e5950f312069))
+
 ## [2.0.0](https://github.com/meteroid-oss/meteroid-csharp/compare/v1.1.0...v2.0.0) (2026-12-09)
 
 
