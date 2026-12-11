@@ -19,6 +19,13 @@ public sealed partial record PhaseCredit
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public required decimal AmountDecimal { get; init; }
 
+    /// <summary>
+    /// The amount in other currencies, by ISO 4217 code: a subscription in a currency with no amount is not given it.
+    /// </summary>
+    [JsonPropertyName("amounts_decimal")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public IReadOnlyDictionary<string, decimal>? AmountsDecimal { get; init; }
+
     /// <summary>The <c>currency</c> property.</summary>
     [JsonPropertyName("currency")]
     public required string Currency { get; init; }
@@ -47,6 +54,7 @@ public sealed partial record PhaseCredit
     public bool Equals(PhaseCredit? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(AmountDecimal, other.AmountDecimal)
+        && global::Meteroid.Equality.Equal(AmountsDecimal, other.AmountsDecimal)
         && global::Meteroid.Equality.Equal(Currency, other.Currency)
         && global::Meteroid.Equality.Equal(Months, other.Months)
         && global::Meteroid.Equality.Equal(Scope, other.Scope)
@@ -58,6 +66,7 @@ public sealed partial record PhaseCredit
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(AmountDecimal));
+        hash.Add(global::Meteroid.Equality.Hash(AmountsDecimal));
         hash.Add(global::Meteroid.Equality.Hash(Currency));
         hash.Add(global::Meteroid.Equality.Hash(Months));
         hash.Add(global::Meteroid.Equality.Hash(Scope));

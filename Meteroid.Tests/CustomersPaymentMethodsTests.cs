@@ -30,4 +30,12 @@ public class CustomersPaymentMethodsTests
         await mock.Client.Customers.PaymentMethods.RetrieveAsync("id_or_external_id", "id");
         Assert.Equal(new[] { "GET /api/v2/customers/id_or_external_id/payment-methods/id" }, mock.Requests);
     }
+
+    [Fact]
+    public async Task Delete()
+    {
+        using var mock = new PerseidMock(204, null, "");
+        await mock.Client.Customers.PaymentMethods.DeleteAsync("id_or_external_id", "id");
+        Assert.Equal(new[] { "DELETE /api/v2/customers/id_or_external_id/payment-methods/id" }, mock.Requests);
+    }
 }

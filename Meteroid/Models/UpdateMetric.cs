@@ -32,6 +32,14 @@ public sealed partial record UpdateMetric
     [JsonConverter(typeof(MaybeUnsetConverter<string?>))]
     public MaybeUnset<string?> BreakdownBy { get; init; }
 
+    /// <summary>
+    /// Refused while a percentage or a price from events bills the metric.
+    /// </summary>
+    [JsonPropertyName("counts_money")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonConverter(typeof(MaybeUnsetConverter<bool?>))]
+    public MaybeUnset<bool?> CountsMoney { get; init; }
+
     /// <summary>The <c>description</c> property.</summary>
     [JsonPropertyName("description")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -87,6 +95,7 @@ public sealed partial record UpdateMetric
         other is not null
         && global::Meteroid.Equality.Equal(AttributedTo, other.AttributedTo)
         && global::Meteroid.Equality.Equal(BreakdownBy, other.BreakdownBy)
+        && global::Meteroid.Equality.Equal(CountsMoney, other.CountsMoney)
         && global::Meteroid.Equality.Equal(Description, other.Description)
         && global::Meteroid.Equality.Equal(Filters, other.Filters)
         && global::Meteroid.Equality.Equal(Name, other.Name)
@@ -101,6 +110,7 @@ public sealed partial record UpdateMetric
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(AttributedTo));
         hash.Add(global::Meteroid.Equality.Hash(BreakdownBy));
+        hash.Add(global::Meteroid.Equality.Hash(CountsMoney));
         hash.Add(global::Meteroid.Equality.Hash(Description));
         hash.Add(global::Meteroid.Equality.Hash(Filters));
         hash.Add(global::Meteroid.Equality.Hash(Name));

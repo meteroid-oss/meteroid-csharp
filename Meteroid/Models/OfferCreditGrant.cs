@@ -22,8 +22,15 @@ public sealed partial record OfferCreditGrant
     public required decimal AmountDecimal { get; init; }
 
     /// <summary>
-    /// ISO 4217. A subscription in another currency is not given it when the offer is its plan's
-    /// asked by default, and refused it when the offer is named or given by a code.
+    /// The amount in other currencies, by ISO 4217 code: a subscription in a currency with no amount is not given it.
+    /// </summary>
+    [JsonPropertyName("amounts_decimal")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public IReadOnlyDictionary<string, decimal>? AmountsDecimal { get; init; }
+
+    /// <summary>
+    /// ISO 4217. A subscription in a currency with no amount is not given it when the offer is
+    /// its plan's asked by default, and refused it when the offer is named or given by a code.
     /// </summary>
     [JsonPropertyName("currency")]
     public required string Currency { get; init; }
@@ -56,6 +63,7 @@ public sealed partial record OfferCreditGrant
     public bool Equals(OfferCreditGrant? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(AmountDecimal, other.AmountDecimal)
+        && global::Meteroid.Equality.Equal(AmountsDecimal, other.AmountsDecimal)
         && global::Meteroid.Equality.Equal(Currency, other.Currency)
         && global::Meteroid.Equality.Equal(Id, other.Id)
         && global::Meteroid.Equality.Equal(Scope, other.Scope)
@@ -68,6 +76,7 @@ public sealed partial record OfferCreditGrant
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(AmountDecimal));
+        hash.Add(global::Meteroid.Equality.Hash(AmountsDecimal));
         hash.Add(global::Meteroid.Equality.Hash(Currency));
         hash.Add(global::Meteroid.Equality.Hash(Id));
         hash.Add(global::Meteroid.Equality.Hash(Scope));

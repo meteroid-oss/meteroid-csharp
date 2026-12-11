@@ -23,6 +23,13 @@ public sealed partial record CreditDiscount
     public required decimal AmountDecimal { get; init; }
 
     /// <summary>
+    /// The amount in other currencies, by ISO 4217 code: a subscription in a currency with no amount is not given it.
+    /// </summary>
+    [JsonPropertyName("amounts_decimal")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public IReadOnlyDictionary<string, decimal>? AmountsDecimal { get; init; }
+
+    /// <summary>
     /// The currency of the subscriptions that may redeem it.
     /// </summary>
     [JsonPropertyName("currency")]
@@ -56,6 +63,7 @@ public sealed partial record CreditDiscount
     public bool Equals(CreditDiscount? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(AmountDecimal, other.AmountDecimal)
+        && global::Meteroid.Equality.Equal(AmountsDecimal, other.AmountsDecimal)
         && global::Meteroid.Equality.Equal(Currency, other.Currency)
         && global::Meteroid.Equality.Equal(ExpiresInDays, other.ExpiresInDays)
         && global::Meteroid.Equality.Equal(Scope, other.Scope)
@@ -67,6 +75,7 @@ public sealed partial record CreditDiscount
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(AmountDecimal));
+        hash.Add(global::Meteroid.Equality.Hash(AmountsDecimal));
         hash.Add(global::Meteroid.Equality.Hash(Currency));
         hash.Add(global::Meteroid.Equality.Hash(ExpiresInDays));
         hash.Add(global::Meteroid.Equality.Hash(Scope));

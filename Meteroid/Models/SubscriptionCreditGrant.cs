@@ -21,6 +21,13 @@ public sealed partial record SubscriptionCreditGrant
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public required decimal AmountDecimal { get; init; }
 
+    /// <summary>
+    /// The amount in other currencies, by ISO 4217 code: a subscription in a currency with no amount is not given it.
+    /// </summary>
+    [JsonPropertyName("amounts_decimal")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public IReadOnlyDictionary<string, decimal>? AmountsDecimal { get; init; }
+
     /// <summary>The <c>applied_at</c> property.</summary>
     [JsonPropertyName("applied_at")]
     public required DateTimeOffset AppliedAt { get; init; }
@@ -80,6 +87,7 @@ public sealed partial record SubscriptionCreditGrant
     public bool Equals(SubscriptionCreditGrant? other) =>
         other is not null
         && global::Meteroid.Equality.Equal(AmountDecimal, other.AmountDecimal)
+        && global::Meteroid.Equality.Equal(AmountsDecimal, other.AmountsDecimal)
         && global::Meteroid.Equality.Equal(AppliedAt, other.AppliedAt)
         && global::Meteroid.Equality.Equal(CreditGrant, other.CreditGrant)
         && global::Meteroid.Equality.Equal(Currency, other.Currency)
@@ -97,6 +105,7 @@ public sealed partial record SubscriptionCreditGrant
     {
         var hash = new HashCode();
         hash.Add(global::Meteroid.Equality.Hash(AmountDecimal));
+        hash.Add(global::Meteroid.Equality.Hash(AmountsDecimal));
         hash.Add(global::Meteroid.Equality.Hash(AppliedAt));
         hash.Add(global::Meteroid.Equality.Hash(CreditGrant));
         hash.Add(global::Meteroid.Equality.Hash(Currency));
