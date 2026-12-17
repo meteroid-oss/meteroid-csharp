@@ -48,6 +48,9 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
     /// <summary><c>invoice.closed</c></summary>
     public static EventType InvoiceClosed { get; } = new("invoice.closed");
 
+    /// <summary><c>invoice.marked_uncollectible</c></summary>
+    public static EventType InvoiceMarkedUncollectible { get; } = new("invoice.marked_uncollectible");
+
     /// <summary><c>invoice.consolidated</c></summary>
     public static EventType InvoiceConsolidated { get; } = new("invoice.consolidated");
 
@@ -280,6 +283,7 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
                 or "invoice.paid"
                 or "invoice.voided"
                 or "invoice.closed"
+                or "invoice.marked_uncollectible"
                 or "invoice.consolidated"
                 or "invoice.deleted"
                 or "invoice.accounting_pdf_generated"
@@ -391,6 +395,9 @@ public readonly partial record struct EventType(string Value) : IStringEnum<Even
 
         /// <summary><c>invoice.closed</c></summary>
         public const string InvoiceClosed = "invoice.closed";
+
+        /// <summary><c>invoice.marked_uncollectible</c></summary>
+        public const string InvoiceMarkedUncollectible = "invoice.marked_uncollectible";
 
         /// <summary><c>invoice.consolidated</c></summary>
         public const string InvoiceConsolidated = "invoice.consolidated";

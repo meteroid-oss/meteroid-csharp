@@ -362,6 +362,7 @@ namespace Meteroid.Models;
 [JsonSerializable(typeof(InvoiceFinalizedEvent))]
 [JsonSerializable(typeof(InvoiceLineInput))]
 [JsonSerializable(typeof(InvoiceList))]
+[JsonSerializable(typeof(InvoiceMarkedUncollectibleEvent))]
 [JsonSerializable(typeof(InvoicePaidEvent))]
 [JsonSerializable(typeof(InvoicePayment))]
 [JsonSerializable(typeof(InvoicePaymentLink))]

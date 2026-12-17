@@ -406,6 +406,19 @@ public abstract partial record WebhookEvent
     /// <param name="value">The fields of the variant.</param>
     public static implicit operator WebhookEvent(InvoiceFinalizedEvent value) => new InvoiceFinalized(value);
 
+    /// <summary>The <c>invoice.marked_uncollectible</c> variant.</summary>
+    /// <param name="Value">The fields of the variant.</param>
+    public sealed record InvoiceMarkedUncollectible(InvoiceMarkedUncollectibleEvent Value) : WebhookEvent
+    {
+        /// <inheritdoc/>
+        public override string Type => "invoice.marked_uncollectible";
+    }
+
+    /// <summary>Wraps <paramref name="value"/> in <see cref="InvoiceMarkedUncollectible"/>.</summary>
+    /// <param name="value">The fields of the variant.</param>
+    public static implicit operator WebhookEvent(InvoiceMarkedUncollectibleEvent value) =>
+        new InvoiceMarkedUncollectible(value);
+
     /// <summary>The <c>invoice.paid</c> variant.</summary>
     /// <param name="Value">The fields of the variant.</param>
     public sealed record InvoicePaid(InvoicePaidEvent Value) : WebhookEvent
@@ -1156,6 +1169,9 @@ internal sealed class WebhookEventConverter : JsonConverter<WebhookEvent>
             "invoice.finalized" => new WebhookEvent.InvoiceFinalized(
                 Json.Deserialize<InvoiceFinalizedEvent>(root, options)
             ),
+            "invoice.marked_uncollectible" => new WebhookEvent.InvoiceMarkedUncollectible(
+                Json.Deserialize<InvoiceMarkedUncollectibleEvent>(root, options)
+            ),
             "invoice.paid" => new WebhookEvent.InvoicePaid(Json.Deserialize<InvoicePaidEvent>(root, options)),
             "invoice.voided" => new WebhookEvent.InvoiceVoided(Json.Deserialize<InvoiceVoidedEvent>(root, options)),
             "metric.archived" => new WebhookEvent.MetricArchived(Json.Deserialize<MetricArchivedEvent>(root, options)),
@@ -1372,6 +1388,9 @@ internal sealed class WebhookEventConverter : JsonConverter<WebhookEvent>
                 fields.AddRange(Json.ToObject(variant.Value, options));
                 break;
             case WebhookEvent.InvoiceFinalized variant:
+                fields.AddRange(Json.ToObject(variant.Value, options));
+                break;
+            case WebhookEvent.InvoiceMarkedUncollectible variant:
                 fields.AddRange(Json.ToObject(variant.Value, options));
                 break;
             case WebhookEvent.InvoicePaid variant:
