@@ -34,6 +34,15 @@ public sealed partial record CreatePortalToken
     public ResourceName? Resource { get; init; }
 
     /// <summary>
+    /// Your page to send the customer back to after a payment provider's own page (adding a card
+    /// or a mandate, paying an invoice), with <c>meteroid_status=succeeded|processing|failed|canceled</c>.
+    /// A hint for your UI: confirm through the API or a webhook. Without it, the customer stays on
+    /// the portal.
+    /// </summary>
+    [JsonPropertyName("return_url")]
+    public string? ReturnUrl { get; init; }
+
+    /// <summary>
     /// Every scope by default; <c>["read"]</c> for a token that only reads, e.g. to gate features in
     /// a browser.
     /// </summary>
@@ -52,6 +61,7 @@ public sealed partial record CreatePortalToken
         && global::Meteroid.Equality.Equal(Attributes, other.Attributes)
         && global::Meteroid.Equality.Equal(ExpiresIn, other.ExpiresIn)
         && global::Meteroid.Equality.Equal(Resource, other.Resource)
+        && global::Meteroid.Equality.Equal(ReturnUrl, other.ReturnUrl)
         && global::Meteroid.Equality.Equal(Scopes, other.Scopes)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
@@ -62,6 +72,7 @@ public sealed partial record CreatePortalToken
         hash.Add(global::Meteroid.Equality.Hash(Attributes));
         hash.Add(global::Meteroid.Equality.Hash(ExpiresIn));
         hash.Add(global::Meteroid.Equality.Hash(Resource));
+        hash.Add(global::Meteroid.Equality.Hash(ReturnUrl));
         hash.Add(global::Meteroid.Equality.Hash(Scopes));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
