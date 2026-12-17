@@ -8,8 +8,8 @@ using Meteroid.Models;
 
 namespace Meteroid;
 
-/// <summary>Query and header parameters of <see cref="SubscriptionsPhasesApi.RetrieveAsync"/>.</summary>
-public sealed record SubscriptionsPhasesRetrieveOptions
+/// <summary>Query and header parameters of <see cref="SubscriptionsTimelineApi.RetrieveAsync"/>.</summary>
+public sealed record SubscriptionsTimelineRetrieveOptions
 {
     /// <summary>
     /// How far the projection reads, 1 to 60 months; 12 by default.

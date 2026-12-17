@@ -11,7 +11,7 @@ namespace Meteroid.Models;
 
 /// <summary>
 /// A cancellation waiting for its date: revoke it with <c>POST …/cancel/revoke</c> (or <c>DELETE
-/// …/schedule/{id}</c>, the same).
+/// …/scheduled-changes/{id}</c>, the same).
 /// </summary>
 public sealed partial record Cancellation
 {

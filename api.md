@@ -9,7 +9,7 @@ paginated operation). A paginated operation returns an `AsyncPager`: awaited, it
 the properties of the response body; enumerated, every item of every page. Models are in
 [`Meteroid.Models`](Meteroid/Models).
 
-[Add ons](#add-ons) · [Adoption](#adoption) · [Ai](#ai) · [Cancellation flow](#cancellation-flow) · [Cancellation flow retention offers](#cancellation-flow-retention-offers) · [Cancellation flow retention reasons](#cancellation-flow-retention-reasons) · [Checkout sessions](#checkout-sessions) · [Connected accounts](#connected-accounts) · [Coupons](#coupons) · [Credit notes](#credit-notes) · [Credit units](#credit-units) · [Credits](#credits) · [Credits grants](#credits-grants) · [Credits wallets](#credits-wallets) · [Custom property definitions](#custom-property-definitions) · [Customers](#customers) · [Customers payment methods](#customers-payment-methods) · [Entitlements](#entitlements) · [Entitlements overrides](#entitlements-overrides) · [Events](#events) · [Feature requests](#feature-requests) · [Features](#features) · [Invoices](#invoices) · [Invoices payments](#invoices-payments) · [Invoicing entities](#invoicing-entities) · [Licenses](#licenses) · [Managed quantities](#managed-quantities) · [Me](#me) · [Metrics](#metrics) · [Oauth apps](#oauth-apps) · [Offers](#offers) · [Plans](#plans) · [Plans draft](#plans-draft) · [Plans entitlements](#plans-entitlements) · [Pricing pages](#pricing-pages) · [Product families](#product-families) · [Products](#products) · [Quotes](#quotes) · [Rate cards](#rate-cards) · [Resource types](#resource-types) · [Resources](#resources) · [Rollouts](#rollouts) · [Spend limits](#spend-limits) · [Subscriptions](#subscriptions) · [Subscriptions amendments](#subscriptions-amendments) · [Subscriptions coupons](#subscriptions-coupons) · [Subscriptions end term early](#subscriptions-end-term-early) · [Subscriptions levels](#subscriptions-levels) · [Subscriptions phases](#subscriptions-phases) · [Subscriptions plan change](#subscriptions-plan-change) · [Subscriptions quantities](#subscriptions-quantities) · [Subscriptions schedule](#subscriptions-schedule) · [Subscriptions trial](#subscriptions-trial) · [Tenant api](#tenant-api) · [Usage](#usage) · [Usage costs api](#usage-costs-api) · [Usage events](#usage-events) · [Webhooks](#webhooks) · [Webhooks deliveries](#webhooks-deliveries) · [Webhooks endpoints](#webhooks-endpoints) · [Webhooks events](#webhooks-events)
+[Add ons](#add-ons) · [Adoption](#adoption) · [Ai](#ai) · [Cancellation flow](#cancellation-flow) · [Cancellation flow retention offers](#cancellation-flow-retention-offers) · [Cancellation flow retention reasons](#cancellation-flow-retention-reasons) · [Checkout sessions](#checkout-sessions) · [Connected accounts](#connected-accounts) · [Coupons](#coupons) · [Credit notes](#credit-notes) · [Credit units](#credit-units) · [Credits](#credits) · [Credits grants](#credits-grants) · [Credits wallets](#credits-wallets) · [Custom property definitions](#custom-property-definitions) · [Customers](#customers) · [Customers payment methods](#customers-payment-methods) · [Entitlements](#entitlements) · [Entitlements overrides](#entitlements-overrides) · [Events](#events) · [Feature requests](#feature-requests) · [Features](#features) · [Invoices](#invoices) · [Invoices payments](#invoices-payments) · [Invoicing entities](#invoicing-entities) · [Licenses](#licenses) · [Managed quantities](#managed-quantities) · [Me](#me) · [Metrics](#metrics) · [Oauth apps](#oauth-apps) · [Offers](#offers) · [Plans](#plans) · [Plans draft](#plans-draft) · [Plans entitlements](#plans-entitlements) · [Pricing pages](#pricing-pages) · [Product families](#product-families) · [Products](#products) · [Quotes](#quotes) · [Rate cards](#rate-cards) · [Resource types](#resource-types) · [Resources](#resources) · [Rollouts](#rollouts) · [Spend limits](#spend-limits) · [Subscriptions](#subscriptions) · [Subscriptions amendments](#subscriptions-amendments) · [Subscriptions coupons](#subscriptions-coupons) · [Subscriptions end term early](#subscriptions-end-term-early) · [Subscriptions levels](#subscriptions-levels) · [Subscriptions plan change](#subscriptions-plan-change) · [Subscriptions quantities](#subscriptions-quantities) · [Subscriptions scheduled changes](#subscriptions-scheduled-changes) · [Subscriptions timeline](#subscriptions-timeline) · [Subscriptions trial](#subscriptions-trial) · [Tenant api](#tenant-api) · [Usage](#usage) · [Usage costs api](#usage-costs-api) · [Usage events](#usage-events) · [Webhooks](#webhooks) · [Webhooks deliveries](#webhooks-deliveries) · [Webhooks endpoints](#webhooks-endpoints) · [Webhooks events](#webhooks-events)
 
 ## Add ons
 
@@ -330,8 +330,8 @@ the properties of the response body; enumerated, every item of every page. Model
 | `Task<IssuedLicenseResponse> client.Licenses.CreateAsync(CreateLicense createLicense, LicensesCreateOptions? options)` | `POST /api/v2/licenses` | [`IssuedLicenseResponse`](Meteroid/Models/IssuedLicenseResponse.cs) |
 | `Task<License> client.Licenses.RetrieveAsync(string id)` | `GET /api/v2/licenses/{id}` | [`License`](Meteroid/Models/License.cs) |
 | `Task<ActivationCode> client.Licenses.RetrieveActivationCodeAsync(string id)` | `GET /api/v2/licenses/{id}/activation-code` | [`ActivationCode`](Meteroid/Models/ActivationCode.cs) |
-| `Task<OfflineLicense> client.Licenses.SignOfflineAsync(string id, SignOfflineLicense signOfflineLicense, LicensesSignOfflineOptions? options)` | `POST /api/v2/licenses/{id}/offline` | [`OfflineLicense`](Meteroid/Models/OfflineLicense.cs) |
 | `Task<License> client.Licenses.RevokeAsync(string id, RevokeLicense revokeLicense, LicensesRevokeOptions? options)` | `POST /api/v2/licenses/{id}/revoke` | [`License`](Meteroid/Models/License.cs) |
+| `Task<OfflineLicense> client.Licenses.SignOfflineAsync(string id, SignOfflineLicense signOfflineLicense, LicensesSignOfflineOptions? options)` | `POST /api/v2/licenses/{id}/sign-offline` | [`OfflineLicense`](Meteroid/Models/OfflineLicense.cs) |
 | `Task<SigningKeys> client.Licenses.ListSigningKeysAsync()` | `GET /api/v2/licensing/signing-keys` | [`SigningKeys`](Meteroid/Models/SigningKeys.cs) |
 
 ## Managed quantities
@@ -605,16 +605,6 @@ the properties of the response body; enumerated, every item of every page. Model
 | `Task<ChangeResult> client.Subscriptions.Levels.UpdateAsync(string idOrExternalId, string product, ChangeLevel changeLevel, SubscriptionsLevelsUpdateOptions options)` | `POST /api/v2/subscriptions/{id_or_external_id}/levels/{product}` | [`ChangeResult`](Meteroid/Models/ChangeResult.cs) |
 | `Task<ChangePreview> client.Subscriptions.Levels.PreviewAsync(string idOrExternalId, string product, ChangeLevel changeLevel)` | `POST /api/v2/subscriptions/{id_or_external_id}/levels/{product}/preview` | [`ChangePreview`](Meteroid/Models/ChangePreview.cs) |
 
-### Subscriptions phases
-
-[`client.Subscriptions.Phases`](Meteroid/Api/SubscriptionsPhasesApi.cs)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `Task<Timeline> client.Subscriptions.Phases.RetrieveAsync(string idOrExternalId, SubscriptionsPhasesRetrieveOptions? options)` | `GET /api/v2/subscriptions/{id_or_external_id}/phases` | [`Timeline`](Meteroid/Models/Timeline.cs) |
-| `Task<Timeline> client.Subscriptions.Phases.EditAsync(string idOrExternalId, TimelineEdit timelineEdit, SubscriptionsPhasesEditOptions? options)` | `POST /api/v2/subscriptions/{id_or_external_id}/phases` | [`Timeline`](Meteroid/Models/Timeline.cs) |
-| `Task<TimelinePreview> client.Subscriptions.Phases.PreviewAsync(string idOrExternalId, TimelineEdit timelineEdit)` | `POST /api/v2/subscriptions/{id_or_external_id}/phases/preview` | [`TimelinePreview`](Meteroid/Models/TimelinePreview.cs) |
-
 ### Subscriptions plan change
 
 [`client.Subscriptions.PlanChange`](Meteroid/Api/SubscriptionsPlanChangeApi.cs)
@@ -633,14 +623,24 @@ the properties of the response body; enumerated, every item of every page. Model
 | `Task<ChangeResult> client.Subscriptions.Quantities.UpdateAsync(string idOrExternalId, string quantity, ChangeQuantity changeQuantity, SubscriptionsQuantitiesUpdateOptions options)` | `POST /api/v2/subscriptions/{id_or_external_id}/quantities/{quantity}` | [`ChangeResult`](Meteroid/Models/ChangeResult.cs) |
 | `Task<ChangePreview> client.Subscriptions.Quantities.PreviewAsync(string idOrExternalId, string quantity, ChangeQuantity changeQuantity)` | `POST /api/v2/subscriptions/{id_or_external_id}/quantities/{quantity}/preview` | [`ChangePreview`](Meteroid/Models/ChangePreview.cs) |
 
-### Subscriptions schedule
+### Subscriptions scheduled changes
 
-[`client.Subscriptions.Schedule`](Meteroid/Api/SubscriptionsScheduleApi.cs)
+[`client.Subscriptions.ScheduledChanges`](Meteroid/Api/SubscriptionsScheduledChangesApi.cs)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Task<Schedule> client.Subscriptions.Schedule.RetrieveAsync(string idOrExternalId)` | `GET /api/v2/subscriptions/{id_or_external_id}/schedule` | [`Schedule`](Meteroid/Models/Schedule.cs) |
-| `Task<Subscription> client.Subscriptions.Schedule.RevokeAsync(string idOrExternalId, string id)` | `DELETE /api/v2/subscriptions/{id_or_external_id}/schedule/{id}` | [`Subscription`](Meteroid/Models/Subscription.cs) |
+| `Task<ScheduledChangeList> client.Subscriptions.ScheduledChanges.ListAsync(string idOrExternalId)` | `GET /api/v2/subscriptions/{id_or_external_id}/scheduled-changes` | [`ScheduledChangeList`](Meteroid/Models/ScheduledChangeList.cs) |
+| `Task<Subscription> client.Subscriptions.ScheduledChanges.RevokeAsync(string idOrExternalId, string id)` | `DELETE /api/v2/subscriptions/{id_or_external_id}/scheduled-changes/{id}` | [`Subscription`](Meteroid/Models/Subscription.cs) |
+
+### Subscriptions timeline
+
+[`client.Subscriptions.Timeline`](Meteroid/Api/SubscriptionsTimelineApi.cs)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Task<Timeline> client.Subscriptions.Timeline.RetrieveAsync(string idOrExternalId, SubscriptionsTimelineRetrieveOptions? options)` | `GET /api/v2/subscriptions/{id_or_external_id}/timeline` | [`Timeline`](Meteroid/Models/Timeline.cs) |
+| `Task<Timeline> client.Subscriptions.Timeline.EditAsync(string idOrExternalId, TimelineEdit timelineEdit, SubscriptionsTimelineEditOptions? options)` | `POST /api/v2/subscriptions/{id_or_external_id}/timeline` | [`Timeline`](Meteroid/Models/Timeline.cs) |
+| `Task<TimelinePreview> client.Subscriptions.Timeline.PreviewAsync(string idOrExternalId, TimelineEdit timelineEdit)` | `POST /api/v2/subscriptions/{id_or_external_id}/timeline/preview` | [`TimelinePreview`](Meteroid/Models/TimelinePreview.cs) |
 
 ### Subscriptions trial
 

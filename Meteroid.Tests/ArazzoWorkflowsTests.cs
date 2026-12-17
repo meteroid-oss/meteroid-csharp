@@ -4438,8 +4438,8 @@ public class ArazzoWorkflowsTests
             "scheduled",
             () =>
                 SdkCall(
-                    client.Subscriptions.Schedule.WithRawResponse,
-                    "RetrieveAsync",
+                    client.Subscriptions.ScheduledChanges.WithRawResponse,
+                    "ListAsync",
                     new List<JsonNode?>
                     {
                         Resolve("{\"$concat\":[\"collab-downgrade-\",{\"$expr\":\"inputs.run\"}]}", ctx),
@@ -4447,7 +4447,7 @@ public class ArazzoWorkflowsTests
                     new Dictionary<string, JsonNode?> { }
                 ),
             Resolve(
-                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/changes/length == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/0/type\",\"subject\":\"body\",\"value\":\"plan_change\"}]],\"text\":\"$response.body#/changes/0/type == \\\"plan_change\\\"\"}]",
+                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/data/length == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/0/type\",\"subject\":\"body\",\"value\":\"plan_change\"}]],\"text\":\"$response.body#/data/0/type == \\\"plan_change\\\"\"}]",
                 ctx
             ),
             0,
@@ -4476,7 +4476,7 @@ public class ArazzoWorkflowsTests
             "revoke",
             () =>
                 SdkCall(
-                    client.Subscriptions.Schedule.WithRawResponse,
+                    client.Subscriptions.ScheduledChanges.WithRawResponse,
                     "RevokeAsync",
                     new List<JsonNode?>
                     {
@@ -4496,8 +4496,8 @@ public class ArazzoWorkflowsTests
             "nothing-scheduled",
             () =>
                 SdkCall(
-                    client.Subscriptions.Schedule.WithRawResponse,
-                    "RetrieveAsync",
+                    client.Subscriptions.ScheduledChanges.WithRawResponse,
+                    "ListAsync",
                     new List<JsonNode?>
                     {
                         Resolve("{\"$concat\":[\"collab-downgrade-\",{\"$expr\":\"inputs.run\"}]}", ctx),
@@ -4505,7 +4505,7 @@ public class ArazzoWorkflowsTests
                     new Dictionary<string, JsonNode?> { }
                 ),
             Resolve(
-                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/length\",\"subject\":\"body\",\"value\":0}]],\"text\":\"$response.body#/changes/length == 0\"}]",
+                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/length\",\"subject\":\"body\",\"value\":0}]],\"text\":\"$response.body#/data/length == 0\"}]",
                 ctx
             ),
             0,
@@ -5897,13 +5897,13 @@ public class ArazzoWorkflowsTests
             "scheduled",
             () =>
                 SdkCall(
-                    client.Subscriptions.Schedule.WithRawResponse,
-                    "RetrieveAsync",
+                    client.Subscriptions.ScheduledChanges.WithRawResponse,
+                    "ListAsync",
                     new List<JsonNode?> { Resolve("{\"$concat\":[\"crm-deal-\",{\"$expr\":\"inputs.run\"}]}", ctx) },
                     new Dictionary<string, JsonNode?> { }
                 ),
             Resolve(
-                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/changes/length == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/0/type\",\"subject\":\"body\",\"value\":\"amendment\"}]],\"text\":\"$response.body#/changes/0/type == \\\"amendment\\\"\"}]",
+                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/data/length == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/0/type\",\"subject\":\"body\",\"value\":\"amendment\"}]],\"text\":\"$response.body#/data/0/type == \\\"amendment\\\"\"}]",
                 ctx
             ),
             0,
@@ -13115,13 +13115,13 @@ public class ArazzoWorkflowsTests
             "schedule",
             () =>
                 SdkCall(
-                    client.Subscriptions.Schedule.WithRawResponse,
-                    "RetrieveAsync",
+                    client.Subscriptions.ScheduledChanges.WithRawResponse,
+                    "ListAsync",
                     new List<JsonNode?> { Resolve("{\"$concat\":[\"cloud-lv-\",{\"$expr\":\"inputs.run\"}]}", ctx) },
                     new Dictionary<string, JsonNode?> { }
                 ),
             Resolve(
-                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/changes/length == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/0/type\",\"subject\":\"body\",\"value\":\"amendment\"}]],\"text\":\"$response.body#/changes/0/type == \\\"amendment\\\"\"}]",
+                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/data/length == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/0/type\",\"subject\":\"body\",\"value\":\"amendment\"}]],\"text\":\"$response.body#/data/0/type == \\\"amendment\\\"\"}]",
                 ctx
             ),
             0,
@@ -13131,7 +13131,7 @@ public class ArazzoWorkflowsTests
             "keep-level",
             () =>
                 SdkCall(
-                    client.Subscriptions.Schedule.WithRawResponse,
+                    client.Subscriptions.ScheduledChanges.WithRawResponse,
                     "RevokeAsync",
                     new List<JsonNode?>
                     {
@@ -21416,7 +21416,7 @@ public class ArazzoWorkflowsTests
             "revoke-down",
             () =>
                 SdkCall(
-                    client.Subscriptions.Schedule.WithRawResponse,
+                    client.Subscriptions.ScheduledChanges.WithRawResponse,
                     "RevokeAsync",
                     new List<JsonNode?>
                     {
@@ -24622,13 +24622,13 @@ public class ArazzoWorkflowsTests
             "schedule",
             () =>
                 SdkCall(
-                    client.Subscriptions.Schedule.WithRawResponse,
-                    "RetrieveAsync",
+                    client.Subscriptions.ScheduledChanges.WithRawResponse,
+                    "ListAsync",
                     new List<JsonNode?> { Resolve("{\"$concat\":[\"cs-noah-\",{\"$expr\":\"inputs.run\"}]}", ctx) },
                     new Dictionary<string, JsonNode?> { }
                 ),
             Resolve(
-                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/changes/length == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/0/type\",\"subject\":\"body\",\"value\":\"plan_change\"}]],\"text\":\"$response.body#/changes/0/type == \\\"plan_change\\\"\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/0/id\",\"subject\":\"body\",\"value\":{\"$expr\":\"steps.to-duo.outputs.scheduled\"}}]],\"text\":\"$response.body#/changes/0/id == $steps.to-duo.outputs.scheduled\"}]",
+                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/data/length == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/0/type\",\"subject\":\"body\",\"value\":\"plan_change\"}]],\"text\":\"$response.body#/data/0/type == \\\"plan_change\\\"\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/0/id\",\"subject\":\"body\",\"value\":{\"$expr\":\"steps.to-duo.outputs.scheduled\"}}]],\"text\":\"$response.body#/data/0/id == $steps.to-duo.outputs.scheduled\"}]",
                 ctx
             ),
             0,
@@ -24690,7 +24690,7 @@ public class ArazzoWorkflowsTests
             "revoke",
             () =>
                 SdkCall(
-                    client.Subscriptions.Schedule.WithRawResponse,
+                    client.Subscriptions.ScheduledChanges.WithRawResponse,
                     "RevokeAsync",
                     new List<JsonNode?>
                     {
@@ -29150,7 +29150,7 @@ public class ArazzoWorkflowsTests
             "term-moved",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "RetrieveAsync",
                     new List<JsonNode?> { Resolve("{\"$concat\":[\"tc-uplift-\",{\"$expr\":\"inputs.run\"}]}", ctx) },
                     new Dictionary<string, JsonNode?> { }
@@ -32680,7 +32680,7 @@ public class ArazzoWorkflowsTests
             "timeline",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "RetrieveAsync",
                     new List<JsonNode?> { Resolve("{\"$concat\":[\"ct-ramp-\",{\"$expr\":\"inputs.run\"}]}", ctx) },
                     new Dictionary<string, JsonNode?> { }
@@ -32698,7 +32698,7 @@ public class ArazzoWorkflowsTests
             "phases-follow-each-other",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "RetrieveAsync",
                     new List<JsonNode?> { Resolve("{\"$concat\":[\"ct-ramp-\",{\"$expr\":\"inputs.run\"}]}", ctx) },
                     new Dictionary<string, JsonNode?> { }
@@ -32882,7 +32882,7 @@ public class ArazzoWorkflowsTests
             "timeline",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "RetrieveAsync",
                     new List<JsonNode?> { Resolve("{\"$concat\":[\"ct-trial-\",{\"$expr\":\"inputs.run\"}]}", ctx) },
                     new Dictionary<string, JsonNode?> { }
@@ -33040,7 +33040,7 @@ public class ArazzoWorkflowsTests
             "before",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "RetrieveAsync",
                     new List<JsonNode?> { Resolve("{\"$concat\":[\"ct-edit-\",{\"$expr\":\"inputs.run\"}]}", ctx) },
                     new Dictionary<string, JsonNode?> { }
@@ -33058,7 +33058,7 @@ public class ArazzoWorkflowsTests
             "preview",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "PreviewAsync",
                     new List<JsonNode?>
                     {
@@ -33082,7 +33082,7 @@ public class ArazzoWorkflowsTests
             "still-none",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "RetrieveAsync",
                     new List<JsonNode?> { Resolve("{\"$concat\":[\"ct-edit-\",{\"$expr\":\"inputs.run\"}]}", ctx) },
                     new Dictionary<string, JsonNode?> { }
@@ -33098,7 +33098,7 @@ public class ArazzoWorkflowsTests
             "refused-batch",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "EditAsync",
                     new List<JsonNode?>
                     {
@@ -33127,7 +33127,7 @@ public class ArazzoWorkflowsTests
             "unchanged",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "RetrieveAsync",
                     new List<JsonNode?> { Resolve("{\"$concat\":[\"ct-edit-\",{\"$expr\":\"inputs.run\"}]}", ctx) },
                     new Dictionary<string, JsonNode?> { }
@@ -33143,7 +33143,7 @@ public class ArazzoWorkflowsTests
             "edit",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "EditAsync",
                     new List<JsonNode?>
                     {
@@ -33172,7 +33172,7 @@ public class ArazzoWorkflowsTests
             "replay",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "EditAsync",
                     new List<JsonNode?>
                     {
@@ -33421,7 +33421,7 @@ public class ArazzoWorkflowsTests
             "subscription-timeline",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "RetrieveAsync",
                     new List<JsonNode?> { Resolve("{\"$expr\":\"steps.converted.outputs.subscription\"}", ctx) },
                     new Dictionary<string, JsonNode?> { }
@@ -33629,7 +33629,7 @@ public class ArazzoWorkflowsTests
             "schedule-kept",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "RetrieveAsync",
                     new List<JsonNode?> { Resolve("{\"$concat\":[\"ct-offer-\",{\"$expr\":\"inputs.run\"}]}", ctx) },
                     new Dictionary<string, JsonNode?> { }
@@ -33818,7 +33818,7 @@ public class ArazzoWorkflowsTests
             "timeline",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "RetrieveAsync",
                     new List<JsonNode?> { Resolve("{\"$concat\":[\"ct-lock-\",{\"$expr\":\"inputs.run\"}]}", ctx) },
                     new Dictionary<string, JsonNode?> { }
@@ -34307,7 +34307,7 @@ public class ArazzoWorkflowsTests
             "timeline",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "RetrieveAsync",
                     new List<JsonNode?> { Resolve("{\"$concat\":[\"ct-notice-\",{\"$expr\":\"inputs.run\"}]}", ctx) },
                     new Dictionary<string, JsonNode?> { }
@@ -34324,7 +34324,7 @@ public class ArazzoWorkflowsTests
             "opt-out-late",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "EditAsync",
                     new List<JsonNode?>
                     {
@@ -34353,7 +34353,7 @@ public class ArazzoWorkflowsTests
             "opt-out-waived",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "EditAsync",
                     new List<JsonNode?>
                     {
@@ -34592,7 +34592,7 @@ public class ArazzoWorkflowsTests
             "timeline",
             () =>
                 SdkCall(
-                    client.Subscriptions.Phases.WithRawResponse,
+                    client.Subscriptions.Timeline.WithRawResponse,
                     "RetrieveAsync",
                     new List<JsonNode?> { Resolve("{\"$concat\":[\"ct-tpl-\",{\"$expr\":\"inputs.run\"}]}", ctx) },
                     new Dictionary<string, JsonNode?> { }

@@ -32,7 +32,7 @@ public interface ISubscriptionsPlanChangeApi
     ///   nothing): <c>period_end</c> only; <c>immediate</c> answers 422 <c>when_refused</c>. From a plan billing
     ///   nothing to one that bills is always an <c>upgrade</c>.
     /// - Under a minimum commitment, any direction: <c>period_end</c> only.
-    /// - On a given date: a phase from that date (<c>POST …/phases</c>, Enterprise), not a <c>when</c>.
+    /// - On a given date: a phase from that date (<c>POST …/timeline</c>, Enterprise), not a <c>when</c>.
     /// </para>
     /// <para>
     /// The preview answers the <c>direction</c> before the change is sent.
