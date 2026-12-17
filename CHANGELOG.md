@@ -1,5 +1,30 @@
 # Changelog
 
+## [2.4.0](https://github.com/meteroid-oss/meteroid-csharp/compare/v2.3.0...v2.4.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** update SDKs to Meteroid API v2 2026-12-04 ([#51](https://github.com/meteroid-oss/meteroid-csharp/issues/51))
+* **api:** `DELETE /api/v2/subscriptions/{id_or_external_id}/schedule/{id}`: api path removed without deprecation
+* **api:** `GET /api/v2/subscriptions/{id_or_external_id}/phases`: api path removed without deprecation
+* **api:** `GET /api/v2/subscriptions/{id_or_external_id}/schedule`: api path removed without deprecation
+* **api:** `POST /api/v2/licenses/{id}/offline`: api path removed without deprecation
+* **api:** `POST /api/v2/subscriptions/{id_or_external_id}/phases`: api path removed without deprecation
+* **api:** `POST /api/v2/subscriptions/{id_or_external_id}/phases/preview`: api path removed without deprecation
+
+### Features
+
+* **api:** `DELETE /api/v2/subscriptions/{id_or_external_id}/schedule/{id}`: api path removed without deprecation ([a806681](https://github.com/meteroid-oss/meteroid-csharp/commit/a8066815eb1e0ab442bf035c075632bd1587706a))
+* **api:** `GET /api/v2/subscriptions/{id_or_external_id}/phases`: api path removed without deprecation ([a806681](https://github.com/meteroid-oss/meteroid-csharp/commit/a8066815eb1e0ab442bf035c075632bd1587706a))
+* **api:** `GET /api/v2/subscriptions/{id_or_external_id}/schedule`: api path removed without deprecation ([a806681](https://github.com/meteroid-oss/meteroid-csharp/commit/a8066815eb1e0ab442bf035c075632bd1587706a))
+* **api:** `POST /api/v2/licenses/{id}/offline`: api path removed without deprecation ([a806681](https://github.com/meteroid-oss/meteroid-csharp/commit/a8066815eb1e0ab442bf035c075632bd1587706a))
+* **api:** `POST /api/v2/subscriptions/{id_or_external_id}/phases/preview`: api path removed without deprecation ([a806681](https://github.com/meteroid-oss/meteroid-csharp/commit/a8066815eb1e0ab442bf035c075632bd1587706a))
+* **api:** `POST /api/v2/subscriptions/{id_or_external_id}/phases`: api path removed without deprecation ([a806681](https://github.com/meteroid-oss/meteroid-csharp/commit/a8066815eb1e0ab442bf035c075632bd1587706a))
+* **api:** add `DELETE /api/v2/subscriptions/{id_or_external_id}/scheduled-changes/{id}`, `GET /api/v2/subscriptions/{id_or_external_id}/scheduled-changes`, `GET /api/v2/subscriptions/{id_or_external_id}/timeline`, `POST /api/v2/licenses/{id}/sign-offline`, `POST /api/v2/subscriptions/{id_or_external_id}/timeline` and 1 more ([a806681](https://github.com/meteroid-oss/meteroid-csharp/commit/a8066815eb1e0ab442bf035c075632bd1587706a))
+* **api:** update SDKs to Meteroid API v2 2026-12-04 ([#51](https://github.com/meteroid-oss/meteroid-csharp/issues/51)) ([a806681](https://github.com/meteroid-oss/meteroid-csharp/commit/a8066815eb1e0ab442bf035c075632bd1587706a))
+* **api:** update the API definitions ([a806681](https://github.com/meteroid-oss/meteroid-csharp/commit/a8066815eb1e0ab442bf035c075632bd1587706a))
+
 ## [2.3.0](https://github.com/meteroid-oss/meteroid-csharp/compare/v2.2.0...v2.3.0) (2026-12-13)
 
 
