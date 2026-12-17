@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.6.0](https://github.com/meteroid-oss/meteroid-csharp/compare/v2.5.0...v2.6.0) (2026-12-17)
+
+
+### Features
+
+* **api:** update `POST /api/v2/customers/{id_or_external_id}/portal-token` ([31851a7](https://github.com/meteroid-oss/meteroid-csharp/commit/31851a7d09c2a59820de5c7f4061a8d5d0e26424))
+* **api:** update SDKs to Meteroid API v2 2026-12-04 ([#55](https://github.com/meteroid-oss/meteroid-csharp/issues/55)) ([31851a7](https://github.com/meteroid-oss/meteroid-csharp/commit/31851a7d09c2a59820de5c7f4061a8d5d0e26424))
+
 ## [2.5.0](https://github.com/meteroid-oss/meteroid-csharp/compare/v2.4.0...v2.5.0) (2026-12-17)
 
 
