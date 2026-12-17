@@ -12,11 +12,11 @@ using Meteroid.Models;
 
 namespace Meteroid;
 
-/// <summary>The <c>subscriptions.phases</c> operations, as <see cref="ISubscriptionsApi.Phases"/> exposes them; mock it in tests.</summary>
-public interface ISubscriptionsPhasesApi
+/// <summary>The <c>subscriptions.timeline</c> operations, as <see cref="ISubscriptionsApi.Timeline"/> exposes them; mock it in tests.</summary>
+public interface ISubscriptionsTimelineApi
 {
     /// <summary>The same operations, returning the status and headers of the response with its body.</summary>
-    ISubscriptionsPhasesApiWithRawResponse WithRawResponse { get; }
+    ISubscriptionsTimelineApiWithRawResponse WithRawResponse { get; }
 
     /// <summary>
     /// Get a subscription's timeline
@@ -47,7 +47,7 @@ public interface ISubscriptionsPhasesApi
     /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     Task<Timeline> RetrieveAsync(
         string idOrExternalId,
-        SubscriptionsPhasesRetrieveOptions? options = null,
+        SubscriptionsTimelineRetrieveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -83,7 +83,7 @@ public interface ISubscriptionsPhasesApi
     Task<Timeline> EditAsync(
         string idOrExternalId,
         TimelineEdit timelineEdit,
-        SubscriptionsPhasesEditOptions? options = null,
+        SubscriptionsTimelineEditOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -121,22 +121,22 @@ public interface ISubscriptionsPhasesApi
     );
 }
 
-/// <summary>The <c>subscriptions.phases</c> operations, returning the status and headers of the response with its body.</summary>
-public interface ISubscriptionsPhasesApiWithRawResponse
+/// <summary>The <c>subscriptions.timeline</c> operations, returning the status and headers of the response with its body.</summary>
+public interface ISubscriptionsTimelineApiWithRawResponse
 {
-    /// <summary><see cref="ISubscriptionsPhasesApi.RetrieveAsync"/>, with the status and headers of the response.</summary>
+    /// <summary><see cref="ISubscriptionsTimelineApi.RetrieveAsync"/>, with the status and headers of the response.</summary>
     /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     Task<ApiResponse<Timeline>> RetrieveAsync(
         string idOrExternalId,
-        SubscriptionsPhasesRetrieveOptions? options = null,
+        SubscriptionsTimelineRetrieveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary><see cref="ISubscriptionsPhasesApi.EditAsync"/>, with the status and headers of the response.</summary>
+    /// <summary><see cref="ISubscriptionsTimelineApi.EditAsync"/>, with the status and headers of the response.</summary>
     /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="timelineEdit">The request body.</param>
     /// <param name="options">The query and header parameters.</param>
@@ -145,12 +145,12 @@ public interface ISubscriptionsPhasesApiWithRawResponse
     Task<ApiResponse<Timeline>> EditAsync(
         string idOrExternalId,
         TimelineEdit timelineEdit,
-        SubscriptionsPhasesEditOptions? options = null,
+        SubscriptionsTimelineEditOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary><see cref="ISubscriptionsPhasesApi.PreviewAsync"/>, with the status and headers of the response.</summary>
+    /// <summary><see cref="ISubscriptionsTimelineApi.PreviewAsync"/>, with the status and headers of the response.</summary>
     /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="timelineEdit">The request body.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
@@ -163,23 +163,23 @@ public interface ISubscriptionsPhasesApiWithRawResponse
     );
 }
 
-/// <summary>The <c>subscriptions.phases</c> operations. Get it from <see cref="SubscriptionsApi.Phases"/>.</summary>
-public sealed partial class SubscriptionsPhasesApi : ISubscriptionsPhasesApi
+/// <summary>The <c>subscriptions.timeline</c> operations. Get it from <see cref="SubscriptionsApi.Timeline"/>.</summary>
+public sealed partial class SubscriptionsTimelineApi : ISubscriptionsTimelineApi
 {
-    internal SubscriptionsPhasesApi(ApiTransport transport)
+    internal SubscriptionsTimelineApi(ApiTransport transport)
     {
         WithRawResponse = new(transport);
     }
 
-    /// <inheritdoc cref="ISubscriptionsPhasesApi.WithRawResponse"/>
-    public SubscriptionsPhasesApiWithRawResponse WithRawResponse { get; }
+    /// <inheritdoc cref="ISubscriptionsTimelineApi.WithRawResponse"/>
+    public SubscriptionsTimelineApiWithRawResponse WithRawResponse { get; }
 
-    ISubscriptionsPhasesApiWithRawResponse ISubscriptionsPhasesApi.WithRawResponse => WithRawResponse;
+    ISubscriptionsTimelineApiWithRawResponse ISubscriptionsTimelineApi.WithRawResponse => WithRawResponse;
 
     /// <inheritdoc/>
     public async Task<Timeline> RetrieveAsync(
         string idOrExternalId,
-        SubscriptionsPhasesRetrieveOptions? options = null,
+        SubscriptionsTimelineRetrieveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
@@ -194,7 +194,7 @@ public sealed partial class SubscriptionsPhasesApi : ISubscriptionsPhasesApi
     public async Task<Timeline> EditAsync(
         string idOrExternalId,
         TimelineEdit timelineEdit,
-        SubscriptionsPhasesEditOptions? options = null,
+        SubscriptionsTimelineEditOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
@@ -220,12 +220,12 @@ public sealed partial class SubscriptionsPhasesApi : ISubscriptionsPhasesApi
     }
 }
 
-/// <summary>The <c>subscriptions.phases</c> operations, returning the status and headers of the response with its body.</summary>
-public sealed class SubscriptionsPhasesApiWithRawResponse : ISubscriptionsPhasesApiWithRawResponse
+/// <summary>The <c>subscriptions.timeline</c> operations, returning the status and headers of the response with its body.</summary>
+public sealed class SubscriptionsTimelineApiWithRawResponse : ISubscriptionsTimelineApiWithRawResponse
 {
     private readonly ApiTransport _transport;
 
-    internal SubscriptionsPhasesApiWithRawResponse(ApiTransport transport)
+    internal SubscriptionsTimelineApiWithRawResponse(ApiTransport transport)
     {
         _transport = transport;
     }
@@ -233,7 +233,7 @@ public sealed class SubscriptionsPhasesApiWithRawResponse : ISubscriptionsPhases
     /// <inheritdoc/>
     public Task<ApiResponse<Timeline>> RetrieveAsync(
         string idOrExternalId,
-        SubscriptionsPhasesRetrieveOptions? options = null,
+        SubscriptionsTimelineRetrieveOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
@@ -242,8 +242,8 @@ public sealed class SubscriptionsPhasesApiWithRawResponse : ISubscriptionsPhases
 
         var request = new ApiRequest(
             HttpMethod.Get,
-            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/phases",
-            "subscriptions_phases.retrieve"
+            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/timeline",
+            "subscriptions_timeline.retrieve"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
@@ -269,7 +269,7 @@ public sealed class SubscriptionsPhasesApiWithRawResponse : ISubscriptionsPhases
     public Task<ApiResponse<Timeline>> EditAsync(
         string idOrExternalId,
         TimelineEdit timelineEdit,
-        SubscriptionsPhasesEditOptions? options = null,
+        SubscriptionsTimelineEditOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
@@ -279,8 +279,8 @@ public sealed class SubscriptionsPhasesApiWithRawResponse : ISubscriptionsPhases
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/phases",
-            "subscriptions_phases.edit"
+            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/timeline",
+            "subscriptions_timeline.edit"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
@@ -317,8 +317,8 @@ public sealed class SubscriptionsPhasesApiWithRawResponse : ISubscriptionsPhases
 
         var request = new ApiRequest(
             HttpMethod.Post,
-            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/phases/preview",
-            "subscriptions_phases.preview"
+            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/timeline/preview",
+            "subscriptions_timeline.preview"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {

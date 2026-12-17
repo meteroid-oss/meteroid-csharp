@@ -30,17 +30,17 @@ public interface ISubscriptionsApi
     /// <summary>The <c>levels</c> operations.</summary>
     ISubscriptionsLevelsApi Levels { get; }
 
-    /// <summary>The <c>phases</c> operations.</summary>
-    ISubscriptionsPhasesApi Phases { get; }
-
     /// <summary>The <c>plan_change</c> operations.</summary>
     ISubscriptionsPlanChangeApi PlanChange { get; }
 
     /// <summary>The <c>quantities</c> operations.</summary>
     ISubscriptionsQuantitiesApi Quantities { get; }
 
-    /// <summary>The <c>schedule</c> operations.</summary>
-    ISubscriptionsScheduleApi Schedule { get; }
+    /// <summary>The <c>scheduled_changes</c> operations.</summary>
+    ISubscriptionsScheduledChangesApi ScheduledChanges { get; }
+
+    /// <summary>The <c>timeline</c> operations.</summary>
+    ISubscriptionsTimelineApi Timeline { get; }
 
     /// <summary>The <c>trial</c> operations.</summary>
     ISubscriptionsTrialApi Trial { get; }
@@ -248,7 +248,7 @@ public interface ISubscriptionsApi
     /// </summary>
     /// <remarks>
     /// Withdraws the cancellation waiting for its date: the subscription renews again. The same as
-    /// <c>DELETE …/schedule/{id}</c> with the cancellation's id, without reading the schedule first.
+    /// <c>DELETE …/scheduled-changes/{id}</c> with the cancellation's id, without listing them first.
     /// </remarks>
     /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="options">The query and header parameters.</param>
@@ -385,17 +385,17 @@ public interface ISubscriptionsApiWithRawResponse
     /// <summary>The <c>levels</c> operations, returning the status and headers of the response with its body.</summary>
     ISubscriptionsLevelsApiWithRawResponse Levels { get; }
 
-    /// <summary>The <c>phases</c> operations, returning the status and headers of the response with its body.</summary>
-    ISubscriptionsPhasesApiWithRawResponse Phases { get; }
-
     /// <summary>The <c>plan_change</c> operations, returning the status and headers of the response with its body.</summary>
     ISubscriptionsPlanChangeApiWithRawResponse PlanChange { get; }
 
     /// <summary>The <c>quantities</c> operations, returning the status and headers of the response with its body.</summary>
     ISubscriptionsQuantitiesApiWithRawResponse Quantities { get; }
 
-    /// <summary>The <c>schedule</c> operations, returning the status and headers of the response with its body.</summary>
-    ISubscriptionsScheduleApiWithRawResponse Schedule { get; }
+    /// <summary>The <c>scheduled_changes</c> operations, returning the status and headers of the response with its body.</summary>
+    ISubscriptionsScheduledChangesApiWithRawResponse ScheduledChanges { get; }
+
+    /// <summary>The <c>timeline</c> operations, returning the status and headers of the response with its body.</summary>
+    ISubscriptionsTimelineApiWithRawResponse Timeline { get; }
 
     /// <summary>The <c>trial</c> operations, returning the status and headers of the response with its body.</summary>
     ISubscriptionsTrialApiWithRawResponse Trial { get; }
@@ -543,10 +543,10 @@ public sealed partial class SubscriptionsApi : ISubscriptionsApi
         Coupons = new(transport);
         EndTermEarly = new(transport);
         Levels = new(transport);
-        Phases = new(transport);
         PlanChange = new(transport);
         Quantities = new(transport);
-        Schedule = new(transport);
+        ScheduledChanges = new(transport);
+        Timeline = new(transport);
         Trial = new(transport);
     }
 
@@ -575,11 +575,6 @@ public sealed partial class SubscriptionsApi : ISubscriptionsApi
 
     ISubscriptionsLevelsApi ISubscriptionsApi.Levels => Levels;
 
-    /// <inheritdoc cref="ISubscriptionsApi.Phases"/>
-    public SubscriptionsPhasesApi Phases { get; }
-
-    ISubscriptionsPhasesApi ISubscriptionsApi.Phases => Phases;
-
     /// <inheritdoc cref="ISubscriptionsApi.PlanChange"/>
     public SubscriptionsPlanChangeApi PlanChange { get; }
 
@@ -590,10 +585,15 @@ public sealed partial class SubscriptionsApi : ISubscriptionsApi
 
     ISubscriptionsQuantitiesApi ISubscriptionsApi.Quantities => Quantities;
 
-    /// <inheritdoc cref="ISubscriptionsApi.Schedule"/>
-    public SubscriptionsScheduleApi Schedule { get; }
+    /// <inheritdoc cref="ISubscriptionsApi.ScheduledChanges"/>
+    public SubscriptionsScheduledChangesApi ScheduledChanges { get; }
 
-    ISubscriptionsScheduleApi ISubscriptionsApi.Schedule => Schedule;
+    ISubscriptionsScheduledChangesApi ISubscriptionsApi.ScheduledChanges => ScheduledChanges;
+
+    /// <inheritdoc cref="ISubscriptionsApi.Timeline"/>
+    public SubscriptionsTimelineApi Timeline { get; }
+
+    ISubscriptionsTimelineApi ISubscriptionsApi.Timeline => Timeline;
 
     /// <inheritdoc cref="ISubscriptionsApi.Trial"/>
     public SubscriptionsTrialApi Trial { get; }
@@ -772,10 +772,10 @@ public sealed class SubscriptionsApiWithRawResponse : ISubscriptionsApiWithRawRe
         Coupons = new(transport);
         EndTermEarly = new(transport);
         Levels = new(transport);
-        Phases = new(transport);
         PlanChange = new(transport);
         Quantities = new(transport);
-        Schedule = new(transport);
+        ScheduledChanges = new(transport);
+        Timeline = new(transport);
         Trial = new(transport);
     }
 
@@ -799,11 +799,6 @@ public sealed class SubscriptionsApiWithRawResponse : ISubscriptionsApiWithRawRe
 
     ISubscriptionsLevelsApiWithRawResponse ISubscriptionsApiWithRawResponse.Levels => Levels;
 
-    /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.Phases"/>
-    public SubscriptionsPhasesApiWithRawResponse Phases { get; }
-
-    ISubscriptionsPhasesApiWithRawResponse ISubscriptionsApiWithRawResponse.Phases => Phases;
-
     /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.PlanChange"/>
     public SubscriptionsPlanChangeApiWithRawResponse PlanChange { get; }
 
@@ -814,10 +809,16 @@ public sealed class SubscriptionsApiWithRawResponse : ISubscriptionsApiWithRawRe
 
     ISubscriptionsQuantitiesApiWithRawResponse ISubscriptionsApiWithRawResponse.Quantities => Quantities;
 
-    /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.Schedule"/>
-    public SubscriptionsScheduleApiWithRawResponse Schedule { get; }
+    /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.ScheduledChanges"/>
+    public SubscriptionsScheduledChangesApiWithRawResponse ScheduledChanges { get; }
 
-    ISubscriptionsScheduleApiWithRawResponse ISubscriptionsApiWithRawResponse.Schedule => Schedule;
+    ISubscriptionsScheduledChangesApiWithRawResponse ISubscriptionsApiWithRawResponse.ScheduledChanges =>
+        ScheduledChanges;
+
+    /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.Timeline"/>
+    public SubscriptionsTimelineApiWithRawResponse Timeline { get; }
+
+    ISubscriptionsTimelineApiWithRawResponse ISubscriptionsApiWithRawResponse.Timeline => Timeline;
 
     /// <inheritdoc cref="ISubscriptionsApiWithRawResponse.Trial"/>
     public SubscriptionsTrialApiWithRawResponse Trial { get; }

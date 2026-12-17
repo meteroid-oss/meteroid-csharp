@@ -10,15 +10,13 @@ using System.Text.Json.Serialization;
 namespace Meteroid.Models;
 
 /// <summary>
-/// The changes of a subscription waiting for their date.
+/// The changes of a subscription waiting for their date, soonest first: not paged.
 /// </summary>
-public sealed partial record Schedule
+public sealed partial record ScheduledChangeList
 {
-    /// <summary>
-    /// Soonest first.
-    /// </summary>
-    [JsonPropertyName("changes")]
-    public required IReadOnlyList<ScheduledChange> Changes { get; init; }
+    /// <summary>The <c>data</c> property.</summary>
+    [JsonPropertyName("data")]
+    public required IReadOnlyList<ScheduledChange> Data { get; init; }
 
     /// <summary>The properties of the JSON object this SDK version does not know, sent back as they came.</summary>
     [JsonExtensionData]
@@ -27,16 +25,16 @@ public sealed partial record Schedule
     /// <summary>Whether <paramref name="other"/> holds the same values, collections and JSON compared by content.</summary>
     /// <param name="other">The record to compare with.</param>
     /// <returns>Whether the records are equal.</returns>
-    public bool Equals(Schedule? other) =>
+    public bool Equals(ScheduledChangeList? other) =>
         other is not null
-        && global::Meteroid.Equality.Equal(Changes, other.Changes)
+        && global::Meteroid.Equality.Equal(Data, other.Data)
         && global::Meteroid.Equality.Equal(AdditionalProperties, other.AdditionalProperties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
         var hash = new HashCode();
-        hash.Add(global::Meteroid.Equality.Hash(Changes));
+        hash.Add(global::Meteroid.Equality.Hash(Data));
         hash.Add(global::Meteroid.Equality.Hash(AdditionalProperties));
         return hash.ToHashCode();
     }

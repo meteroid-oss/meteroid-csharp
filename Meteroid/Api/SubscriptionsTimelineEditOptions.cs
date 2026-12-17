@@ -8,8 +8,8 @@ using Meteroid.Models;
 
 namespace Meteroid;
 
-/// <summary>Query and header parameters of <see cref="SubscriptionsPhasesApi.EditAsync"/>.</summary>
-public sealed record SubscriptionsPhasesEditOptions
+/// <summary>Query and header parameters of <see cref="SubscriptionsTimelineApi.EditAsync"/>.</summary>
+public sealed record SubscriptionsTimelineEditOptions
 {
     /// <summary>
     /// Makes a retry safe on operations whose <c>x-idempotency</c> is <c>required</c> (<c>400 idempotency_key_required</c> without it) or <c>optional</c>. Kept 24 hours.

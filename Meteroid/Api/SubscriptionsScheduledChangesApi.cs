@@ -12,18 +12,19 @@ using Meteroid.Models;
 
 namespace Meteroid;
 
-/// <summary>The <c>subscriptions.schedule</c> operations, as <see cref="ISubscriptionsApi.Schedule"/> exposes them; mock it in tests.</summary>
-public interface ISubscriptionsScheduleApi
+/// <summary>The <c>subscriptions.scheduled_changes</c> operations, as <see cref="ISubscriptionsApi.ScheduledChanges"/> exposes them; mock it in tests.</summary>
+public interface ISubscriptionsScheduledChangesApi
 {
     /// <summary>The same operations, returning the status and headers of the response with its body.</summary>
-    ISubscriptionsScheduleApiWithRawResponse WithRawResponse { get; }
+    ISubscriptionsScheduledChangesApiWithRawResponse WithRawResponse { get; }
 
     /// <summary>
-    /// Get a subscription's schedule
+    /// List a subscription's scheduled changes
     /// </summary>
     /// <remarks>
-    /// The changes waiting for their date, soonest first: plan changes, cancellations and amendments
-    /// scheduled for the period's end or a date. <c>DELETE …/schedule/{id}</c> revokes one.
+    /// The changes waiting for their date, soonest first: plan changes, cancellations, amendments and
+    /// phases (Enterprise) scheduled for the period's end or a date. <c>DELETE
+    /// …/scheduled-changes/{id}</c> revokes one.
     /// </remarks>
     /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
@@ -35,7 +36,7 @@ public interface ISubscriptionsScheduleApi
     /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
     /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
-    Task<Schedule> RetrieveAsync(
+    Task<ScheduledChangeList> ListAsync(
         string idOrExternalId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -45,7 +46,7 @@ public interface ISubscriptionsScheduleApi
     /// Revoke a scheduled change
     /// </summary>
     /// <remarks>
-    /// Withdraws a change waiting for its date, by its id in <c>GET …/schedule</c> (or the
+    /// Withdraws a change waiting for its date, by its id in <c>GET …/scheduled-changes</c> (or the
     /// <c>scheduled_change</c> its change answered): a plan change, an amendment or a cancellation (for a
     /// cancellation, the same as <c>POST …/cancel/revoke</c>). The subscription stays as it is.
     /// </remarks>
@@ -69,20 +70,20 @@ public interface ISubscriptionsScheduleApi
     );
 }
 
-/// <summary>The <c>subscriptions.schedule</c> operations, returning the status and headers of the response with its body.</summary>
-public interface ISubscriptionsScheduleApiWithRawResponse
+/// <summary>The <c>subscriptions.scheduled_changes</c> operations, returning the status and headers of the response with its body.</summary>
+public interface ISubscriptionsScheduledChangesApiWithRawResponse
 {
-    /// <summary><see cref="ISubscriptionsScheduleApi.RetrieveAsync"/>, with the status and headers of the response.</summary>
+    /// <summary><see cref="ISubscriptionsScheduledChangesApi.ListAsync"/>, with the status and headers of the response.</summary>
     /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    Task<ApiResponse<Schedule>> RetrieveAsync(
+    Task<ApiResponse<ScheduledChangeList>> ListAsync(
         string idOrExternalId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary><see cref="ISubscriptionsScheduleApi.RevokeAsync"/>, with the status and headers of the response.</summary>
+    /// <summary><see cref="ISubscriptionsScheduledChangesApi.RevokeAsync"/>, with the status and headers of the response.</summary>
     /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
     /// <param name="id">The <c>id</c> path parameter.</param>
     /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
@@ -95,28 +96,29 @@ public interface ISubscriptionsScheduleApiWithRawResponse
     );
 }
 
-/// <summary>The <c>subscriptions.schedule</c> operations. Get it from <see cref="SubscriptionsApi.Schedule"/>.</summary>
-public sealed partial class SubscriptionsScheduleApi : ISubscriptionsScheduleApi
+/// <summary>The <c>subscriptions.scheduled_changes</c> operations. Get it from <see cref="SubscriptionsApi.ScheduledChanges"/>.</summary>
+public sealed partial class SubscriptionsScheduledChangesApi : ISubscriptionsScheduledChangesApi
 {
-    internal SubscriptionsScheduleApi(ApiTransport transport)
+    internal SubscriptionsScheduledChangesApi(ApiTransport transport)
     {
         WithRawResponse = new(transport);
     }
 
-    /// <inheritdoc cref="ISubscriptionsScheduleApi.WithRawResponse"/>
-    public SubscriptionsScheduleApiWithRawResponse WithRawResponse { get; }
+    /// <inheritdoc cref="ISubscriptionsScheduledChangesApi.WithRawResponse"/>
+    public SubscriptionsScheduledChangesApiWithRawResponse WithRawResponse { get; }
 
-    ISubscriptionsScheduleApiWithRawResponse ISubscriptionsScheduleApi.WithRawResponse => WithRawResponse;
+    ISubscriptionsScheduledChangesApiWithRawResponse ISubscriptionsScheduledChangesApi.WithRawResponse =>
+        WithRawResponse;
 
     /// <inheritdoc/>
-    public async Task<Schedule> RetrieveAsync(
+    public async Task<ScheduledChangeList> ListAsync(
         string idOrExternalId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var response = await WithRawResponse
-            .RetrieveAsync(idOrExternalId, requestOptions, cancellationToken)
+            .ListAsync(idOrExternalId, requestOptions, cancellationToken)
             .ConfigureAwait(false);
         return response.Value;
     }
@@ -136,18 +138,18 @@ public sealed partial class SubscriptionsScheduleApi : ISubscriptionsScheduleApi
     }
 }
 
-/// <summary>The <c>subscriptions.schedule</c> operations, returning the status and headers of the response with its body.</summary>
-public sealed class SubscriptionsScheduleApiWithRawResponse : ISubscriptionsScheduleApiWithRawResponse
+/// <summary>The <c>subscriptions.scheduled_changes</c> operations, returning the status and headers of the response with its body.</summary>
+public sealed class SubscriptionsScheduledChangesApiWithRawResponse : ISubscriptionsScheduledChangesApiWithRawResponse
 {
     private readonly ApiTransport _transport;
 
-    internal SubscriptionsScheduleApiWithRawResponse(ApiTransport transport)
+    internal SubscriptionsScheduledChangesApiWithRawResponse(ApiTransport transport)
     {
         _transport = transport;
     }
 
     /// <inheritdoc/>
-    public Task<ApiResponse<Schedule>> RetrieveAsync(
+    public Task<ApiResponse<ScheduledChangeList>> ListAsync(
         string idOrExternalId,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -157,8 +159,8 @@ public sealed class SubscriptionsScheduleApiWithRawResponse : ISubscriptionsSche
 
         var request = new ApiRequest(
             HttpMethod.Get,
-            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/schedule",
-            "subscriptions_schedule.retrieve"
+            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/scheduled-changes",
+            "subscriptions_scheduled_changes.list"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
@@ -172,7 +174,7 @@ public sealed class SubscriptionsScheduleApiWithRawResponse : ISubscriptionsSche
         };
         return _transport.SendJsonAsync(
             request,
-            MeteroidJsonContext.Default.Schedule,
+            MeteroidJsonContext.Default.ScheduledChangeList,
             requestOptions,
             cancellationToken
         );
@@ -191,8 +193,8 @@ public sealed class SubscriptionsScheduleApiWithRawResponse : ISubscriptionsSche
 
         var request = new ApiRequest(
             HttpMethod.Delete,
-            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/schedule/{Uri.EscapeDataString(id)}",
-            "subscriptions_schedule.revoke"
+            $"/api/v2/subscriptions/{Uri.EscapeDataString(idOrExternalId)}/scheduled-changes/{Uri.EscapeDataString(id)}",
+            "subscriptions_scheduled_changes.revoke"
         );
         request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
         {
