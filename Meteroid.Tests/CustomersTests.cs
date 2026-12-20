@@ -71,6 +71,31 @@ public class CustomersTests
     }
 
     [Fact]
+    public async Task ListPaymentMethodOptions()
+    {
+        using var mock = new PerseidMock(
+            200,
+            "application/json",
+            "{\"data\":[{\"available\":false,\"type\":\"direct_debit\"}]}"
+        );
+        await mock.Client.Customers.ListPaymentMethodOptionsAsync("id_or_external_id");
+        Assert.Equal(new[] { "GET /api/v2/customers/id_or_external_id/payment-method-options" }, mock.Requests);
+    }
+
+    [Fact]
+    public async Task CreatePaymentMethodSetup()
+    {
+        using var mock = new PerseidMock(200, "application/json", "{\"type\":\"direct_debit\",\"url\":\"sample\"}");
+        await mock.Client.Customers.CreatePaymentMethodSetupAsync(
+            "id_or_external_id",
+            PerseidMock.Decode<global::Meteroid.Models.PaymentMethodSetupInput>(
+                "{\"return_url\":\"sample\",\"type\":\"card\"}"
+            )
+        );
+        Assert.Equal(new[] { "POST /api/v2/customers/id_or_external_id/payment-method-setups" }, mock.Requests);
+    }
+
+    [Fact]
     public async Task CreatePortalToken()
     {
         using var mock = new PerseidMock(

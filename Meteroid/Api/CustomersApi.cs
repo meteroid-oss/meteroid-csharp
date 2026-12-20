@@ -155,6 +155,58 @@ public interface ICustomersApi
     );
 
     /// <summary>
+    /// List a customer's payment method options
+    /// </summary>
+    /// <remarks>
+    /// The payment methods the customer may set up with <c>POST …/payment-method-setups</c>, per the
+    /// providers of their invoicing entity.
+    /// </remarks>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<PaymentMethodOptionList> ListPaymentMethodOptionsAsync(
+        string idOrExternalId,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Start a payment method set-up
+    /// </summary>
+    /// <remarks>
+    /// The page to send the customer's browser to, to add a card or a direct debit mandate from your
+    /// own UI. They come back to <c>return_url</c>.
+    /// </remarks>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="paymentMethodSetupInput">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="BadRequestException">400: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnauthorizedException">401: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ForbiddenException">403: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="NotFoundException">404: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ConflictException">409: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="UnprocessableEntityException">422: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="RateLimitException">429: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    /// <exception cref="ServerErrorException">500, 503: <c>Error</c> is the <see cref="Models.Problem"/> body.</exception>
+    Task<PaymentMethodSetup> CreatePaymentMethodSetupAsync(
+        string idOrExternalId,
+        PaymentMethodSetupInput paymentMethodSetupInput,
+        CustomersCreatePaymentMethodSetupOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// Issue a portal token
     /// </summary>
     /// <remarks>
@@ -269,6 +321,30 @@ public interface ICustomersApiWithRawResponse
     Task<ApiResponse<Customer>> ArchiveAsync(
         string idOrExternalId,
         CustomersArchiveOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="ICustomersApi.ListPaymentMethodOptionsAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<PaymentMethodOptionList>> ListPaymentMethodOptionsAsync(
+        string idOrExternalId,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary><see cref="ICustomersApi.CreatePaymentMethodSetupAsync"/>, with the status and headers of the response.</summary>
+    /// <param name="idOrExternalId">The <c>id_or_external_id</c> path parameter.</param>
+    /// <param name="paymentMethodSetupInput">The request body.</param>
+    /// <param name="options">The query and header parameters.</param>
+    /// <param name="requestOptions">Headers, timeout, retries or idempotency key of this call.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    Task<ApiResponse<PaymentMethodSetup>> CreatePaymentMethodSetupAsync(
+        string idOrExternalId,
+        PaymentMethodSetupInput paymentMethodSetupInput,
+        CustomersCreatePaymentMethodSetupOptions? options = null,
         RequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -388,6 +464,40 @@ public sealed partial class CustomersApi : ICustomersApi
     {
         var response = await WithRawResponse
             .ArchiveAsync(idOrExternalId, options, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<PaymentMethodOptionList> ListPaymentMethodOptionsAsync(
+        string idOrExternalId,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .ListPaymentMethodOptionsAsync(idOrExternalId, requestOptions, cancellationToken)
+            .ConfigureAwait(false);
+        return response.Value;
+    }
+
+    /// <inheritdoc/>
+    public async Task<PaymentMethodSetup> CreatePaymentMethodSetupAsync(
+        string idOrExternalId,
+        PaymentMethodSetupInput paymentMethodSetupInput,
+        CustomersCreatePaymentMethodSetupOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var response = await WithRawResponse
+            .CreatePaymentMethodSetupAsync(
+                idOrExternalId,
+                paymentMethodSetupInput,
+                options,
+                requestOptions,
+                cancellationToken
+            )
             .ConfigureAwait(false);
         return response.Value;
     }
@@ -604,6 +714,77 @@ public sealed class CustomersApiWithRawResponse : ICustomersApiWithRawResponse
         return _transport.SendJsonAsync(
             request,
             MeteroidJsonContext.Default.Customer,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<PaymentMethodOptionList>> ListPaymentMethodOptionsAsync(
+        string idOrExternalId,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
+
+        var request = new ApiRequest(
+            HttpMethod.Get,
+            $"/api/v2/customers/{Uri.EscapeDataString(idOrExternalId)}/payment-method-options",
+            "customers.list_payment_method_options"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.PaymentMethodOptionList,
+            requestOptions,
+            cancellationToken
+        );
+    }
+
+    /// <inheritdoc/>
+    public Task<ApiResponse<PaymentMethodSetup>> CreatePaymentMethodSetupAsync(
+        string idOrExternalId,
+        PaymentMethodSetupInput paymentMethodSetupInput,
+        CustomersCreatePaymentMethodSetupOptions? options = null,
+        RequestOptions? requestOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrEmpty(idOrExternalId);
+        ArgumentNullException.ThrowIfNull(paymentMethodSetupInput);
+
+        var request = new ApiRequest(
+            HttpMethod.Post,
+            $"/api/v2/customers/{Uri.EscapeDataString(idOrExternalId)}/payment-method-setups",
+            "customers.create_payment_method_setup"
+        );
+        request.ErrorTypes = new KeyValuePair<string, JsonTypeInfo>[]
+        {
+            new("400", MeteroidJsonContext.Default.Problem),
+            new("401", MeteroidJsonContext.Default.Problem),
+            new("403", MeteroidJsonContext.Default.Problem),
+            new("404", MeteroidJsonContext.Default.Problem),
+            new("409", MeteroidJsonContext.Default.Problem),
+            new("422", MeteroidJsonContext.Default.Problem),
+            new("429", MeteroidJsonContext.Default.Problem),
+            new("500", MeteroidJsonContext.Default.Problem),
+            new("503", MeteroidJsonContext.Default.Problem),
+        };
+        request.SetHeader("Idempotency-Key", options?.IdempotencyKey);
+        request.SetJsonBody(paymentMethodSetupInput, MeteroidJsonContext.Default.PaymentMethodSetupInput);
+        return _transport.SendJsonAsync(
+            request,
+            MeteroidJsonContext.Default.PaymentMethodSetup,
             requestOptions,
             cancellationToken
         );
