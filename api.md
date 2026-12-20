@@ -204,6 +204,8 @@ the properties of the response body; enumerated, every item of every page. Model
 | `Task<Customer> client.Customers.RetrieveAsync(string idOrExternalId)` | `GET /api/v2/customers/{id_or_external_id}` | [`Customer`](Meteroid/Models/Customer.cs) |
 | `Task<Customer> client.Customers.UpdateAsync(string idOrExternalId, UpdateCustomer updateCustomer)` | `PATCH /api/v2/customers/{id_or_external_id}` | [`Customer`](Meteroid/Models/Customer.cs) |
 | `Task<Customer> client.Customers.ArchiveAsync(string idOrExternalId, CustomersArchiveOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/archive` | [`Customer`](Meteroid/Models/Customer.cs) |
+| `Task<PaymentMethodOptionList> client.Customers.ListPaymentMethodOptionsAsync(string idOrExternalId)` | `GET /api/v2/customers/{id_or_external_id}/payment-method-options` | [`PaymentMethodOptionList`](Meteroid/Models/PaymentMethodOptionList.cs) |
+| `Task<PaymentMethodSetup> client.Customers.CreatePaymentMethodSetupAsync(string idOrExternalId, PaymentMethodSetupInput paymentMethodSetupInput, CustomersCreatePaymentMethodSetupOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/payment-method-setups` | [`PaymentMethodSetup`](Meteroid/Models/PaymentMethodSetup.cs) |
 | `Task<PortalToken> client.Customers.CreatePortalTokenAsync(string idOrExternalId, CreatePortalToken createPortalToken, CustomersCreatePortalTokenOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/portal-token` | [`PortalToken`](Meteroid/Models/PortalToken.cs) |
 | `Task<Customer> client.Customers.UnarchiveAsync(string idOrExternalId, CustomersUnarchiveOptions? options)` | `POST /api/v2/customers/{id_or_external_id}/unarchive` | [`Customer`](Meteroid/Models/Customer.cs) |
 
