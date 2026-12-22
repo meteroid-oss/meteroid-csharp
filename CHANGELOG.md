@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.8.0](https://github.com/meteroid-oss/meteroid-csharp/compare/v2.7.0...v2.8.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* **api:** update SDKs to Meteroid API v2 2026-12-04 ([#59](https://github.com/meteroid-oss/meteroid-csharp/issues/59)) ([18d4aba](https://github.com/meteroid-oss/meteroid-csharp/commit/18d4aba3eb21c46f8ce8fc62c0d68e5192c21a56))
+
 ## [2.7.0](https://github.com/meteroid-oss/meteroid-csharp/compare/v2.6.0...v2.7.0) (2026-12-20)
 
 
