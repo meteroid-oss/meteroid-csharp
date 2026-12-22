@@ -113,8 +113,8 @@ public sealed partial record Invoice
     public required long Discount { get; init; }
 
     /// <summary>
-    /// When it is due: <c>invoice_date</c> plus <c>net_terms</c>, unless set by hand; absent on a draft
-    /// whose due date is computed when it is issued.
+    /// When it is due: <c>invoice_date</c> plus <c>net_terms</c>, unless the due date was overridden;
+    /// <c>net_terms</c> then counts the days up to it.
     /// </summary>
     [JsonPropertyName("due_date")]
     public DateOnly? DueDate { get; init; }
